@@ -1,0 +1,132 @@
+name: Render episode 01
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - out/episode_01_video.mp4
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  render:
+    name: Render ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      matrix:
+        include:
+          - part: storeroom
+            first: 1
+            last: 450
+          - part: courtyard
+            first: 451
+            last: 1050
+          - part: vovan
+            first: 1051
+            last: 1500
+    env:
+      BLENDER_VERSION: 4.2.23
+      LIBGL_ALWAYS_SOFTWARE: "1"
+      GALLIUM_DRIVER: llvmpipe
+      LP_NUM_THREADS: "4"
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+
+      - name: Install headless Blender and FFmpeg
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+          cd "$RUNNER_TEMP"
+          archive="blender-$BLENDER_VERSION-linux-x64.tar.xz"
+          manifest="blender-$BLENDER_VERSION.sha256"
+          releases="https://download.blender.org/release/Blender4.2"
+          curl --fail --silent --show-error --location --retry 4 --remote-name "$releases/$manifest"
+          curl --fail --silent --show-error --location --retry 4 --remote-name "$releases/$archive"
+          awk -v name="$archive" '$2 == name || $2 == "*" name { print $1 "  " name; found=1 } END { exit !found }' "$manifest" | sha256sum --check --strict
+          tar -xf "$archive"
+          echo "$RUNNER_TEMP/blender-$BLENDER_VERSION-linux-x64" >> "$GITHUB_PATH"
+
+      - name: Build the scene and render the frame range
+        env:
+          PART: ${{ matrix.part }}
+          FIRST: ${{ matrix.first }}
+          LAST: ${{ matrix.last }}
+        run: |
+          xvfb-run -a -s "-screen 0 1280x720x24" \
+            python3 scripts/render_ep01.py --samples 4 \
+            --first "$FIRST" --last "$LAST" --output "out/$PART.mp4"
+
+      - name: Upload render part
+        uses: actions/upload-artifact@v6
+        with:
+          name: ep01-${{ matrix.part }}
+          path: out/${{ matrix.part }}.mp4
+          if-no-files-found: error
+          compression-level: 0
+          retention-days: 1
+
+  publish:
+    name: Assemble and publish episode 01
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: render
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: ep01-*
+          path: out/parts
+
+      - name: Assemble and verify the silent 50-second MP4
+        run: python3 scripts/render_ep01.py --parts out/parts
+
+      - name: Upload episode MP4
+        uses: actions/upload-artifact@v6
+        with:
+          name: episode_01_video
+          path: out/episode_01_video.mp4
+          if-no-files-found: error
+          compression-level: 0
+
+      - name: Publish the MP4 to main when under 95 MB
+        if: github.ref == 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          video="out/episode_01_video.mp4"
+          bytes=$(stat -c '%s' "$video")
+          if (( bytes >= 95000000 )); then
+            echo "The $bytes-byte MP4 is available in Artifacts."
+            exit 0
+          fi
+          git fetch --no-tags origin refs/heads/main
+          if [[ "$(git rev-parse FETCH_HEAD)" != "$GITHUB_SHA" ]]; then
+            echo "main advanced during rendering. The MP4 is available in Artifacts."
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- "$video"
+          if git diff --cached --quiet; then
+            echo "The same MP4 is already present on main."
+            exit 0
+          fi
+          git commit -m "Render episode 01 video"
+          git push origin HEAD:refs/heads/main
