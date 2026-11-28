@@ -45,7 +45,7 @@ jobs:
         run: |
           set -euo pipefail
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends ffmpeg
+          sudo apt-get install -y --no-install-recommends ffmpeg libegl1 libegl-mesa0 libgl1-mesa-dri
           cd "$RUNNER_TEMP"
           archive="blender-$BLENDER_VERSION-linux-x64.tar.xz"
           manifest="blender-$BLENDER_VERSION.sha256"

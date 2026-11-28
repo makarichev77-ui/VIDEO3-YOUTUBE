@@ -187,7 +187,9 @@ class Set:
         return obj
 
     def title(self, camera, lines, font, ink, plate, accent, show, hide):
-        rig = self.pivot("Extruded title / " + " ".join(lines), (0, 0, -3), camera)
+        screen_scale = 0.20
+        rig = self.pivot("Extruded title / " + " ".join(lines),
+                         (0, 0, -3 * screen_scale), camera)
         pitch = 3 * camera.data.sensor_height / camera.data.lens
         width, height = pitch * 0.48, pitch * 0.102
         self.box((0.011 * pitch, -0.008 * pitch, -0.033), (width, height, 0.04),
@@ -202,7 +204,12 @@ class Set:
                       (0.012 * pitch, (0.024 - index * 0.049) * pitch, 0.023),
                       width * 0.88, size=pitch * (0.024 if index == 0 else 0.035),
                       depth=0.003, parent=rig)
+        rig.scale = (screen_scale,) * 3
         for frame, y in ((show - 12, -0.57), (show, -0.345),
                          (hide, -0.345), (hide + 12, -0.57)):
-            rig.location.y = y * pitch
+            rig.location.y = y * pitch * screen_scale
             rig.keyframe_insert(data_path="location", frame=frame)
+        for obj in rig.children:
+            for frame, hidden in ((show - 13, True), (show - 12, False), (hide + 12, True)):
+                obj.hide_render = hidden
+                obj.keyframe_insert(data_path="hide_render", frame=frame)
