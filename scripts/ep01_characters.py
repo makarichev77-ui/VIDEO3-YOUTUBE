@@ -100,12 +100,12 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
     stage.loft(name + " jacket", [(0, 0, hip, 0.23, 0.145),
                                  (0, 0, hip + 0.19, 0.22, 0.151),
                                  (0, 0.01, shoulder, 0.29, 0.155),
-                                 (0, 0.02, shoulder + 0.06, 0.15, 0.13)],
+                                 (0, 0.02, shoulder + 0.040, 0.15, 0.13)],
                jacket, sides=8, parent=chest)
     stage.box((0, -0.145, hip + 0.245), (0.014, 0.016, 0.48), seam, parent=chest)
     stage.box((-0.125, -0.132, shoulder - 0.12), (0.092, 0.012, 0.035),
               white if tracksuit else seam, parent=chest, name="Chest patch")
-    stage.tube((0, 0, shoulder - 0.01), (0, 0, shoulder + 0.10),
+    stage.tube((0, 0, shoulder - 0.01), (0, 0, shoulder + 0.057),
                0.113, seam, parent=chest, name="Collar")
 
     if tracksuit:
@@ -126,28 +126,24 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
             stage.box((x, y - 0.13 + lace * 0.034, 0.135),
                       (0.095, 0.011, 0.012), sole, parent=root, name="Lace")
 
-    head = stage.pivot(name + " head", (0, -0.016, shoulder + 0.24), chest)
-    stage.tube((0, 0.022, -0.18), (0, 0.022, -0.07), 0.075, skin, parent=head)
-    stage.loft(name + " face", [(0, -0.005, -0.147, 0.095, 0.081),
-                                (0, -0.006, -0.094, 0.144, 0.117),
-                                (0, 0, 0.045, 0.155, 0.123),
-                                (0, 0.015, 0.126, 0.135, 0.123)],
-               skin, sides=10, parent=head)
-    stage.loft(name + " haircut", [(0, 0.022, 0.051, 0.156, 0.123),
-                                    (0, 0.011, 0.141, 0.146, 0.131),
-                                    (0, 0.018, 0.175, 0.092, 0.094)],
-               hair, sides=10, parent=head)
-    face(stage,name,head,skin,cheek,hair,eye)
+    head = stage.pivot(name + " head", (0, 0.010, shoulder + 0.155), chest)
+    skull = stage.pivot(name + " skull", (0, -0.026, 0.085), head)
+    if name != "Димон":
+        stage.loft(name + " haircut", [(0, 0.022, 0.051, 0.162, 0.139),
+                                        (0, 0.011, 0.141, 0.156, 0.143),
+                                        (0, 0.018, 0.175, 0.092, 0.094)],
+                   hair, sides=10, parent=skull)
     if name=="Димон":
         knit=material("Dimon / ribbed wool","303750",weather=34)
         stage.loft("Folded beanie",[(0,0,0.052,0.166,0.142),(0,0,0.102,0.171,0.150),
                                    (0,0.018,0.180,0.151,0.128),(0.018,0.032,0.206,0.085,0.074)],
-                   knit,sides=12,parent=head)
+                   knit,sides=12,parent=skull)
     if name=="Димон":
-        head.scale=(0.93,0.98,1.07)
-        stage.oval((0,0.064,shoulder+0.02),(0.218,0.168,0.10),jacket,parent=chest)
+        skull.scale=(0.93,0.98,1.07)
+        stage.oval((0,0.088,shoulder-0.016),(0.218,0.168,0.10),jacket,parent=chest)
     elif not seated:
-        head.scale=(1.05,0.98,0.98)
+        skull.scale=(1.05,0.98,0.98)
+    face(stage,name,skull,head,chest,skin,cheek,hair,eye)
     for side in (-1,1):
         stage.tube((side*0.05,-0.118,shoulder+0.045),
                    (side*0.115,-0.137,shoulder-0.05),0.020,seam,end_radius=0.009,parent=chest)

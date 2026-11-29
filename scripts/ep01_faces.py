@@ -1,103 +1,190 @@
-"""Faceted facial features and a keyable speech-open control on each head."""
+"""One continuous neck, jaw and facial surface with a recessed oral cavity."""
+from math import cos, pi, radians, sin
+
+import bpy
+
 from ep01_geometry import material
 
 
-def face(stage,name,head,skin,cheek,hair,dark):
-    eye_white=material(name+" / sclera","eee4cc")
-    iris=material(name+" / iris","59594a" if name=="Серёга" else "474638")
-    lips=material(name+" / lip","a76559" if name=="Димон" else "a7634b")
-    inside=material(name+" / mouth interior","492e31")
-    s=1 if name=="Димон" else -1
-    for side in (-1,1):
-        x=side*0.065
-        # Slightly hooded almond eye; upper rim follows the eyebrow.
-        eye=stage.pivot("Blink", (x,-0.117,0.011), head)
-        start=1060 if name=="Молодой Вован" else (72 if name=="Димон" else 123)
-        for f in range(start,1500 if start>1000 else 450,113):
-            for step,height in ((0,1),(3,0.08),(7,1)):
-                eye.scale.z=height
-                eye.keyframe_insert(data_path="scale",frame=f+step)
-        stage.oval((0,0,0),(0.031,0.010,0.012),eye_white,
-                   sides=10,parent=eye,name="Sclera")
-        stage.oval((s*0.004,-0.009,-0.001),(0.012,0.003,0.0105),iris,parent=eye)
-        stage.oval((s*0.004,-0.012,-0.001),(0.006,0.002,0.008),dark,parent=eye)
-        stage.oval((s*0.004-0.003,-0.014,0.003),(0.002,0.001,0.002),eye_white,parent=eye)
-        stage.tube((x-side*0.030,-0.123,0.035),(x+side*0.024,-0.112,0.034+0.003*side),
-                   0.007,hair,end_radius=0.004,parent=head)
-        stage.oval((side*0.148,-0.001,-0.019),(0.022,0.030,0.044),skin,parent=head)
-        stage.oval((side*0.160,-0.018,-0.018),(0.010,0.013,0.023),cheek,parent=head)
+def build_skin(stage, name, skull, head, chest, skin, lip, lining, enamel):
+    # Heights are relative to the eyes. The three lowest rings blend into the collar.
+    rings = [
+        ("collar", -.224, .075, .069, .027),
+        ("neck base", -.183, .067, .062, .029),
+        ("neck middle", -.151, .064, .064, .032),
+        ("nape", -.131, .070, .070, .034),
+        ("under chin", -.153, .082, .098, .012),
+        ("chin", -.127, .105, .114, .002),
+        ("jaw", -.098, .125, .121, .002),
+        ("mental fold", -.082, .133, .117, .001),
+        ("lower vermilion", -.068, .138, .126, .002),
+        ("lower rim", -.061, .139, .130, .002),
+        ("upper rim", -.059, .139, .130, .002),
+        ("upper vermilion", -.053, .140, .127, .002),
+        ("philtrum", -.044, .142, .121, .002),
+        ("malar", -.021, .151, .125, .003),
+        ("eyes", .009, .151, .127, .003),
+        ("brow", .044, .153, .127, .004),
+        ("forehead", .095, .150, .125, .010),
+        ("crown", .139, .123, .112, .012),
+    ]
+    sides = 48
+    lip_span = 3
+    lower = next(i for i, row in enumerate(rings) if row[0] == "lower rim")
+    vertices, open_pose, faces, slots = [], [], [], []
 
-    stage.loft("Bridge and tip",[(0,-0.130,-0.053,0.025,0.011),
-                                 (0,-0.140,-0.040,0.028,0.020),
-                                 (0,-0.128,-0.022,0.016,0.014),
-                                 (0,-0.114,0.029,0.012,0.007)],skin,sides=7,parent=head)
-    for side in (-1,1):
-        stage.oval((side*0.022,-0.132,-0.047),(0.012,0.012,0.008),cheek,parent=head)
-    head["speech_open"]=0.0
-    head.id_properties_ui("speech_open").update(min=0.0,max=1.0,
-        description="Jaw opening. Key from closed (0) to fully open (1) for dialogue.")
-    jaw=next(o for o in head.children if o.name==name+" face")
-    jaw.shape_key_add(name="Rest")
-    open_jaw=jaw.shape_key_add(name="Lower jaw")
-    for point in open_jaw.data:
-        weight=max(0,min(1,(-point.co.z-0.065)/0.082))
-        point.co.z-=0.018*weight
-        point.co.y+=0.005*weight
-    jaw_driver=open_jaw.driver_add("value").driver
-    jaw_driver.type="AVERAGE"
-    target=jaw_driver.variables.new().targets[0]
+    def vertex(x, y, z, dy=0, dz=0):
+        vertices.append((x,y,z))
+        open_pose.append((x,y+dy,z+dz))
+        return len(vertices)-1
+
+    def polygon(indices, slot=0):
+        faces.append(indices)
+        slots.append(slot)
+
+    for label, height, width, depth, offset in rings:
+        for i in range(sides):
+            angle = 2*pi*i/sides
+            front = max(cos(angle), 0)
+            x, y = width*sin(angle), offset-depth*cos(angle)
+            # The mandible rises toward the ears. Lip relief only changes the muzzle.
+            jaw_rise = {"under chin":.071, "chin":.060, "jaw":.043,
+                        "mental fold":.032, "lower vermilion":.024,
+                        "lower rim":.022, "upper rim":.022,
+                        "upper vermilion":.020, "philtrum":.015, "malar":.008}
+            z = height + jaw_rise.get(label,0)*(1-front)
+            t = abs(sin(angle))/sin(2*pi*lip_span/sides)
+            center = max(0, 1-t*t) if front>0 else 0
+            lip_rows = ("lower vermilion","lower rim","upper rim","upper vermilion")
+            if label in lip_rows:
+                y = .002-.121*cos(angle)
+                z = height+.022*(1-front)
+            if label in lip_rows and front>0:
+                edge = max(0,1-abs(1-t)*2)
+                z += (-.058-height)*edge*.94
+                # Give the lips relief only inside the muzzle. The cheeks and
+                # rear silhouette follow a single continuous jaw profile.
+                y = .002-(.121+(.004 if "rim" in label else .002)*center)*cos(angle)
+                y -= .003*center
+                if label=="upper vermilion":
+                    z += .0015*center*(1-abs(t-.38)*2)
+            weight = {"under chin":.45, "chin":.68, "jaw":.55,
+                      "mental fold":.58, "lower vermilion":.97,
+                      "lower rim":1}.get(label, 0)
+            if label not in ("collar","neck base","neck middle","nape"):
+                back = max(0,-cos(angle))
+                rear_depth = .117+.105*(height+.1)
+                y += back*(.007-rear_depth*cos(angle)-y)
+            jaw_falloff = .85+.15*center if label in ("chin","jaw","under chin") else .38+.62*center
+            opening = weight*front*(center if label in lip_rows else jaw_falloff)
+            vertex(x,y,z, .005*opening, -.030*opening)
+
+    def ring(row, col):
+        return row*sides + col%sides
+
+    for row in range(len(rings)-1):
+        for i in range(sides):
+            is_lip = i<lip_span or i>=sides-lip_span
+            if row == lower and is_lip:
+                continue
+            slot = int(is_lip and row in (lower-1,lower+1))
+            polygon((ring(row,i),ring(row,i+1),ring(row+1,i+1),ring(row+1,i)),slot)
+    polygon(tuple(reversed(range(sides))))
+    polygon(tuple(ring(len(rings)-1,i) for i in range(sides)))
+
+    # Shared lip edges lead into the mouth. Each strip is a quad, including the corners.
+    rear_top, rear_bottom = [], []
+    for i in range(-lip_span,lip_span+1):
+        x,y,z = vertices[ring(lower+1,i)]
+        rear_top.append(vertex(x*.91,y+.014,z+.002))
+        rear_bottom.append(vertex(x*.91,y+.017,z-.005,.003,-.022))
+    for i in range(2*lip_span):
+        col=i-lip_span
+        polygon((ring(lower+1,col+1),ring(lower+1,col),rear_top[i],rear_top[i+1]),2)
+        polygon((ring(lower,col),ring(lower,col+1),rear_bottom[i+1],rear_bottom[i]),2)
+        polygon((rear_bottom[i],rear_bottom[i+1],rear_top[i+1],rear_top[i]),2)
+    for col,j in ((-lip_span,0),(lip_span,2*lip_span)):
+        polygon((ring(lower,col),rear_bottom[j],rear_top[j],ring(lower+1,col)),2)
+
+    # Upper teeth stay with the maxilla and are occluded by the lips at rest.
+    teeth=[]
+    for i in range(-lip_span,lip_span+1):
+        x,y,z=vertices[ring(lower+1,i)]
+        teeth.append((vertex(.80*x,y+.007,z+.005),vertex(.80*x,y+.007,z+.002,0,-.007)))
+    for a,b in zip(teeth,teeth[1:]):
+        polygon((a[1],b[1],b[0],a[0]),3)
+
+    obj=stage.mesh(name+" face",vertices,faces,skin,skull)
+    for mat in (lip,lining,enamel):
+        obj.data.materials.append(mat)
+    for poly,slot in zip(obj.data.polygons,slots):
+        poly.material_index=slot
+        poly.use_smooth = slot in (0,1)
+    obj.shape_key_add(name="Rest")
+    opened=obj.shape_key_add(name="Speech / jaw and lower lip")
+    for v,position in zip(opened.data,open_pose):
+        v.co=position
+    driver=opened.driver_add("value").driver
+    driver.type="AVERAGE"
+    target=driver.variables.new().targets[0]
     target.id=head
     target.data_path='["speech_open"]'
-    width=0.053 if name=="Молодой Вован" else 0.049
-    def shape(label,points,opened,mat):
-        obj=stage.mesh(label,points,[tuple(range(len(points)))],mat,head)
-        obj.shape_key_add(name="Rest")
-        key=obj.shape_key_add(name="Open")
-        for point,co in zip(key.data,opened):
-            point.co=co
-        driver=key.driver_add("value").driver
-        driver.type="AVERAGE"
-        v=driver.variables.new()
-        v.name="opening"
-        v.targets[0].id=head
-        v.targets[0].data_path='["speech_open"]'
-    def strip(label,halfwidth,bands,open_bands,depth,mat):
-        def outline(bounds):
-            vertices=[]
-            for h,indices in ((bounds[0],range(9)),(bounds[1],range(8,-1,-1))):
-                for i in indices:
-                    t=(i-4)/4
-                    taper=0.04+0.96*(1-t*t)
-                    vertices.append((t*halfwidth,-0.129+0.010*t*t-depth,
-                                     -0.084+0.003*s*t+h*taper))
-            return vertices
-        shape(label,outline(bands),outline(open_bands),mat)
-    strip("Oral cavity",width,(-0.001,0.001),(-0.035,0.011),0,inside)
-    strip("Upper incisors",width*0.76,(0.0003,0.0004),(0.002,0.008),0.001,eye_white)
-    strip("Upper lip",width,(0.001,0.007),(0.011,0.016),0.002,lips)
-    strip("Lower lip",width,(-0.008,-0.001),(-0.041,-0.035),0.0025,lips)
-    # A silent performance with pauses. The dialogue pass can replace these keys.
-    if name!="Молодой Вован":
-        beats=((74,0),(93,0.34),(102,0.06),(111,0.51),(122,0),(155,0),
-               (175,0.47),(187,0.10),(201,0.57),(210,0),(225,0.24),(235,0)) if name=="Димон" else (
-               (264,0),(279,0.35),(289,0.03),(300,0.42),(311,0),(331,0.19),
-               (342,0.50),(351,0.05),(362,0.37),(376,0))
+
+    bpy.context.view_layer.update()
+    bind=chest.matrix_world.inverted() @ obj.matrix_world
+    for row,weight in enumerate((1.0, .85, .5, .17)):
+        hook=obj.modifiers.new("Chest attachment / "+rings[row][0],"HOOK")
+        hook.object=chest
+        hook.matrix_inverse=bind
+        hook.strength=weight
+        hook.vertex_indices_set(list(range(row*sides,(row+1)*sides)))
+
+
+def face(stage,name,skull,head,chest,skin,cheek,hair,dark):
+    white=material(name+" / sclera","e4dcc9")
+    iris=material(name+" / iris","545647" if name=="РЎРµСЂС‘РіР°" else "514539")
+    lip=material(name+" / lip","af7064" if name=="Р”РёРјРѕРЅ" else "a66a54")
+    lining=material(name+" / oral cavity","44282a")
+    head["speech_open"]=0.0
+    head.id_properties_ui("speech_open").update(min=0.0,max=1.0,
+        description="Key from closed (0) to open (1) for dialogue.")
+    build_skin(stage,name,skull,head,chest,skin,lip,lining,white)
+    for side in (-1,1):
+        eye=stage.pivot("Blink",(side*.060,-.116,.019),skull)
+        eye.rotation_euler.z=side*radians(17)
+        start=1060 if name=="РњРѕР»РѕРґРѕР№ Р’РѕРІР°РЅ" else (72 if name=="Р”РёРјРѕРЅ" else 123)
+        for f in range(start,1500 if start>1000 else 450,113):
+            for step,height in ((0,1),(3,.08),(7,1)):
+                eye.scale.z=height
+                eye.keyframe_insert(data_path="scale",frame=f+step)
+        stage.oval((0,-.001,0),(.033,.009,.013),white,sides=12,parent=eye)
+        stage.oval((0,-.009,0),(.012,.003,.0107),iris,parent=eye)
+        stage.oval((0,-.012,0),(.006,.002,.008),dark,parent=eye)
+        stage.oval((-.003,-.014,.003),(.002,.001,.002),white,parent=eye)
+        stage.tube((side*.029,-.120,.041),(side*.090,-.100,.040),.0065,hair,
+                   end_radius=.004,parent=skull)
+        stage.oval((side*.148,.005,-.007),(.023,.027,.038),skin,parent=skull)
+        stage.oval((side*.162,-.008,-.006),(.009,.014,.022),cheek,parent=skull)
+    stage.loft("Nose bridge",[(0,-.128,-.034,.024,.012),(0,-.139,-.024,.025,.019),
+                              (0,-.127,-.009,.015,.012),(0,-.116,.033,.013,.008)],
+               skin,sides=12,parent=skull)
+    for side in (-1,1):
+        stage.oval((side*.019,-.134,-.031),(.012,.012,.007),skin,parent=skull)
+        stage.oval((side*.016,-.141,-.035),(.005,.004,.0025),cheek,parent=skull)
+    if name!="РњРѕР»РѕРґРѕР№ Р’РѕРІР°РЅ":
+        beats=((74,0),(93,.34),(102,.06),(111,.51),(122,0),(155,0),
+               (175,.47),(187,.10),(201,.57),(210,0),(225,.24),(235,0)) if name=="Р”РёРјРѕРЅ" else (
+               (264,0),(279,.35),(289,.03),(300,.42),(311,0),(331,.19),
+               (342,.50),(351,.05),(362,.37),(376,0))
         for frame,value in beats:
             head["speech_open"]=value
             head.keyframe_insert(data_path='["speech_open"]',frame=frame)
-
-    # Individual angular hairline, temples and a longer nape on the musician.
-    if name!="Димон":
-        locks=((-0.074,0.042,0.063),(-0.019,0.053,0.052),(0.047,0.043,0.068),
-               (0.097,0.026,0.081)) if name=="Серёга" else (
-               (-0.088,0.034,0.055),(-0.036,0.046,0.043),(0.040,0.043,0.058),
-               (0.092,0.032,0.065))
-        for x,w,bottom in locks:
-            sweep=0.019 if name=="Серёга" or x<0 else -0.020
-            verts=[(x-w,-0.104,0.120),(x+w,-0.104,0.120),
-                   (x+w*0.63+sweep,-0.119,bottom+0.009),(x-w*0.64+sweep,-0.122,bottom)]
-            stage.mesh("Combed fringe",verts,[(3,2,1,0)],hair,head)
+    if name!="Р”РёРјРѕРЅ":
         for side in (-1,1):
-            stage.oval((side*0.134,0.002,0.038),(0.023,0.066,0.050),hair,parent=head)
-        if name=="Молодой Вован":
-            stage.oval((0,0.077,0.014),(0.137,0.072,0.11),hair,parent=head)
+            for x,w,z in ((.035,.038,.063),(.093,.024,.079)):
+                verts=[(side*(x-w),-.104,.118),(side*(x+w),-.096,.114),
+                       (side*(x+w*.65),-.111,z+.010),(side*(x-w*.6),-.119,z)]
+                stage.mesh("Fringe",verts,[(3,2,1,0) if side==1 else (0,1,2,3)],hair,skull)
+            stage.oval((side*.134,.005,.044),(.022,.061,.046),hair,parent=skull)
+        if name=="РњРѕР»РѕРґРѕР№ Р’РѕРІР°РЅ":
+            stage.oval((0,.077,.016),(.134,.071,.104),hair,parent=skull)
