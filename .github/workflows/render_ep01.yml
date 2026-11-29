@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - out/episode_01_video.mp4
+      - out/**
+      - audio/**
+      - README.md
   workflow_dispatch:
 
 permissions:

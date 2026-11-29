@@ -1,0 +1,105 @@
+{
+  "project": "Эхо спальных районов",
+  "episode": "01",
+  "series_format": {
+    "duration_seconds": 50.0,
+    "fps": 30,
+    "total_frames": 1500,
+    "aspect_ratio": "9:16",
+    "resolution": "1080x1920"
+  },
+  "mastering_standards": {
+    "integrated_lufs": -14.0,
+    "lufs_tolerance": 0.5,
+    "true_peak_dbfs": -1.0,
+    "sample_rate_hz": 48000,
+    "channels": 2
+  },
+  "voice_profiles": {
+    "voice_narrator": {
+      "character_id": "narrator",
+      "display_name": "Диктор («гоблинский» перевод)",
+      "persona": "Саркастичный, сухой, хрипловато-бодрый рассказчик в духе классического смешного «гоблинского» перевода 90-х / 2000-х с иронией и редким, но метким чёрным юмором. Чёткая дикция, без наигранного крика.",
+      "age": "40–50",
+      "timbre": "Низкий плотный баритон с благородной хрипотцой и лёгким перегрузом советского динамического микрофона",
+      "delivery": "Невозмутимая уверенная подача, циничная ухмылка в голосе, чёткие паузы перед панчлайнами",
+      "audio_processing": {
+        "eq": "HPF @ 85Hz 18dB/oct, +2.5dB @ 2.8kHz (presence), +1.5dB @ 150Hz (body), LPF @ 14kHz",
+        "dynamics": "Fast compressor (4:1, attack 15ms, release 120ms, 4dB GR), tape saturation warmth",
+        "spatial": "Mono center, intimate dry studio voiceover, no room reverb"
+      },
+      "synthesis_engine": "google-ai-gemini / neural-dsp",
+      "base_voice": "Fenrir / ru-RU-DmitryNeural (tuned)",
+      "pitch_shift_semitones": -1.2,
+      "rate_scale": 1.02
+    },
+    "voice_dimon": {
+      "character_id": "dimon",
+      "display_name": "Димон (2026)",
+      "persona": "Живой молодой парень (20–24 года), естественный молодой тенор, говорит быстро, на суете и нервах, без театральщины.",
+      "age": "20–24",
+      "timbre": "Звонкий молодой тенор, подвижный, разговорный",
+      "delivery": "Быстрый темп, сбивчивое дыхание, паническая суета, акцент на бытовых страхах (ипотека в Мурино)",
+      "audio_processing": {
+        "eq": "HPF @ 110Hz, +2.0dB @ 3.5kHz (clarity), slight dip -1.5dB @ 500Hz",
+        "dynamics": "Medium compressor (3:1, attack 10ms, release 80ms, 3dB GR)",
+        "spatial": "Slight small-room acoustics (кладовка: early reflections 8ms, decay 0.25s)"
+      },
+      "synthesis_engine": "google-ai-gemini / neural-dsp",
+      "base_voice": "Puck / ru-RU-DmitryNeural (youth-tuned)",
+      "pitch_shift_semitones": 2.2,
+      "rate_scale": 1.14
+    },
+    "voice_seryoga": {
+      "character_id": "seryoga",
+      "display_name": "Серёга (2026)",
+      "persona": "Спокойный, чуть ленивый голос ниже тенора, ровная «экспертная» подача с лёгкой усмешкой.",
+      "age": "22–25",
+      "timbre": "Невозмутимый баритон, слегка флегматичный, грудной",
+      "delivery": "Медленно, лениво, с каменным лицом, непоколебимая дворовая уверенность в абсурдных вещах",
+      "audio_processing": {
+        "eq": "HPF @ 90Hz, +1.0dB @ 200Hz, +1.5dB @ 2.2kHz",
+        "dynamics": "Soft compressor (2.5:1, attack 25ms, release 150ms)",
+        "spatial": "Small-room acoustics (кладовка: early reflections 8ms, decay 0.25s)"
+      },
+      "synthesis_engine": "google-ai-gemini / neural-dsp",
+      "base_voice": "Charon / ru-RU-DmitryNeural (chill-tuned)",
+      "pitch_shift_semitones": -0.8,
+      "rate_scale": 0.94
+    },
+    "voice_vovan": {
+      "character_id": "vovan",
+      "display_name": "Молодой Вован / Батя (1999)",
+      "persona": "Тёплый, слегка хрипловатый дворовый баритон конца 90-х; простой, душевный, без пафоса.",
+      "age": "19–23 (в 1999)",
+      "timbre": "Душевный дворовый тембр, лёгкая табачная хрипотца, гитарный пацанский тон",
+      "delivery": "Искренний, душевный, открытый дворовый диалект, снизу вверх к окнам",
+      "audio_processing": {
+        "eq": "HPF @ 95Hz, +2.0dB @ 1.8kHz (outdoor vocal presence), warm low-mid",
+        "dynamics": "Gentle leveling (3:1, attack 20ms, release 100ms)",
+        "spatial": "Courtyard outdoor acoustic (открытый двор, отражения от панельных стен 45ms, diffuse tail)"
+      },
+      "synthesis_engine": "google-ai-gemini / neural-dsp",
+      "base_voice": "Zephyr / ru-RU-DmitryNeural (courtyard-tuned)",
+      "pitch_shift_semitones": 0.3,
+      "rate_scale": 1.0
+    },
+    "voice_neighbor": {
+      "character_id": "neighbor",
+      "display_name": "Соседка сверху / Тётя Зина (1999)",
+      "persona": "Колоритный, громкий, ворчливый женский голос 50+ лет с характерной балконной интонацией.",
+      "age": "50–55",
+      "timbre": "Пронзительный, характерный, слегка скрипучий возрастной меццо-сопрано",
+      "delivery": "Громкий командный крик с балкона 2-3 этажа, скандальный наезд с интонацией советской коммуналки",
+      "audio_processing": {
+        "eq": "HPF @ 160Hz, +3.5dB @ 3.2kHz (piercing projection), bandpass 250Hz-6kHz",
+        "dynamics": "Peak limiter + hard compression (6:1) to simulate screaming without digital clipping",
+        "spatial": "Balcony perspective (высота 2-3 этаж, открытый воздух, эхо от противоположного дома 80ms, wet 18%)"
+      },
+      "synthesis_engine": "google-ai-gemini / neural-dsp",
+      "base_voice": "Aoede / ru-RU-SvetlanaNeural (shout-tuned)",
+      "pitch_shift_semitones": 1.8,
+      "rate_scale": 1.08
+    }
+  }
+}

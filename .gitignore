@@ -2,3 +2,5 @@ __pycache__/
 *.pyc
 /out/*
 !/out/episode_01_video.mp4
+!/out/episode_01_final.mp4
+!/out/episode_01_voice_only.mp4

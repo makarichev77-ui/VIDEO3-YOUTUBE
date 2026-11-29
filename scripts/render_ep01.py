@@ -106,6 +106,8 @@ def main():
     parser.add_argument("--last", type=int, default=FRAME_COUNT)
     parser.add_argument("--output", type=Path, default=OUTPUT)
     parser.add_argument("--parts", type=Path, help="Join the downloaded CI artifacts.")
+    parser.add_argument("--audio", type=Path, default=ROOT / "audio" / "episode_01_mix.wav",
+                        help="Path to audio file to mux into final video. Set 'none' for silent.")
     args = parser.parse_args()
     if not 1 <= args.first <= args.last <= FRAME_COUNT:
         parser.error("Frame range must be contained in 1–1500.")
@@ -125,6 +127,17 @@ def main():
             render(args, work, candidate)
         validate(args.ffprobe, candidate, args.last - args.first + 1)
         candidate.replace(output)
+
+    # Optional audio multiplexing
+    if args.audio and str(args.audio).lower() != "none" and args.audio.is_file():
+        final_with_audio = output.parent / "episode_01_final.mp4"
+        print(f"Multiplexing audio {args.audio.name} -> {final_with_audio.name}...", flush=True)
+        run(args.ffmpeg, "-hide_banner", "-loglevel", "warning", "-nostdin", "-y",
+            "-i", output, "-i", args.audio,
+            "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
+            "-shortest", "-movflags", "+faststart", final_with_audio)
+        print(f"Generated synchronized video: {final_with_audio}", flush=True)
+
     print(output, flush=True)
 
 
