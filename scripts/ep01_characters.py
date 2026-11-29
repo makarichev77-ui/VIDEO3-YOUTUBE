@@ -5,6 +5,7 @@ from math import pi, radians, sin
 from mathutils import Vector
 
 from ep01_geometry import material
+from ep01_faces import face
 
 
 def segment(stage, start, end, width, mat, parent, name):
@@ -13,18 +14,73 @@ def segment(stage, start, end, width, mat, parent, name):
 
 
 def arm(stage, root, label, shoulder, elbow, wrist, jacket, skin, stripe):
-    joint = stage.pivot(label, shoulder, root)
-    elbow = Vector(elbow) - Vector(shoulder)
-    wrist = Vector(wrist) - Vector(shoulder)
-    for start, end in (((0, 0, 0), elbow), (elbow, wrist)):
-        segment(stage, start, end, 0.084, jacket, joint, label + " sleeve")
+    # Two rigid links. The pole selects the elbow side of the shoulder/wrist triangle.
+    shoulder = Vector(shoulder)
+    pole = Vector(elbow)
+    target = stage.pivot(label + " wrist target", wrist, root)
+    upper = stage.pivot(label + " humerus", shoulder, root)
+    lower = stage.pivot(label + " forearm", elbow, root)
+    upper_len, lower_len = (0.46, 0.30) if stripe else (0.35, 0.34)
+    if stripe:
+        shoulder.y -= 0.075
+        if shoulder.x < 0:
+            shoulder.z += 0.044
+            shoulder.x -= 0.015
+    for link, length, radius in ((upper, upper_len, 0.077), (lower, lower_len, 0.057)):
+        stage.tube((0, 0, 0), (0, 0, length), radius, jacket, end_radius=radius*0.73,
+                   sides=9, parent=link, name=label + " sleeve")
         if stripe:
-            for dx in (-0.025, 0.022):
-                offset = Vector((dx, -0.069, 0))
-                stage.tube(Vector(start) + offset, end + offset, 0.009, stripe,
-                           sides=5, parent=joint, name="Tracksuit sleeve stripe")
-    stage.oval(wrist, (0.07, 0.049, 0.052), skin, parent=joint, name=label + " hand")
-    return joint
+            for dx in (-0.016, 0.016):
+                stage.tube((dx, -radius*0.92, 0), (dx, -radius*0.66, length),
+                           0.006, stripe, parent=link)
+    sign = 1 if wrist[0] > shoulder.x else -1
+    stage.oval((0,0,0), (0.049,0.030,0.035), skin, parent=target, name=label+" palm")
+    knuckles = []
+    gripping = label == "Серёга right"
+    for i in range(4):
+        if gripping:
+            # Four curled pads follow the outside of the hexagonal shaft.
+            from math import cos
+            z=(i-1.5)*0.015
+            previous=(0.030,-0.006,z)
+            for j in range(7):
+                angle=pi+0.38*j
+                point=(0.068+0.025*cos(angle),0.018+0.025*sin(angle),z)
+                stage.tube(previous,point,0.0068,skin,parent=target)
+                previous=point
+            continue
+        joint = stage.pivot(label+" knuckle", (sign*0.032, -0.011, (i-1.5)*0.014), target)
+        knuckles.append(joint)
+        stage.tube((0,0,0),(sign*(0.044-abs(i-1)*0.004),0.014,-0.003),
+                   0.009, skin, parent=joint, end_radius=0.007)
+        if label.startswith("Молодой Вован"):
+            reach=0.062 if label.endswith("left") else 0.061
+            stage.tube((sign*0.039,0.014,-0.003),(sign*0.044,reach,-0.009),
+                       0.007,skin,end_radius=0.005,parent=joint,name="Fingertip")
+    stage.tube((sign*0.006,0.005,0.018),(sign*0.045,0.038,0.024),0.013,skin,parent=target)
+
+    def pose(frame, at, lift=0.0, curl=0.0):
+        base = shoulder + Vector((0,0,lift))
+        aim = Vector(at)-base
+        length = aim.length
+        if not abs(upper_len-lower_len) < length < upper_len+lower_len:
+            raise ValueError(f"{label}: unreachable wrist at frame {frame}")
+        axis = aim.normalized()
+        guide = pole-base
+        normal = (guide-axis*guide.dot(axis)).normalized()
+        along = (upper_len**2-lower_len**2+length**2)/(2*length)
+        bend = base+axis*along+normal*(upper_len**2-along**2)**0.5
+        for link, start, end in ((upper,base,bend),(lower,bend,Vector(at))):
+            link.location = start
+            link.rotation_euler = (end-start).to_track_quat("Z","Y").to_euler("XYZ",link.rotation_euler)
+            for channel in ("location","rotation_euler"):
+                link.keyframe_insert(data_path=channel,frame=frame)
+        target.location = at
+        target.keyframe_insert(data_path="location",frame=frame)
+        for i, joint in enumerate(knuckles):
+            joint.rotation_euler.z = sign*(curl+0.035*i)
+            joint.keyframe_insert(data_path="rotation_euler",frame=frame)
+    return pose
 
 
 def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksuit=False):
@@ -40,17 +96,22 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
 
     hip = 0.64 if seated else 0.94
     shoulder = hip + 0.49
+    chest = stage.pivot(name + " breathing", (0,0,0), root)
     stage.loft(name + " jacket", [(0, 0, hip, 0.23, 0.145),
                                  (0, 0, hip + 0.19, 0.22, 0.151),
                                  (0, 0.01, shoulder, 0.29, 0.155),
                                  (0, 0.02, shoulder + 0.06, 0.15, 0.13)],
-               jacket, sides=8, parent=root)
-    stage.box((0, -0.145, hip + 0.245), (0.014, 0.016, 0.48), seam, parent=root)
+               jacket, sides=8, parent=chest)
+    stage.box((0, -0.145, hip + 0.245), (0.014, 0.016, 0.48), seam, parent=chest)
     stage.box((-0.125, -0.132, shoulder - 0.12), (0.092, 0.012, 0.035),
-              white if tracksuit else seam, parent=root, name="Chest patch")
+              white if tracksuit else seam, parent=chest, name="Chest patch")
     stage.tube((0, 0, shoulder - 0.01), (0, 0, shoulder + 0.10),
-               0.113, seam, parent=root, name="Collar")
+               0.113, seam, parent=chest, name="Collar")
 
+    if tracksuit:
+        for side in (-1,1):
+            stage.tube((side*0.015,-0.151,hip+0.29),(side*0.20,-0.096,hip+0.41),
+                       0.014,white,parent=chest)
     for sign in (-1, 1):
         x = sign * 0.14
         knee = (x * 1.17, -0.40, 0.51) if seated else (x * 1.1, -0.043, 0.46)
@@ -65,7 +126,7 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
             stage.box((x, y - 0.13 + lace * 0.034, 0.135),
                       (0.095, 0.011, 0.012), sole, parent=root, name="Lace")
 
-    head = stage.pivot(name + " head", (0, -0.016, shoulder + 0.24), root)
+    head = stage.pivot(name + " head", (0, -0.016, shoulder + 0.24), chest)
     stage.tube((0, 0.022, -0.18), (0, 0.022, -0.07), 0.075, skin, parent=head)
     stage.loft(name + " face", [(0, -0.005, -0.147, 0.095, 0.081),
                                 (0, -0.006, -0.094, 0.144, 0.117),
@@ -76,26 +137,33 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
                                     (0, 0.011, 0.141, 0.146, 0.131),
                                     (0, 0.018, 0.175, 0.092, 0.094)],
                hair, sides=10, parent=head)
-    stage.box((-0.064, -0.105, 0.094), (0.12, 0.029, 0.058), hair,
-              parent=head, yaw=-0.12, name="Fringe")
-    for sign in (-1, 1):
-        stage.oval((sign * 0.152, -0.003, -0.016), (0.027, 0.042, 0.06),
-                   cheek, parent=head, name="Ear")
-        stage.box((sign * 0.063, -0.122, 0.011), (0.044, 0.014, 0.021),
-                  eye, parent=head, name="Eye")
-        stage.box((sign * 0.059, -0.13, 0.014), (0.011, 0.005, 0.008),
-                  white, parent=head, name="Catchlight")
-        stage.box((sign * 0.066, -0.122, 0.045), (0.058, 0.016, 0.014),
-                  hair, parent=head, name="Brow")
-    stage.oval((0, -0.124, -0.033), (0.033, 0.036, 0.041), cheek, parent=head, name="Nose")
-    stage.box((0, -0.113, -0.079), (0.068, 0.014, 0.012), cheek,
-              parent=head, name="Mouth")
-
+    face(stage,name,head,skin,cheek,hair,eye)
+    if name=="Димон":
+        knit=material("Dimon / ribbed wool","303750",weather=34)
+        stage.loft("Folded beanie",[(0,0,0.052,0.166,0.142),(0,0,0.102,0.171,0.150),
+                                   (0,0.018,0.180,0.151,0.128),(0.018,0.032,0.206,0.085,0.074)],
+                   knit,sides=12,parent=head)
+    if name=="Димон":
+        head.scale=(0.93,0.98,1.07)
+        stage.oval((0,0.064,shoulder+0.02),(0.218,0.168,0.10),jacket,parent=chest)
+    elif not seated:
+        head.scale=(1.05,0.98,0.98)
+    for side in (-1,1):
+        stage.tube((side*0.05,-0.118,shoulder+0.045),
+                   (side*0.115,-0.137,shoulder-0.05),0.020,seam,end_radius=0.009,parent=chest)
+        stage.tube((side*0.18,-0.095,hip+0.19),(side*0.105,-0.137,hip+0.11),
+                   0.008,seam,parent=chest)
     joints = []
     for side, (elbow, wrist) in zip((-1, 1), arms):
         joints.append(arm(stage, root, name + (" right" if side == -1 else " left"),
                           (side * 0.25, 0, shoulder - 0.045), elbow, wrist,
                           jacket, skin, white if tracksuit else None))
+    start, last = (1051,1500) if seated else (1,450)
+    for frame in range(start,last+15,14):
+        chest.location.z = 0.009*sin(frame/17)
+        chest.rotation_euler.y = 0.009*sin(frame/21)
+        for channel in ("location","rotation_euler"):
+            chest.keyframe_insert(data_path=channel,frame=frame)
     return root, head, joints
 
 
@@ -150,14 +218,13 @@ def vovan(stage, at):
         stage, "Молодой Вован", at, -0.09,
         ("de9d77", "ac634d", "362922", "1d6266", "c4d8be", "273644"),
         seated=True, tracksuit=True,
-        arms=(((-0.32, -0.20, 0.91), (-0.06, -0.39, 0.90)),
-              ((0.38, -0.20, 0.89), (0.35, -0.35, 1.14))))
+        arms=(((-0.55, -0.38, 1.85), (-0.06, -0.39, 0.90)),
+              ((0.44, -0.60, 0.52), (0.21, -0.41, 1.10))))
     guitar(stage, root)
     nod(head, ((1051, 13, 16), (1117, 4, 7), (1200, 15, 19), (1290, 6, 3),
                (1385, 16, 14), (1500, 11, 12)))
-    for frame in range(1051, 1502, 5):
-        strumming.rotation_euler.y = 0.16 * sin((frame - 1051) * pi / 10)
-        strumming.keyframe_insert(data_path="rotation_euler", frame=frame)
-    for frame in range(1051, 1502, 24):
-        fingering.rotation_euler.z = 0.08 * sin((frame - 1051) * pi / 48)
-        fingering.keyframe_insert(data_path="rotation_euler", frame=frame)
+    for frame in range(1051,1505,4):
+        beat = sin((frame-1051)*pi/11)
+        chord = 0.024*sin((frame-1051)*pi/54)
+        strumming(frame, (-0.125,-0.457,0.907+0.043*beat), 0.007*sin(frame/17), 0.28+0.12*beat)
+        fingering(frame, (0.272+chord,-0.451,1.078+chord*0.55), 0.006*sin(frame/17), 0.77)

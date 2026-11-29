@@ -28,7 +28,7 @@ def material(name, hex_color, *, weather=0, metal=0, glow=0):
         coords = nodes.new("ShaderNodeTexCoord")
         snap = nodes.new("ShaderNodeVectorMath")
         snap.operation = "SNAP"
-        snap.inputs[1].default_value = (0.035,) * 3
+        snap.inputs[1].default_value = (0.012,) * 3
         links.new(coords.outputs["Object"], snap.inputs[0])
         noise = nodes.new("ShaderNodeTexNoise")
         noise.inputs["Scale"].default_value = weather
@@ -36,8 +36,8 @@ def material(name, hex_color, *, weather=0, metal=0, glow=0):
         links.new(snap.outputs[0], noise.inputs["Vector"])
         ramp = nodes.new("ShaderNodeValToRGB")
         ramp.color_ramp.interpolation = "CONSTANT"
-        for index, (threshold, brightness) in enumerate(((0.0, 0.55), (0.34, 0.75),
-                                                         (0.52, 1.0), (0.68, 1.22))):
+        for index, (threshold, brightness) in enumerate(((0.0, 0.76), (0.34, 0.89),
+                                                         (0.52, 1.0), (0.68, 1.10))):
             stops = ramp.color_ramp.elements
             stop = stops[index] if index < 2 else stops.new(threshold)
             stop.position = threshold
@@ -161,6 +161,12 @@ class Set:
             previous = cam.rotation_euler.copy()
             for property_name in ("location", "rotation_euler"):
                 cam.keyframe_insert(data_path=property_name, frame=frame)
+        if name.startswith("01 /"):
+            for frame in range(1,76,3):
+                cam.delta_rotation_euler = (0.0031*math.sin(frame*0.67),
+                                            0.0038*math.sin(frame*0.43),
+                                            0.0023*math.sin(frame*0.81))
+                cam.keyframe_insert(data_path="delta_rotation_euler",frame=frame)
         self.scene.timeline_markers.new(name, frame=poses[0][0]).camera = cam
         return cam
 

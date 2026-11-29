@@ -9,7 +9,9 @@ import bpy
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from ep01_geometry import material
+from ep01_contacts import verify_contacts
 from ep01_room import storeroom
+from ep01_portal import pack_portal
 from ep01_yard import courtyard
 
 
@@ -33,7 +35,7 @@ def main():
     except TypeError:
         scene.render.engine = "BLENDER_EEVEE"
     scene.eevee.taa_render_samples = args.samples
-    scene.eevee.use_raytracing = False
+    scene.eevee.use_raytracing = True
     scene.render.resolution_x = 1080
     scene.render.resolution_y = 1920
     scene.render.resolution_percentage = 100
@@ -63,10 +65,12 @@ def main():
     first_camera = storeroom(scene, font, (ink, plate, ochre))
     courtyard(scene, font, (ink, plate, mint))
 
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    verify_contacts(scene)
+    pack_portal(scene,args.output.resolve().parent)
     bpy.ops.file.pack_all()
     scene.camera = first_camera
     scene.frame_set(1)
-    args.output.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.wm.save_as_mainfile(filepath=str(args.output.resolve()))
 
 

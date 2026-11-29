@@ -21,16 +21,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       matrix:
-        include:
-          - part: storeroom
-            first: 1
-            last: 450
-          - part: courtyard
-            first: 451
-            last: 1050
-          - part: vovan
-            first: 1051
-            last: 1500
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
     env:
       BLENDER_VERSION: 4.2.23
       LIBGL_ALWAYS_SOFTWARE: "1"
@@ -59,11 +50,11 @@ jobs:
       - name: Build the scene and render the frame range
         env:
           PART: ${{ matrix.part }}
-          FIRST: ${{ matrix.first }}
-          LAST: ${{ matrix.last }}
         run: |
+          FIRST=$(( (PART - 1) * 150 + 1 ))
+          LAST=$(( PART * 150 ))
           xvfb-run -a -s "-screen 0 1280x720x24" \
-            python3 scripts/render_ep01.py --samples 4 \
+            python3 scripts/render_ep01.py --samples 8 \
             --first "$FIRST" --last "$LAST" --output "out/$PART.mp4"
 
       - name: Upload render part

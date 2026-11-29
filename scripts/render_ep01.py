@@ -13,11 +13,7 @@ ROOT = Path(__file__).resolve().parents[1]
 FPS = 30
 FRAME_COUNT = 1500
 OUTPUT = ROOT / "out" / "episode_01_video.mp4"
-PARTS = (
-    ("storeroom", 1, 450),
-    ("courtyard", 451, 1050),
-    ("vovan", 1051, 1500),
-)
+PARTS = tuple((str(i+1), i*150+1, (i+1)*150) for i in range(10))
 
 
 def run(*args, **options):
@@ -81,7 +77,7 @@ def render(args, work, output):
         "-framerate", FPS, "-start_number", args.first, "-i", work / "frame_%04d.png",
         "-frames:v", args.last - args.first + 1, "-map", "0:v:0", "-an",
         "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "17",
-        "-maxrate", "13M", "-bufsize", "20M", "-movflags", "+faststart", output)
+        "-maxrate", "12M", "-bufsize", "4M", "-movflags", "+faststart", output)
 
 
 def join_parts(args, work, output):
@@ -109,7 +105,7 @@ def main():
     parser.add_argument("--first", type=int, default=1)
     parser.add_argument("--last", type=int, default=FRAME_COUNT)
     parser.add_argument("--output", type=Path, default=OUTPUT)
-    parser.add_argument("--parts", type=Path, help="Join the three downloaded CI artifacts.")
+    parser.add_argument("--parts", type=Path, help="Join the downloaded CI artifacts.")
     args = parser.parse_args()
     if not 1 <= args.first <= args.last <= FRAME_COUNT:
         parser.error("Frame range must be contained in 1–1500.")

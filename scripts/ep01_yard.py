@@ -4,6 +4,7 @@ from math import cos, radians, sin
 from random import Random
 
 from ep01_characters import vovan
+from ep01_street import hatchback, utility_details
 from ep01_geometry import Set, material
 
 
@@ -20,7 +21,7 @@ def facade(stage, center, front, floor_count, palette, rng, *, entrance=False):
         stage.box((center, front - 0.016, datum + 0.07), (span, 0.033, 0.028), seam)
         for column in range(7):
             x = center + (column - 3) * 1.77
-            if entrance and level == 0 and column == 3:
+            if entrance and level == 0 and column in (2,3):
                 continue
             w = 0.62 if column == 3 else 1.13
             z = datum + (1.81 if column == 3 else 1.68)
@@ -29,7 +30,7 @@ def facade(stage, center, front, floor_count, palette, rng, *, entrance=False):
             for dx in (-0.244, 0.244):
                 stage.box((x + dx * w, front - 0.126, z + 0.015),
                           (w * 0.44, 0.022, 0.99), rng.choices(
-                              (glass, shade, amber), weights=(7, 3, 2), k=1)[0])
+                              (glass, shade, amber), weights=(4, 4, 5), k=1)[0])
             stage.box((x, front - 0.14, z - 0.54), (w + 0.16, 0.18, 0.064), white)
             if level > 0 and column in (1, 5):
                 stage.box((x, front - 0.39, z - 0.58), (1.47, 0.89, 0.092), seam)
@@ -47,21 +48,44 @@ def facade(stage, center, front, floor_count, palette, rng, *, entrance=False):
 
 
 def garages(stage, rng, concrete, seam, colors, roof, steel, rust):
-    for bay in range(7):
-        y = -9.4 + bay * 1.72
+    masonry = material("Garage / red brick","ac7151",weather=8)
+    for bay in range(5):
+        y = -10.3 + bay * 2.85
         door = colors[rng.randrange(len(colors))]
         height = 2.10 + rng.choice((0.0, 0.14))
-        stage.box((5.02, y, height / 2), (2.82, 1.70, height), concrete)
-        stage.box((4.96, y, height + 0.07), (2.98, 1.72, 0.15), roof)
-        stage.box((3.54, y, height * 0.46), (0.19, 1.60, height * 0.86), seam)
-        stage.box((3.43, y, height * 0.46), (0.09, 1.48, height * 0.80), door)
-        for index in range(14):
-            stage.box((3.372, y + (index - 6.5) * 0.099, height * 0.46),
+        stage.box((5.02, y, height / 2), (2.82, 2.82, height), concrete)
+        roof_panel=stage.pivot("Sheet roof / fall to rear",(4.96,y,height+0.14))
+        roof_panel.rotation_euler.y=0.075
+        stage.box((0,0,0),(3.06,2.86,0.12),roof,parent=roof_panel)
+        stage.box((3.22,y,0.042),(0.65,2.74,0.10),concrete)
+        for row in range(14):
+            for side in (-1,1):
+                stage.box((3.53,y+side*1.338,row*0.146+0.07),
+                          (0.17,0.15,0.132),masonry if bay%2==0 else seam)
+        if bay%2==0:
+            for course in range(14):
+                for brick in range(8):
+                    x=3.69+(brick+0.5*(course%2))*0.351
+                    stage.box((x,y+1.418,course*0.15+0.073),
+                              (0.337,0.028,0.138),masonry)
+        stage.box((3.32,y+0.73,1.70),(0.10,0.44,0.28),seam)
+        for j in range(5):
+            stage.box((3.258,y+0.73,1.60+j*0.046),(0.041,0.41,0.017),steel)
+        for j in range(7):
+            stage.box((3.341,y-0.87+j*0.24,0.23+(j%3)*0.08),
+                      (0.015,0.015,0.20+(j%3)*0.16),rust)
+        stage.tube((3.27,y+0.07,1.02),(3.27,y+0.07,1.10),0.013,steel)
+        stage.tube((3.27,y+0.07,1.10),(3.27,y+0.13,1.10),0.013,steel)
+        stage.tube((3.27,y+0.13,1.10),(3.27,y+0.13,1.02),0.013,steel)
+        stage.box((3.54, y, height * 0.46), (0.19, 2.67, height * 0.86), seam)
+        stage.box((3.43, y, height * 0.46), (0.09, 2.50, height * 0.80), door)
+        for index in range(24):
+            stage.box((3.372, y + (index - 11.5) * 0.099, height * 0.46),
                       (0.048, 0.028, height * 0.77), door)
         stage.box((3.33, y, height * 0.46), (0.038, 0.033, height * 0.79), seam)
         stage.box((3.29, y + 0.11, 1.05), (0.067, 0.237, 0.044), steel)
         stage.box((3.266, y + 0.075, 0.998), (0.052, 0.064, 0.083), rust)
-        for dx in (-0.62, 0.62):
+        for dx in (-1.13, 1.13):
             for z in (0.35, height - 0.39):
                 stage.box((3.30, y + dx, z), (0.09, 0.128, 0.051), rust)
 
@@ -69,6 +93,10 @@ def garages(stage, rng, concrete, seam, colors, roof, steel, rust):
 def tree(stage, rng, x, y, height, bark, leaves):
     stage.tube((x, y, 0.0), (x + 0.11, y - 0.13, height * 0.81),
                0.13, bark, end_radius=0.05, sides=6)
+    for j in range(6):
+        a=j*1.047
+        stage.tube((x,y,0.27),(x+0.39*cos(a),y+0.39*sin(a),-0.019),
+                   0.084,bark,end_radius=0.018,sides=6)
     for index in range(7):
         angle = index * 2.399
         spread = rng.uniform(0.42, 0.91)
@@ -76,8 +104,11 @@ def tree(stage, rng, x, y, height, bark, leaves):
                height * rng.uniform(0.66, 0.97))
         stage.tube((x + 0.06, y - 0.09, height * rng.uniform(0.41, 0.59)),
                    tip, 0.054, bark, end_radius=0.024, sides=6)
-        stage.oval(tip, (0.78, 0.86, rng.uniform(0.67, 0.90)),
-                   rng.choice(leaves), sides=6)
+        stage.oval(tip, (0.68, 0.86, rng.uniform(0.67, 0.90)),
+                   rng.choice(leaves), sides=8)
+        fork=(tip[0]+0.55*cos(angle+0.7),tip[1]+0.55*sin(angle+0.7),tip[2]+0.49)
+        stage.tube(tip,fork,0.037,bark,end_radius=0.012,sides=5)
+        stage.oval(fork,(0.43,0.52,0.46),rng.choice(leaves),sides=7)
 
 
 def entrance_set(stage, font, steel, rusty, cement, seam, faded, amber, paper, deep, teal):
@@ -131,7 +162,10 @@ def courtyard(scene, font, title_colors):
     stage = Set(scene, "1999 / Двор и гаражи", offset=(64, 0, 0))
     rng = Random(1999)
     asphalt = material("Yard / gray asphalt", "4f5753", weather=21)
-    damp = material("Yard / wet patch", "394b4b", weather=30, metal=0.19)
+    damp = material("Yard / wet patch", "394b4b", weather=30, metal=0.93)
+    wet_surface=damp.node_tree.nodes.get("Principled BSDF")
+    wet_surface.inputs["Roughness"].default_value=0.09
+    wet_surface.inputs["Coat Weight"].default_value=0.9
     soil = material("Yard / soil", "4d5240", weather=12)
     cement = material("Yard / faded concrete", "9c947a", weather=15)
     cement_shade = material("Yard / concrete joins", "655f51", weather=18)
@@ -142,7 +176,7 @@ def courtyard(scene, font, title_colors):
     teal = material("Yard / blue-green doors", "405f57", weather=22)
     glass = material("Yard / cool windows", "536777", metal=0.22, glow=0.055)
     blue = material("Yard / dark windows", "313e47", glow=0.045)
-    amber = material("Yard / amber glass", "e4ad65", glow=0.54)
+    amber = material("Yard / amber glass", "ffbf73", glow=1.6)
     bulb = material("Yard / lamp capsule", "ffc17e", glow=5)
     lilac = material("Yard / metal garage", "625b69", weather=27)
     brick = material("Yard / terracotta garage", "855c4a", weather=30)
@@ -183,6 +217,11 @@ def courtyard(scene, font, title_colors):
     for x, y, levels in ((0.0, 4.55, 5), (-13.3, 7.2, 5), (13.3, 8.5, 5),
                          (-8.1, 14.7, 6), (6.3, 16, 6)):
         facade(stage, x, y, levels, palette, rng, entrance=(x == 0))
+    side=Set(scene,"Western street / side elevation",offset=(54,-0.8,0))
+    side.root.rotation_euler.z=radians(90)
+    for center in (-13.0,0,13.0):
+        facade(side,center,0.0,5,palette,rng)
+    side.finish()
     garages(stage, rng, cement_shade, iron, (teal, lilac, brick), iron, white, rust)
     for x, y, height in ((-3.23, -6.2, 3.85), (-4.16, -0.7, 4.35),
                          (-4.28, 2.51, 5.0), (-7.4, 4.7, 4.65), (4.52, 3.45, 3.6)):
@@ -193,33 +232,61 @@ def courtyard(scene, font, title_colors):
         stage.box((x + 0.49, y, 4.00), (0.32, 0.18, 0.09), iron)
         stage.box((x + 0.49, y, 3.95), (0.22, 0.12, 0.033), amber)
 
+    hatchback(stage,font)
+    utility_details(stage,font,iron,paper,rust,bulb)
     entrance_set(stage, font, iron, rust, cement, cement_shade, faded, bulb, paper, blue, teal)
     stage.light("Late-summer low sun", "SUN", (-7, -8, 7.5), (0, 1, 1),
-                "ffe1c0", 1.65, radians(9))
+                "ffc084", 1.32, radians(9))
     stage.light("Blue courtyard fill", "AREA", (5, -5, 8), (0, 3, 2),
-                "b0cafc", 1140, 11.0)
+                "c2a8b8", 530, 11.0)
     stage.light("Face and lap fill", "AREA", (2.9, 0.23, 2.35), (1.65, 3.73, 1.08),
-                "ffd7af", 46, 2.25)
-    stage.camera("04 / Люк и гаражи", 34, (
-        (451, (1.10, -5.16, 1.69), (1.19, -4.65, 0.04)),
-        (526, (-0.02, -6.86, 2.48), (0.92, -2.76, 1.05)),
-        (633, (-0.45, -6.1, 2.22), (2.09, 0.15, 1.51)),
-        (765, (0.02, -4.34, 2.18), (0.44, 3.85, 2.74)),
-    ))
-    board = stage.camera("05 / Доска у подъезда", 41, (
-        (766, (0.44, -4.32, 2.17), (-0.50, 3.75, 2.10)),
-        (916, (-0.30, 0.33, 1.85), (-1.21, 4.31, 1.65)),
-        (1050, (-1.45, 1.83, 1.65), (-1.52, 4.31, 1.53)),
-    ))
-    stage.title(board, ("СЛОТ РЕКЛАМЫ:", "ДОСКА У ПОДЪЕЗДА"), font, *title_colors,
-                show=864, hide=1019)
-    player = stage.camera("06 / Вован", 46, (
-        (1051, (1.25, 0.85, 1.44), (1.63, 3.64, 0.91)),
-        (1168, (1.45, 1.49, 1.49), (1.64, 3.57, 1.00)),
-        (1280, (2.61, 0.70, 1.66), (1.55, 3.45, 0.93)),
-        (1372, (2.21, -3.66, 4.50), (1.13, 3.85, 2.32)),
-        (1500, (-2.91, -16.0, 15.5), (0.61, 4.58, 4.44)),
-    ))
-    stage.title(player, ("1999 //", "ЭПОХА БАТИ ВОВАНА"), font, *title_colors,
-                show=1089, hide=1222)
+                "ffd0a0", 92, 2.25)
+    stage.camera("07 / Вынырнуть",31,(
+        (451,(0.31,-8.94,2.40),(0.55,0.4,1.54)),
+        (513,(1.61,-7.02,1.42),(-0.80,-3.0,1.06))))
+    stage.camera("08 / Девятка",29,(
+        (514,(-0.17,-8.51,1.10),(-1.79,-4.45,0.73)),
+        (604,(0.81,-8.18,1.38),(-1.80,-4.26,0.71))))
+    stage.camera("09 / Гаражный ряд",32,(
+        (605,(-1.55,3.11,1.69),(3.97,0.05,1.20)),
+        (701,(-0.43,2.98,1.30),(3.79,-0.18,1.10))))
+    stage.camera("10 / Под кронами",29,(
+        (702,(0.18,1.23,1.02),(-4.08,-0.63,1.90)),
+        (789,(-0.50,1.75,1.33),(-4.16,-0.60,2.04))))
+    stage.camera("11 / Подъезд",30,(
+        (790,(1.48,-4.76,2.04),(-0.39,4.28,2.49)),
+        (888,(0.04,-1.28,1.70),(-0.73,4.31,1.76))))
+    stage.camera("12 / Газета двора",38,(
+        (889,(-0.65,1.04,1.74),(-1.50,4.29,1.52)),
+        (982,(-1.55,1.38,1.58),(-1.52,4.30,1.48))))
+    ink,plate,accent=title_colors
+    panel=stage.pivot("Board / sliding enamel label",(-1.52,4.24,1.07))
+    stage.box((0,0,0),(1.16,0.042,0.24),plate,parent=panel)
+    for i,body in enumerate(("СЛОТ РЕКЛАМЫ:","ДОСКА У ПОДЪЕЗДА")):
+        stage.text(body,body,font,accent if i==0 else ink,(0,-0.025,0.056-i*0.109),
+                   1.08,size=0.092,depth=0.001,parent=panel,wall=True)
+    for frame,scale,z in ((887,0.001,1.21),(904,1,1.03),(972,1,1.03),(983,0.001,1.21)):
+        panel.scale=(scale,)*3
+        panel.location.z=z
+        for channel in ("location","scale"):
+            panel.keyframe_insert(data_path=channel,frame=frame)
+    stage.camera("13 / За козырьком",40,(
+        (983,(-0.97,0.31,1.58),(-0.43,4.35,2)),
+        (1050,(-0.45,0.54,1.47),(1.51,3.65,1.09))))
+    player=stage.camera("14 / Вован",46,(
+        (1051,(1.24,0.78,1.48),(1.58,3.52,0.98)),
+        (1150,(1.65,1.19,1.54),(1.61,3.52,1.00))))
+    stage.title(player,("1999 //","ЭПОХА БАТИ ВОВАНА"),font,*title_colors,show=1066,hide=1135)
+    stage.camera("15 / Бой",43,(
+        (1151,(1.37,2.13,1.10),(1.58,3.31,0.96)),
+        (1240,(1.51,2.04,1.43),(1.67,3.32,1.00))))
+    stage.camera("16 / Аккорд",44,(
+        (1241,(2.35,1.97,1.37),(1.79,3.32,1.16)),
+        (1325,(2.32,1.83,1.42),(1.64,3.48,1.29))))
+    stage.camera("17 / Лавка",38,(
+        (1326,(0.17,1.16,1.18),(1.59,3.55,0.95)),
+        (1405,(0.71,-0.24,1.82),(1.43,3.69,1.08))))
+    stage.camera("18 / Над крышами",33,(
+        (1406,(0.76,-0.36,1.87),(1.41,3.78,1.11)),
+        (1500,(-4.2,-16.8,13.2),(0.81,3.62,3.86))))
     stage.finish()

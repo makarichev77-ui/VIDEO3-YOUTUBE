@@ -1,6 +1,7 @@
 """2026 storeroom and the cassette-to-courtyard match cut."""
 
-from math import radians
+from math import radians, sin, cos, pi
+from ep01_cassette import cassette
 from random import Random
 
 from ep01_characters import character, nod
@@ -57,97 +58,90 @@ def storeroom(scene, font, title_colors):
     stage.box((0, -0.14, 1.031), (1.84, 1.20, 0.082), wood)
     stage.box((0, -0.736, 1.027), (1.84, 0.022, 0.067), dark_wood)
 
+    radio = Set(scene,"Tape recorder", offset=(-0.26,-0.42,0.247))
+    radio.root.scale = (0.77,)*3
     # The cassette sits in front of a metal tape deck, with the spool visible from above.
-    stage.box((-0.09, 0.005, 1.278), (1.04, 0.34, 0.385), dark)
-    stage.box((-0.09, -0.17, 1.281), (1.035, 0.039, 0.365), aluminum)
-    stage.box((-0.095, -0.194, 1.265), (0.40, 0.017, 0.206), steel)
-    stage.box((-0.095, -0.204, 1.277), (0.27, 0.012, 0.109), dark)
-    stage.box((-0.095, -0.212, 1.293), (0.20, 0.009, 0.022), cream)
+    radio.box((-0.09, 0.005, 1.278), (1.04, 0.34, 0.385), dark)
+    radio.box((-0.09, -0.17, 1.281), (1.035, 0.039, 0.365), aluminum)
+    radio.box((-0.095, -0.194, 1.265), (0.40, 0.017, 0.206), steel)
+    radio.box((-0.095, -0.204, 1.277), (0.27, 0.012, 0.109), dark)
+    radio.box((-0.095, -0.212, 1.293), (0.20, 0.009, 0.022), cream)
     for x in (-0.448, 0.277):
-        stage.tube((x, -0.198, 1.277), (x, -0.212, 1.277), 0.12, steel,
+        radio.tube((x, -0.198, 1.277), (x, -0.212, 1.277), 0.12, steel,
                    sides=16, name="Speaker surround")
-        stage.tube((x, -0.209, 1.277), (x, -0.222, 1.277), 0.106, dark, sides=16)
+        radio.tube((x, -0.209, 1.277), (x, -0.222, 1.277), 0.106, dark, sides=16)
         for row in range(-3, 4):
-            stage.box((x, -0.225, 1.277 + row * 0.024),
+            radio.box((x, -0.225, 1.277 + row * 0.024),
                       (0.176 - abs(row) * 0.022, 0.011, 0.008), steel)
     for index in range(6):
-        stage.box((-0.28 + index * 0.071, -0.075, 1.486),
+        radio.box((-0.28 + index * 0.071, -0.075, 1.486),
                   (0.058, 0.116, 0.027), dark, name="Transport key")
-    stage.box((-0.095, -0.214, 1.399), (0.37, 0.013, 0.044), dark)
+    radio.box((-0.095, -0.214, 1.399), (0.37, 0.013, 0.044), dark)
     for index in range(15):
-        stage.box((-0.257 + index * 0.023, -0.225, 1.396),
+        radio.box((-0.257 + index * 0.023, -0.225, 1.396),
                   (0.003, 0.005, 0.015 if index % 3 == 0 else 0.008), cream)
-    stage.box((-0.03, -0.228, 1.400), (0.009, 0.006, 0.026), signal)
-    stage.tube((0.36, 0.073, 1.462), (0.56, 0.078, 1.94), 0.009, aluminum)
+    radio.box((-0.03, -0.228, 1.400), (0.009, 0.006, 0.026), signal)
+    radio.tube((0.36, 0.073, 1.462), (0.56, 0.078, 1.94), 0.009, aluminum)
 
-    cassette_x, cassette_y, cassette_z = 0.19, -0.52, 1.084
-    stage.box((cassette_x, cassette_y, cassette_z), (0.35, 0.224, 0.039), dark)
-    stage.box((cassette_x, cassette_y, 1.105), (0.324, 0.174, 0.005), cream)
-    stage.box((cassette_x, cassette_y + 0.051, 1.110), (0.313, 0.019, 0.005), rust)
-    stage.box((cassette_x, cassette_y - 0.041, 1.110), (0.257, 0.031, 0.005), teal)
-    stage.text("Cassette side", "A", font, dark, (0.058, -0.58, 1.116), 0.025, size=0.022)
-    for x in (0.102, 0.276):
-        stage.tube((x, cassette_y, 1.109), (x, cassette_y, 1.114), 0.050, dark, sides=14)
-        stage.tube((x, cassette_y, 1.114), (x, cassette_y, 1.120), 0.036, steel, sides=12)
-    stage.box((cassette_x, cassette_y, 1.115), (0.080, 0.028, 0.009), dark)
-    stage.tube((0.102, cassette_y, 1.120), (0.102, cassette_y, 1.124), 0.021, dark)
-    spindle = stage.pivot("Cassette spool and pencil", (0.276, cassette_y, 1.12))
-    pencil = material("Room / yellow pencil lacquer", "d69843")
-    stage.tube((0, 0, 0), (0, 0, 0.295), 0.022, pencil, sides=6, parent=spindle)
-    stage.box((0, -0.021, 0.14), (0.007, 0.005, 0.24), dark_wood, parent=spindle)
-    stage.tube((0, 0, 0.295), (0, 0, 0.351), 0.022, wood, end_radius=0.003,
-               sides=6, parent=spindle)
-    stage.tube((0, 0, 0.341), (0, 0, 0.363), 0.007, dark, end_radius=0.001,
-               sides=6, parent=spindle)
-    for i in range(6):
-        tooth = stage.pivot("Spool tooth", (0, 0, 0), spindle)
-        tooth.rotation_euler.z = radians(i * 60)
-        stage.box((0.027, 0, 0.009), (0.018, 0.009, 0.006), cream, parent=tooth)
-    for frame, turns in ((1, 0), (181, 0.23), (225, 0.8), (272, 1.4),
-                         (308, 1.77), (337, 2.1), (399, 3.7), (450, 5.1)):
-        spindle.rotation_euler.z = turns * 6.283185307
-        spindle.keyframe_insert(data_path="rotation_euler", frame=frame)
-
-    _, dimon, _ = character(stage, "Димон", (-0.57, 0.40, 0), 0.31,
-                            ("dfab88", "b27667", "3d2c29", "605475", "918296", "343440"),
-                            arms=(((-0.33, -0.16, 1.03), (-0.23, -0.18, 0.98)),
-                                  ((0.37, -0.26, 1.20), (0.43, -0.43, 1.47))))
-    _, sergey, (rewinding, _) = character(stage, "Серёга", (0.65, 0.37, 0), -0.10,
-                                          ("d3a479", "9b5943", "2e2622", "854a38",
-                                           "c48666", "373d49"),
-                                          arms=(((-0.37, -0.45, 1.22), (-0.29, -0.91, 1.43)),
-                                                ((0.22, -0.21, 1.01), (0.12, -0.27, 1.06))))
-    nod(dimon, ((1, 11, -8), (83, 16, -24), (151, 5, 7), (220, 23, -10), (450, 18, -5)))
-    nod(sergey, ((1, 16, 6), (110, 8, 24), (185, 22, -6), (270, 18, 1), (450, 23, 12)))
-    for frame in range(1, 451, 17):
-        rewinding.rotation_euler.y = 0.048 * (-1) ** ((frame - 1) // 17)
-        rewinding.keyframe_insert(data_path="rotation_euler", frame=frame)
+    radio.finish()
+    cassette(stage,font,dark,cream,aluminum)
+    _, dimon, (rest, gesture) = character(stage, "Димон", (-0.72,0.58,0),0.16,
+        ("dfab88","b27667","3d2c29","494c79","918296","343440"),
+        arms=(((-0.46,0.11,1.16),(-0.25,-0.11,0.99)),
+              ((0.39,-0.15,1.17),(0.31,-0.25,1.35))))
+    _, sergey, (grip, flick) = character(stage,"Серёга",(0.34,0.49,0),0,
+        ("d3a479","9b5943","2e2622","944937","c48666","373d49"),
+        arms=(((-0.44,-0.20,1.26),(-0.228,-0.44,1.435)),
+              ((0.50,-0.22,1.31),(0.18,-0.44,1.56))))
+    nod(dimon, ((1,12,-15),(82,19,-30),(150,4,-12),(221,12,-6),(310,22,-19),(450,13,-16)))
+    nod(sergey, ((1,17,4),(100,12,24),(178,22,-2),(255,10,7),(350,20,9),(450,16,3)))
+    for frame in range(1,454,4):
+        beat=sin(frame/18)
+        lift=0.008*sin(frame/17)
+        rest(frame,(-0.25,-0.09,1.18+lift),lift,0.32)
+        gesture(frame,(0.30,-0.28,1.39+0.065*beat),lift,0.35+0.2*beat)
+        grip(frame,(-0.228,-0.448,1.437),lift,0.63)
+        phase=(frame-1)*pi/40
+        contact=max(0,-cos(phase))**8
+        edge_x=0.18-0.238*cos(phase)+0.024*sin(phase)
+        edge_y=0.06-0.238*sin(phase)-0.024*cos(phase)
+        flick(frame,(0.19+(edge_x+0.069-0.34-0.19)*contact,
+                    -0.54+(edge_y-0.49+0.54)*contact,
+                    1.604+0.019*(1-contact)),lift,0.20)
 
     stage.tube((-1.56, 1.54, 3.06), (-1.56, 1.54, 2.83), 0.083, steel)
     stage.tube((-1.56, 1.54, 2.83), (-1.56, 1.54, 2.64), 0.095, steel,
                end_radius=0.26)
     stage.oval((-1.56, 1.54, 2.627), (0.13, 0.13, 0.061), light_glass)
-    stage.light("Amber work light", "AREA", (-1.58, -1.53, 3.13), (0, 0, 1.0), "ffcc96", 465, 2.4)
+    stage.light("Amber work light", "AREA", (-1.58, -1.53, 3.13), (0, 0, 1.0), "b4d6f4", 255, 2.4)
     stage.light("Cold light from the door", "AREA", (1.9, -2.10, 2.52), (0, 0.46, 1.2),
-                "8aafe0", 315, 2.3)
+                "789fe0", 175, 2.3)
     stage.light("Practical bounce", "POINT", (-1.55, 1.53, 2.51), (0, 0, 1), "ffb46a", 62, 0.4)
     stage.light("Table bounce", "AREA", (-0.17, -1.46, 1.8), (0.15, -0.1, 1.1),
                 "f1cbab", 18, 1.2)
 
-    wide = stage.camera("01 / Кладовка", 47, (
-        (1, (-0.33, -5.5, 2.25), (0.04, 0.43, 1.47)),
-        (185, (0.10, -4.56, 2.10), (0.04, 0.47, 1.41)),
-    ))
-    stage.title(wide, ("2026 //", "КАССЕТА И КАРАНДАШ"), font, *title_colors,
-                show=28, hide=148)
-    stage.camera("02 / Кассетник", 47, (
-        (186, (-0.76, -2.24, 2.20), (0.04, -0.07, 1.28)),
-        (335, (0.56, -1.87, 1.93), (0.09, -0.22, 1.23)),
-    ))
-    stage.camera("03 / Катушка", 55, (
-        (336, (-0.02, -1.24, 1.88), (0.21, -0.51, 1.20)),
-        (424, (0.20, -0.99, 1.73), (0.276, -0.53, 1.143)),
-        (450, (0.244, -0.712, 1.61), (0.276, -0.52, 1.125)),
-    ))
+    hook=stage.camera("01 / Захват",36,(
+        (1,(-0.34,-2.68,2.09),(0.10,0.06,1.50)),
+        (18,(0.19,-0.70,2.23),(0.16,0.06,1.54)),
+        (47,(0.21,-0.70,2.20),(0.19,0.06,1.55)),
+        (75,(0.15,-0.71,2.17),(0.13,0.06,1.55))))
+    wide=stage.camera("02 / Свидетели",43,(
+        (76,(-0.17,-3.69,1.95),(-0.12,0.38,1.42)),
+        (158,(0.08,-3.69,1.80),(-0.13,0.41,1.39))))
+    stage.title(wide,("2026 //","КАССЕТА И КАРАНДАШ"),font,*title_colors,show=91,hide=144)
+    stage.camera("03 / Димон",39,(
+        (159,(-1.14,-1.28,1.74),(-0.40,0.51,1.56)),
+        (237,(-0.82,-1.48,1.78),(-0.41,0.50,1.55))))
+    stage.camera("04 / Пальцы",44,(
+        (238,(0.72,-0.94,1.95),(0.17,0.06,1.52)),
+        (317,(0.53,-0.78,2.10),(0.17,0.06,1.52))))
+    stage.camera("05 / Ответ",43,(
+        (318,(0.59,-1.64,1.82),(0.31,0.36,1.53)),
+        (397,(0.47,-1.58,1.87),(0.26,0.32,1.53))))
+    portal=stage.camera("06 / Сквозь свободную бобину",25,(
+        (398,(0.023,-0.36,2.27),(0.020,0.06,1.56)),
+        (432,(0.020,0.051,1.79),(0.020,0.060,1.56)),
+        (450,(0.020,0.060,1.535),(0.020,0.0601,1.49))))
+    portal.data.clip_start=0.001
     stage.finish()
-    return wide
+    return hook
