@@ -1,7 +1,7 @@
 """The cooperative garages, with hinged leaves and an occupied repair bay."""
 from math import radians
 
-from ep01_geometry import material
+from ep01_geometry import material, textured_material
 
 
 def parked_car(stage, y, rubber, chrome):
@@ -31,16 +31,17 @@ def parked_car(stage, y, rubber, chrome):
 
 
 def garages(stage, font, concrete, iron, colors, steel, rust):
-    brick = material("Workshop / baked brick","a26950",weather=14)
+    brick = textured_material("Workshop / baked brick", "assets/nanobanana/ep01/khrushchevka_brick.png", "a26950", scale=(3.0, 3.0, 3.0))
     mortar = material("Workshop / mortar","817869",weather=22)
     tar = material("Workshop / black rubber","242728")
     chalk = material("Workshop / stencil","dfd5a6",weather=12)
     red = material("Workshop / oxide primer","99563f",weather=32)
+    garage_door_tex = textured_material("Workshop / Nano Banana graffiti door", "assets/nanobanana/ep01/garage_graffiti_rust.png", "3a5248", scale=(1.0, 1.0, 1.0))
     worklamp = material("Workshop / tungsten bulb","ffd59a",glow=4)
     for bay in range(5):
         y = -10.3+bay*2.85
         open_bay = bay==4
-        paint = colors[(1,0,2,1,0)[bay]]
+        paint = garage_door_tex if bay in (0, 3) else colors[(1,0,2,1,0)[bay]]
         height = 2.39 if bay%2==0 else 2.30
         roof_panel=stage.pivot("Sheet roof / fall to rear",(5.98,y,height+.045))
         roof_panel.rotation_euler.y=.055

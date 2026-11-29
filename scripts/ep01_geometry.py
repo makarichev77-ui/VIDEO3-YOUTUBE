@@ -47,6 +47,35 @@ def material(name, hex_color, *, weather=0, metal=0, glow=0):
     return mat
 
 
+def textured_material(name, image_rel_path, fallback_hex, *, scale=(1.0, 1.0, 1.0),
+                      metal=0, roughness=0.84, projection="BOX"):
+    """Create a material backed by a Nano Banana texture asset, with graceful hex fallback."""
+    from pathlib import Path
+    tex_path = Path(__file__).resolve().parents[1] / image_rel_path
+    if not tex_path.is_file():
+        return material(name, fallback_hex, metal=metal)
+    mat = bpy.data.materials.new(name)
+    mat.diffuse_color = (*rgb(fallback_hex), 1)
+    mat.use_nodes = True
+    nodes, links = mat.node_tree.nodes, mat.node_tree.links
+    surface = nodes.get("Principled BSDF")
+    surface.inputs["Roughness"].default_value = roughness
+    surface.inputs["Metallic"].default_value = metal
+
+    coords = nodes.new("ShaderNodeTexCoord")
+    mapping = nodes.new("ShaderNodeMapping")
+    mapping.inputs["Scale"].default_value = scale
+    links.new(coords.outputs["Generated"], mapping.inputs["Vector"])
+
+    tex = nodes.new("ShaderNodeTexImage")
+    tex.image = bpy.data.images.load(str(tex_path), check_existing=True)
+    tex.projection = projection
+    tex.interpolation = "Linear"
+    links.new(mapping.outputs["Vector"], tex.inputs["Vector"])
+    links.new(tex.outputs["Color"], surface.inputs["Base Color"])
+    return mat
+
+
 class Set:
     """Batch stationary mesh faces by material and model moving parts in local space."""
 

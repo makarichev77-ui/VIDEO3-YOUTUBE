@@ -10,7 +10,7 @@ from ep01_mural import garage_piece
 from ep01_weather import flurries, sky, snow_cover
 from ep01_characters import vovan
 from ep01_street import hatchback, utility_details
-from ep01_geometry import Set, material
+from ep01_geometry import Set, material, textured_material
 
 
 def facade(stage, center, front, floor_count, palette, rng):
@@ -106,8 +106,15 @@ def entrance_set(stage, font, steel, rusty, cement, seam, faded, amber, paper, d
                0.14, size=0.16, wall=True)
 
     board_x = -1.52
+    board_tex = textured_material(
+        "Yard / Nano Banana notice board",
+        "assets/nanobanana/ep01/notice_board.png",
+        "3a5248",
+        scale=(1.0, 1.0, 1.0),
+        roughness=0.80,
+    )
     stage.box((board_x, 4.39, 1.54), (1.20, 0.145, 0.96), teal)
-    stage.box((board_x, 4.307, 1.54), (1.08, 0.044, 0.86), deep)
+    stage.box((board_x, 4.307, 1.54), (1.08, 0.044, 0.86), board_tex)
     stage.box((board_x, 4.273, 1.82), (1.02, 0.022, 0.22), faded)
     stage.text("Board header", "ОБЪЯВЛЕНИЯ", font, deep, (board_x, 4.254, 1.82),
                0.82, size=0.132, wall=True)
@@ -135,7 +142,7 @@ def entrance_set(stage, font, steel, rusty, cement, seam, faded, amber, paper, d
 def courtyard(scene, font, title_colors):
     stage = Set(scene, "1999 / Двор и гаражи", offset=(64, 0, 0))
     rng = Random(1999)
-    asphalt = material("Yard / gray asphalt", "4f5753", weather=21)
+    asphalt = textured_material("Yard / Nano Banana asphalt", "assets/nanobanana/ep01/asphalt_cracked.png", "4f5753", scale=(14.0, 14.0, 1.0), roughness=0.90)
     damp = material("Yard / wet patch", "394b4b", weather=30, metal=0.93)
     wet_surface=damp.node_tree.nodes.get("Principled BSDF")
     wet_surface.inputs["Roughness"].default_value=0.09
@@ -153,7 +160,7 @@ def courtyard(scene, font, title_colors):
     amber = material("Yard / amber glass", "ffbf73", glow=1.6)
     bulb = material("Yard / lamp capsule", "ffc17e", glow=5)
     lilac = material("Yard / metal garage", "625b69", weather=27)
-    brick = material("Yard / terracotta garage", "855c4a", weather=30)
+    brick = textured_material("Yard / Nano Banana brick", "assets/nanobanana/ep01/khrushchevka_brick.png", "855c4a", scale=(4.0, 4.0, 4.0), roughness=0.86)
     paper = material("Yard / flyers", "decb9d")
     bark = material("Yard / trunk", "665748", weather=15)
     leaves = [material("Yard / leaves " + tone, tone, weather=6)

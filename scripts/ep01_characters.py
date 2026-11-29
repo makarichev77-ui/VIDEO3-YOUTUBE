@@ -4,7 +4,7 @@ from math import pi, radians, sin
 
 from mathutils import Vector
 
-from ep01_geometry import material
+from ep01_geometry import material, textured_material
 from ep01_faces import face
 
 
@@ -88,6 +88,14 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
         material(name + " / " + label, color)
         for label, color in zip(("skin", "cheek", "hair", "jacket", "seam", "trousers"), colors)
     ]
+    if name == "Молодой Вован":
+        jacket = textured_material(
+            "Молодой Вован / Nano Banana olympika",
+            "assets/nanobanana/ep01/vovan_olympika.png",
+            colors[3],
+            scale=(2.0, 2.0, 2.0),
+            roughness=0.68,
+        )
     eye = material(name + " / eye", "2a211f")
     white = material(name + " / off white", "dcd0a8")
     sole = material(name + " / outsole", "22262b")

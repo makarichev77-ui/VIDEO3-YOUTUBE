@@ -1,7 +1,7 @@
 """Perforated shell and two open hubs, modelled around the pencil axis."""
 from math import atan2, cos, sin, pi
 
-from ep01_geometry import material
+from ep01_geometry import material, textured_material
 
 
 def perforated(stage, rig, center, hx, hy, radius, height, mat):
@@ -40,11 +40,18 @@ def cassette(stage,font,ink,ivory,aluminum):
         faces=[(k*n+i,k*n+(i+1)%n,((k+1)%4)*n+(i+1)%n,((k+1)%4)*n+i)
                for k in range(4) for i in range(n)]
         stage.mesh("Ivory reel",loops,faces,ivory,tape)
+    label_mat = textured_material(
+        "Cassette / Nano Banana label",
+        "assets/nanobanana/ep01/cassette_label.png",
+        "e2dcc5",
+        roughness=0.78,
+        projection="FLAT",
+    )
     for y in (-0.064,0.065):
-        stage.box((-0.08,y,0.013),(0.298,0.041,0.002),ivory,parent=tape)
+        stage.box((-0.08,y,0.013),(0.298,0.041,0.002),label_mat if y>0 else ivory,parent=tape)
     stage.box((-0.08,0.048,0.015),(0.297,0.008,0.002),red,parent=tape)
-    stage.text("Handwritten mix","ДВОР   /   99",font,ink,(-0.08,0.069,0.015),0.23,
-               size=0.022,depth=0.00025,parent=tape)
+    stage.text("Handwritten mix","НЕ ВКЛЮЧАТЬ, БАТЯ УБЬЁТ",font,ink,(-0.08,0.069,0.015),0.27,
+               size=0.016,depth=0.00025,parent=tape)
     stage.box((-0.08,0,0.013),(0.075,0.029,0.002),aluminum,parent=tape)
     for frame in list(range(1,402,20))+[423,450]:
         angle=2*pi*(frame-1)/80 if frame<=401 else 10*pi
