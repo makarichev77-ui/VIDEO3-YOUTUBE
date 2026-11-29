@@ -3,6 +3,9 @@
 from math import cos, radians, sin
 from random import Random
 
+from ep01_animals import bench_cat, flight, yard_dog
+from ep01_mural import garage_piece
+from ep01_weather import flurries, sky, snow_cover
 from ep01_characters import vovan
 from ep01_street import hatchback, utility_details
 from ep01_geometry import Set, material
@@ -104,11 +107,25 @@ def tree(stage, rng, x, y, height, bark, leaves):
                height * rng.uniform(0.66, 0.97))
         stage.tube((x + 0.06, y - 0.09, height * rng.uniform(0.41, 0.59)),
                    tip, 0.054, bark, end_radius=0.024, sides=6)
-        stage.oval(tip, (0.68, 0.86, rng.uniform(0.67, 0.90)),
-                   rng.choice(leaves), sides=8)
-        fork=(tip[0]+0.55*cos(angle+0.7),tip[1]+0.55*sin(angle+0.7),tip[2]+0.49)
-        stage.tube(tip,fork,0.037,bark,end_radius=0.012,sides=5)
-        stage.oval(fork,(0.43,0.52,0.46),rng.choice(leaves),sides=7)
+        # A few copper leaves cling to the tips after the first frost.
+        for j in range(3):
+            direction=angle+(j-1)*0.94
+            fork=(tip[0]+0.46*cos(direction),tip[1]+0.46*sin(direction),tip[2]+0.40)
+            stage.tube(tip,fork,0.031,bark,end_radius=0.012,sides=6)
+            for k in (-1,1):
+                end=(fork[0]+.27*cos(direction+k*.68),fork[1]+.27*sin(direction+k*.68),
+                     fork[2]+.22+.06*k)
+                stage.tube(fork,end,.012,bark,end_radius=.003,sides=5)
+                if (index+j+k)%4==0:
+                    for n in range(4):
+                        a = direction + n * 2.1
+                        dx, dy = .085*cos(a), .085*sin(a)
+                        x0, y0, z0 = end[0]-.16*n/4*cos(direction), end[1]-.16*n/4*sin(direction), end[2]-.02*n
+                        stage.mesh("Last birch leaves",[(x0,y0,z0),
+                                   (x0+dx/2-dy/4,y0+dy/2+dx/4,z0-.024),
+                                   (x0+dx,y0+dy,z0-.082),
+                                   (x0+dx/2+dy/4,y0+dy/2-dx/4,z0-.027)],
+                                   [(0,1,2,3)],rng.choice(leaves))
 
 
 def entrance_set(stage, font, steel, rusty, cement, seam, faded, amber, paper, deep, teal):
@@ -183,7 +200,7 @@ def courtyard(scene, font, title_colors):
     paper = material("Yard / flyers", "decb9d")
     bark = material("Yard / trunk", "665748", weather=15)
     leaves = [material("Yard / leaves " + tone, tone, weather=6)
-              for tone in ("435443", "526447", "687450", "414e45", "7a7755")]
+              for tone in ("a57543", "785037", "ae663f", "917146", "b48851")]
 
     stage.box((0, -4.4, -0.15), (48, 39, 0.26), asphalt)
     for x in (-4.0, 4.35):
@@ -224,7 +241,7 @@ def courtyard(scene, font, title_colors):
     side.finish()
     garages(stage, rng, cement_shade, iron, (teal, lilac, brick), iron, white, rust)
     for x, y, height in ((-3.23, -6.2, 3.85), (-4.16, -0.7, 4.35),
-                         (-4.28, 2.51, 5.0), (-7.4, 4.7, 4.65), (4.52, 3.45, 3.6)):
+                         (-4.28, 2.51, 5.0), (-7.4, 4.7, 4.65), (6.88, 3.75, 3.6)):
         tree(stage, rng, x, y, height, bark, leaves)
     for x, y in ((-2.35, -1.4), (2.54, 2.47)):
         stage.tube((x, y, 0), (x, y, 3.82), 0.058, iron)
@@ -235,10 +252,23 @@ def courtyard(scene, font, title_colors):
     hatchback(stage,font)
     utility_details(stage,font,iron,paper,rust,bulb)
     entrance_set(stage, font, iron, rust, cement, cement_shade, faded, bulb, paper, blue, teal)
-    stage.light("Late-summer low sun", "SUN", (-7, -8, 7.5), (0, 1, 1),
-                "ffc084", 1.32, radians(9))
+    garage_piece(stage)
+    sky(stage)
+    snow_cover(stage)
+    flurries(stage)
+    yard_dog(stage)
+    bench_cat(stage)
+    flight(stage)
+    stage.light("Storeroom sun", "SUN", (-7,-8,7.5), (0,1,1), "ffc084", 1.32, radians(9))
+    stage.light("November sun", "SUN", (11,1.76,3.96), (0,0,0),
+                "ffd0a2", 2.25, radians(3))
+    for name, before, after in (("Storeroom sun",1.32,0),("November sun",0,2.25)):
+        light = stage.collection.objects[name].data
+        for frame, energy in ((450,before),(451,after)):
+            light.energy = energy
+            light.keyframe_insert(data_path="energy", frame=frame)
     stage.light("Blue courtyard fill", "AREA", (5, -5, 8), (0, 3, 2),
-                "c2a8b8", 530, 11.0)
+                "b4cafa", 1050, 11.0)
     stage.light("Face and lap fill", "AREA", (2.9, 0.23, 2.35), (1.65, 3.73, 1.08),
                 "ffd0a0", 92, 2.25)
     stage.camera("07 / Вынырнуть",31,(
@@ -247,12 +277,18 @@ def courtyard(scene, font, title_colors):
     stage.camera("08 / Девятка",29,(
         (514,(-0.17,-8.51,1.10),(-1.79,-4.45,0.73)),
         (604,(0.81,-8.18,1.38),(-1.80,-4.26,0.71))))
-    stage.camera("09 / Гаражный ряд",32,(
-        (605,(-1.55,3.11,1.69),(3.97,0.05,1.20)),
-        (701,(-0.43,2.98,1.30),(3.79,-0.18,1.10))))
+    stage.camera("09 / Гаражный ряд",34,(
+        (605,(-.60,2.86,.79),(2.07,.55,.63)),
+        (659,(-.65,2.83,.74),(1.04,.44,.56))))
+    stage.camera("09b / Эхо на кирпиче",14,(
+        (660,(4.64,4.39,1.31),(4.96,2.54,1.23)),
+        (701,(5.17,4.39,1.38),(5.04,2.54,1.24))))
     stage.camera("10 / Под кронами",29,(
         (702,(0.18,1.23,1.02),(-4.08,-0.63,1.90)),
-        (789,(-0.50,1.75,1.33),(-4.16,-0.60,2.04))))
+        (733,(-0.50,1.75,1.33),(-4.16,-0.60,2.04))))
+    stage.camera("10b / Стая в контровом свете",32,(
+        (734,(-.41,-.62,1.62),(3.25,-.58,3.26)),
+        (789,(-.52,-.27,1.88),(3.59,1.25,3.92))))
     stage.camera("11 / Подъезд",30,(
         (790,(1.48,-4.76,2.04),(-0.39,4.28,2.49)),
         (888,(0.04,-1.28,1.70),(-0.73,4.31,1.76))))
@@ -283,8 +319,11 @@ def courtyard(scene, font, title_colors):
     stage.camera("16 / Аккорд",44,(
         (1241,(2.35,1.97,1.37),(1.79,3.32,1.16)),
         (1325,(2.32,1.83,1.42),(1.64,3.48,1.29))))
+    stage.camera("17a / Слушательница",45,(
+        (1326,(2.97,2.58,1.04),(2.23,3.74,.81)),
+        (1370,(2.80,2.48,1.02),(2.24,3.74,.81))))
     stage.camera("17 / Лавка",38,(
-        (1326,(0.17,1.16,1.18),(1.59,3.55,0.95)),
+        (1371,(0.17,1.16,1.18),(1.59,3.55,0.95)),
         (1405,(0.71,-0.24,1.82),(1.43,3.69,1.08))))
     stage.camera("18 / Над крышами",33,(
         (1406,(0.76,-0.36,1.87),(1.41,3.78,1.11)),
