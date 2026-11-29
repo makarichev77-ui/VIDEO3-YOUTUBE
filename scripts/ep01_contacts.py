@@ -28,18 +28,17 @@ def verify_contacts(scene):
     frame = scene.frame_current
     scene.frame_set(1051)
     radio = surface(bpy.data.collections["Tape recorder"].objects)
-    table = surface(o for o in bpy.data.collections["2026 / Кладовка"].objects
-                    if o.name.startswith(("Room / bench plywood", "Room / cut plywood edges")))
+    table = surface([bpy.data.objects["Modern 2026 oak desk"], bpy.data.objects["Desk mat"]])
     guitar = surface(o for o in bpy.data.objects["Acoustic guitar"].children
                      if not o.name.startswith("String"))
     tape = bpy.data.objects["Side A / rotating cassette"]
-    for first, last, cast in ((1,450,("Димон","Серёга")), (1051,1500,("Молодой Вован",))):
+    for first, last, cast in ((1,450,("Димон","Серёга")), (451,1500,("Молодой Вован",))):
         arms = {f"{actor} {side}": arm_meshes(actor, side)
                 for actor in cast for side in ("left","right")}
         for index in range(first,last+1):
             scene.frame_set(index)
             hands = {name: surface(meshes) for name, meshes in arms.items()}
-            props = {"guitar": guitar} if first==1051 else {
+            props = {"guitar": guitar} if first==451 else {
                 "table": table, "tape recorder": radio, "cassette": surface(tape.children)}
             pairs = [(a, b, sa, sb) for a, sa in hands.items() for b, sb in props.items()]
             pairs.extend((a,b,hands[a],hands[b]) for a,b in combinations(hands,2))

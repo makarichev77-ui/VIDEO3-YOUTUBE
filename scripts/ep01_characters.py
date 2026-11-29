@@ -6,6 +6,7 @@ from mathutils import Vector
 
 from ep01_geometry import material, textured_material
 from ep01_faces import face
+from ep01_guitar_hands import animate_player, fretting_hand, picking_hand
 
 
 def segment(stage, start, end, width, mat, parent, name):
@@ -20,13 +21,18 @@ def arm(stage, root, label, shoulder, elbow, wrist, jacket, skin, stripe):
     target = stage.pivot(label + " wrist target", wrist, root)
     upper = stage.pivot(label + " humerus", shoulder, root)
     lower = stage.pivot(label + " forearm", elbow, root)
-    upper_len, lower_len = (0.46, 0.30) if stripe else (0.35, 0.34)
+    upper_len, lower_len = (.350, .285) if stripe else (0.35, 0.34)
     if stripe:
-        shoulder.y -= 0.075
-        if shoulder.x < 0:
-            shoulder.z += 0.044
-            shoulder.x -= 0.015
-    for link, length, radius in ((upper, upper_len, 0.077), (lower, lower_len, 0.057)):
+        if label.endswith("right"):
+            shoulder.y -= .075
+        else:
+            shoulder.y -= .023
+        stage.oval((0,0,.018),(.075,.072,.072),jacket,parent=upper,name=label+" shoulder")
+        stage.oval((0,0,0),(.056,.056,.055),jacket,parent=lower,name=label+" elbow")
+        stage.tube((0,0,lower_len-.030),(0,0,lower_len-.003),.042,jacket,
+                   end_radius=.038,sides=9,parent=lower,name=label+" cuff")
+    for link, length, radius in ((upper, upper_len, 0.073 if stripe else .077),
+                                 (lower, lower_len, 0.052 if stripe else .057)):
         stage.tube((0, 0, 0), (0, 0, length), radius, jacket, end_radius=radius*0.73,
                    sides=9, parent=link, name=label + " sleeve")
         if stripe:
@@ -34,32 +40,34 @@ def arm(stage, root, label, shoulder, elbow, wrist, jacket, skin, stripe):
                 stage.tube((dx, -radius*0.92, 0), (dx, -radius*0.66, length),
                            0.006, stripe, parent=link)
     sign = 1 if wrist[0] > shoulder.x else -1
-    stage.oval((0,0,0), (0.049,0.030,0.035), skin, parent=target, name=label+" palm")
     knuckles = []
-    gripping = label == "Серёга right"
-    for i in range(4):
-        if gripping:
-            # Four curled pads follow the outside of the hexagonal shaft.
-            from math import cos
-            z=(i-1.5)*0.015
-            previous=(0.030,-0.006,z)
-            for j in range(7):
-                angle=pi+0.38*j
-                point=(0.068+0.025*cos(angle),0.018+0.025*sin(angle),z)
-                stage.tube(previous,point,0.0068,skin,parent=target)
-                previous=point
-            continue
-        joint = stage.pivot(label+" knuckle", (sign*0.032, -0.011, (i-1.5)*0.014), target)
-        knuckles.append(joint)
-        stage.tube((0,0,0),(sign*(0.044-abs(i-1)*0.004),0.014,-0.003),
-                   0.009, skin, parent=joint, end_radius=0.007)
-        if label.startswith("Молодой Вован"):
-            reach=0.062 if label.endswith("left") else 0.061
-            stage.tube((sign*0.039,0.014,-0.003),(sign*0.044,reach,-0.009),
-                       0.007,skin,end_radius=0.005,parent=joint,name="Fingertip")
-    stage.tube((sign*0.006,0.005,0.018),(sign*0.045,0.038,0.024),0.013,skin,parent=target)
+    if stripe:
+        if label.endswith("right"):
+            picking_hand(stage,target,skin)
+        else:
+            knuckles = fretting_hand(stage,target,skin)
+    else:
+        stage.oval((0,0,0), (0.049,0.030,0.035), skin, parent=target, name=label+" palm")
+        gripping = label == "Серёга right"
+        for i in range(4):
+            if gripping:
+                # Four curled pads follow the outside of the hexagonal shaft.
+                from math import cos
+                z=(i-1.5)*0.015
+                previous=(0.030,-0.006,z)
+                for j in range(7):
+                    angle=pi+0.38*j
+                    point=(0.068+0.025*cos(angle),0.018+0.025*sin(angle),z)
+                    stage.tube(previous,point,0.0068,skin,parent=target)
+                    previous=point
+                continue
+            joint = stage.pivot(label+" knuckle", (sign*0.032, -0.011, (i-1.5)*0.014), target)
+            knuckles.append(joint)
+            stage.tube((0,0,0),(sign*(0.044-abs(i-1)*0.004),0.014,-0.003),
+                       0.009, skin, parent=joint, end_radius=0.007)
+        stage.tube((sign*0.006,0.005,0.018),(sign*0.045,0.038,0.024),0.013,skin,parent=target)
 
-    def pose(frame, at, lift=0.0, curl=0.0):
+    def pose(frame, at, lift=0.0, curl=0.0, wrist_angle=None):
         base = shoulder + Vector((0,0,lift))
         aim = Vector(at)-base
         length = aim.length
@@ -77,8 +85,12 @@ def arm(stage, root, label, shoulder, elbow, wrist, jacket, skin, stripe):
                 link.keyframe_insert(data_path=channel,frame=frame)
         target.location = at
         target.keyframe_insert(data_path="location",frame=frame)
+        if wrist_angle is not None:
+            target.rotation_euler.y = wrist_angle
+            target.keyframe_insert(data_path="rotation_euler",frame=frame)
         for i, joint in enumerate(knuckles):
-            joint.rotation_euler.z = sign*(curl+0.035*i)
+            # Lift the fingertips off the strings while the left hand changes position.
+            joint.rotation_euler.z = curl*(.16+.035*i) if stripe else sign*(curl+0.035*i)
             joint.keyframe_insert(data_path="rotation_euler",frame=frame)
     return pose
 
@@ -205,7 +217,7 @@ def guitar(stage, root):
                (0.15, -0.22), (0.16, -0.13), (0.11, -0.035), (0.13, 0.05),
                (0.17, 0.12), (0.13, 0.20), (0.04, 0.23), (-0.07, 0.20),
                (-0.15, 0.15), (-0.15, 0.07), (-0.20, 0.015)]
-    instrument = stage.pivot("Acoustic guitar", (-0.09, -0.302, 0.88), root)
+    instrument = stage.pivot("Acoustic guitar", (-0.112, -0.302, 0.843), root)
     instrument.rotation_euler.y = radians(60)
     count = len(profile)
     walls = [(i, (i + 1) % count, (i + 1) % count + count, i + count)
@@ -221,18 +233,19 @@ def guitar(stage, root):
     stage.tube((0, -0.071, 0.044), (0, -0.075, 0.044), 0.064, black,
                sides=14, parent=instrument, name="Sound hole")
     stage.box((0, -0.074, -0.162), (0.21, 0.027, 0.046), dark, parent=instrument)
-    stage.box((0, -0.045, 0.378), (0.083, 0.047, 0.41), dark, parent=instrument)
-    stage.box((0, -0.06, 0.624), (0.129, 0.039, 0.13), caramel, parent=instrument)
+    stage.box((0, -0.045, 0.378), (0.063, 0.047, 0.41), dark, parent=instrument)
+    stage.box((0, -0.06, 0.624), (0.115, 0.039, 0.13), caramel, parent=instrument)
     for index in range(8):
-        stage.box((0, -0.073, 0.16 + 0.055 * index), (0.084, 0.009, 0.006),
+        stage.box((0, -0.073, 0.16 + 0.055 * index), (0.064, 0.009, 0.004),
                   brass, parent=instrument, name="Fret")
     for index in range(6):
-        x = (index - 2.5) * 0.011
+        x = (index - 2.5) * 0.0085
         stage.tube((x * 2, -0.091, -0.157), (x, -0.083, 0.662), 0.002,
                    brass, sides=4, parent=instrument, name="String")
         sign = (-1) ** index
-        stage.box((sign * 0.078, -0.06, 0.581 + 0.033 * (index // 2)),
+        stage.box((sign * 0.069, -0.06, 0.581 + 0.033 * (index // 2)),
                   (0.037, 0.043, 0.02), brass, parent=instrument, name="Tuning key")
+    return instrument
 
 
 def vovan(stage, at):
@@ -240,13 +253,9 @@ def vovan(stage, at):
         stage, "Молодой Вован", at, -0.09,
         ("de9d77", "ac634d", "362922", "1d6266", "c4d8be", "273644"),
         seated=True, tracksuit=True,
-        arms=(((-0.55, -0.38, 1.85), (-0.06, -0.39, 0.90)),
-              ((0.44, -0.60, 0.52), (0.21, -0.41, 1.10))))
-    guitar(stage, root)
+        arms=(((-.53,-.62,1.11),(-.15,-.441,.94)),
+              ((.44,-.11,.70),(.26,-.301,.982))))
+    instrument=guitar(stage, root)
     nod(head, ((1051, 13, 16), (1117, 4, 7), (1200, 15, 19), (1290, 6, 3),
                (1385, 16, 14), (1500, 11, 12)))
-    for frame in range(1051,1505,4):
-        beat = sin((frame-1051)*pi/11)
-        chord = 0.024*sin((frame-1051)*pi/54)
-        strumming(frame, (-0.125,-0.457,0.907+0.043*beat), 0.007*sin(frame/17), 0.28+0.12*beat)
-        fingering(frame, (0.272+chord,-0.451,1.078+chord*0.55), 0.006*sin(frame/17), 0.77)
+    animate_player(instrument,strumming,fingering)

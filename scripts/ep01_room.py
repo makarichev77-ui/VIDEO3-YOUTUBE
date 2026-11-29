@@ -91,8 +91,8 @@ def storeroom(scene, font, title_colors):
         for y in (-0.54, 0.26):
             stage.box((x, y, 0.49), (0.055, 0.055, 0.98), steel, name="Desk steel leg")
         stage.box((x, -0.14, 0.22), (0.045, 0.84, 0.045), steel, name="Desk crossbar")
-    stage.box((0, -0.14, 1.025), (1.92, 1.24, 0.065), wood, name="Modern 2026 oak desk")
-    stage.box((0, -0.16, 1.060), (1.26, 0.68, 0.006), dark_wood, name="Desk mat")
+    stage.box((0, -0.14, 1.025), (1.92, 1.24, 0.065), wood, parent=stage.root, name="Modern 2026 oak desk")
+    stage.box((0, -0.16, 1.060), (1.26, 0.68, 0.006), dark_wood, parent=stage.root, name="Desk mat")
     stage.box((0, 0.46, 1.015), (1.88, 0.018, 0.018), led_cyan, name="Desk LED strip")
     stage.tube((0.68, -0.32, 1.06), (0.68, -0.32, 1.18), 0.052, cream, sides=14, name="Coffee mug")
 
