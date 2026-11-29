@@ -1,0 +1,133 @@
+{
+  "project": "Эхо спальных районов",
+  "episode": "01",
+  "repository": "makarichev77-ui/VIDEO3-YOUTUBE",
+  "branch": "main",
+  "format": {
+    "resolution": "1080x1920",
+    "aspect_ratio": "9:16",
+    "fps": 30,
+    "total_frames": 1500,
+    "duration_seconds": 50.0
+  },
+  "cover_and_cold_open": {
+    "cover_image": "assets/nanobanana/ep01/cover_ep01.png",
+    "intro_cold_open": "assets/nanobanana/ep01/intro_cold_open.png",
+    "aesthetic_note": "Тёмная ламповая эстетика спального района в сумерках, глубокие тени, холодный вечерний свет с тёплыми бликами фонаря."
+  },
+  "base_media": {
+    "silent_3d_render": "out/episode_01_video.mp4",
+    "visual_upgraded_base": "out/episode_01_visual_upgraded.mp4",
+    "current_final_draft": "out/episode_01_final.mp4",
+    "audio_master_mix": "audio/episode_01_mix.wav",
+    "audio_master_mp3": "audio/episode_01_mix.mp3",
+    "audio_voice_only": "audio/episode_01_voice.wav",
+    "voice_profiles": "audio/voice_profiles.json",
+    "timed_script": "audio/episode_01_script.json"
+  },
+  "previous_upgrades_preserved": {
+    "blender_3d_scripts": [
+      "scripts/ep01_geometry.py",
+      "scripts/ep01_room.py",
+      "scripts/ep01_cassette.py",
+      "scripts/ep01_characters.py",
+      "scripts/ep01_yard.py",
+      "scripts/ep01_garages.py",
+      "scripts/render_ep01.py"
+    ],
+    "postproduction_scripts": [
+      "scripts/build_audio.py",
+      "scripts/synthesize_sfx.py",
+      "scripts/upgrade_visuals.py",
+      "scripts/apply_photo_inserts.py"
+    ],
+    "nanobanana_textures": {
+      "cassette_label_rotating": "assets/nanobanana/ep01/cassette_label.png",
+      "dimon_hoodie_print": "assets/nanobanana/ep01/dimon_hoodie.png",
+      "seryoga_hoodie_print": "assets/nanobanana/ep01/seryoga_hoodie.png",
+      "room_2026_wallpaper": "assets/nanobanana/ep01/room_2026_wallpaper.png",
+      "desk_2026_oak": "assets/nanobanana/ep01/desk_2026_oak.png",
+      "notice_board_texture": "assets/nanobanana/ep01/notice_board.png",
+      "garage_graffiti_rust": "assets/nanobanana/ep01/garage_graffiti_rust.png",
+      "asphalt_cracked": "assets/nanobanana/ep01/asphalt_cracked.png",
+      "khrushchevka_brick": "assets/nanobanana/ep01/khrushchevka_brick.png",
+      "vovan_olympika": "assets/nanobanana/ep01/vovan_olympika.png"
+    },
+    "notes": [
+      "Надпись «НЕ ВКЛЮЧАТЬ, БАТЯ УБЬЁТ» привязана к вращению кассеты в scripts/ep01_cassette.py и в постпродакшне.",
+      "Принты на худи Димона («МУРИНО 2026 / ИПОТЕКА FOREVER») и Серёги («ЭКСПЕРТ ПО ВСЕМУ / ТЕХНОЛОГИЯ ДЕДОВ») встроены в scripts/ep01_characters.py.",
+      "Комната 2026 года (обои, дубовый стол с LED-подсветкой, закрытый книжный шкаф) обновлена в scripts/ep01_room.py."
+    ]
+  },
+  "inserts": [
+    {
+      "id": "insert_01",
+      "file": "assets/nanobanana/ep01/inserts/insert_01_forbidden_cassette.png",
+      "time_start_sec": 2.2,
+      "time_end_sec": 3.9,
+      "frame_start": 66,
+      "frame_end": 117,
+      "cue_reference": "cue_01 (фраза про кассету с запретом «Не включать, батя убьёт»)",
+      "animation": {
+        "entry": "elastic_snap_slide_in",
+        "motion": "ken_burns_push_in (1.00 -> 1.09) + subtle tilt (-1.5deg -> 0deg)",
+        "exit": "smooth_crossfade_out (6 frames)",
+        "preserve_layers": ["REC 2026 HUD", "audio_master_mix"]
+      },
+      "era_grade": "cool_2026_low_key"
+    },
+    {
+      "id": "insert_02",
+      "file": "assets/nanobanana/ep01/inserts/insert_02_lada_garage_1999.png",
+      "time_start_sec": 18.5,
+      "time_end_sec": 20.5,
+      "frame_start": 555,
+      "frame_end": 615,
+      "cue_reference": "cue_05 (фраза про «девятку» и гаражи 1999 года)",
+      "animation": {
+        "entry": "side_slide_fly_in_with_motion_blur",
+        "motion": "ken_burns_pan_and_push (1.00 -> 1.08, pan_x -0.07)",
+        "exit": "smooth_crossfade_out (6 frames)",
+        "preserve_layers": ["PLAY > 1999 HUD", "audio_master_mix"]
+      },
+      "era_grade": "warm_1999_twilight_film"
+    },
+    {
+      "id": "insert_03",
+      "file": "assets/nanobanana/ep01/inserts/insert_03_notice_board_1999.png",
+      "time_start_sec": 22.5,
+      "time_end_sec": 24.2,
+      "frame_start": 675,
+      "frame_end": 726,
+      "cue_reference": "cue_05 (фраза про доску объявлений у подъезда и «вакансии»)",
+      "animation": {
+        "entry": "punchy_pop_snap_with_slight_rotation",
+        "motion": "ken_burns_zoom_to_vacancies (1.00 -> 1.11, pan_x -0.04, pan_y -0.03)",
+        "exit": "smooth_crossfade_out (6 frames)",
+        "preserve_layers": ["PLAY > 1999 HUD", "audio_master_mix"]
+      },
+      "era_grade": "warm_1999_twilight_film"
+    },
+    {
+      "id": "insert_04",
+      "file": "assets/nanobanana/ep01/inserts/insert_04_pickles_jar_cliffhanger.png",
+      "time_start_sec": 44.5,
+      "time_end_sec": 47.5,
+      "frame_start": 1335,
+      "frame_end": 1425,
+      "cue_reference": "cue_10 (кульминация финала про тётю Зину и банку с огурцами)",
+      "animation": {
+        "entry": "dramatic_elastic_snap_in",
+        "motion": "fast_micro_zoom (1.00 -> 1.14) + subtle suspense shake",
+        "exit": "smooth_crossfade_to_flyaway_finale (7 frames)",
+        "preserve_layers": ["cinema_letterbox_bars", "cliffhanger_subscribe_hook", "audio_master_mix"]
+      },
+      "era_grade": "suspense_dark_comedy_1999"
+    }
+  ],
+  "codex_next_steps": [
+    "1. Прочитать handoff/ep01_for_codex.json и проверить наличие всех 4 файлов в assets/nanobanana/ep01/inserts/.",
+    "2. При желании обновить вставки в scripts/apply_photo_inserts.py под точные окна [66..117], [555..615], [675..726], [1335..1425] с упругим вылетом/доворотом поверх out/episode_01_visual_upgraded.mp4.",
+    "3. Собрать финальный ролик out/episode_01_final.mp4 (1080x1920, 30 fps, 1500 кадров, со звуком audio/episode_01_mix.wav) и проверить через ffprobe."
+  ]
+}
