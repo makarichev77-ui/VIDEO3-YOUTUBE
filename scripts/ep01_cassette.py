@@ -48,9 +48,11 @@ def cassette(stage,font,ink,ivory,aluminum):
         projection="FLAT",
     )
     for y in (-0.064,0.065):
-        stage.box((-0.08,y,0.013),(0.298,0.041,0.002),label_mat if y>0 else ivory,parent=tape)
+        stage.box((-0.08,y,0.013),(0.298,0.041,0.002),label_mat,parent=tape)
     stage.box((-0.08,0.048,0.015),(0.297,0.008,0.002),red,parent=tape)
     stage.text("Handwritten mix","НЕ ВКЛЮЧАТЬ, БАТЯ УБЬЁТ",font,ink,(-0.08,0.069,0.015),0.27,
+               size=0.016,depth=0.00025,parent=tape)
+    stage.text("Handwritten mix bottom","НЕ ВКЛЮЧАТЬ, БАТЯ УБЬЁТ",font,ink,(-0.08,-0.064,0.015),0.27,
                size=0.016,depth=0.00025,parent=tape)
     stage.box((-0.08,0,0.013),(0.075,0.029,0.002),aluminum,parent=tape)
     for frame in list(range(1,402,20))+[423,450]:

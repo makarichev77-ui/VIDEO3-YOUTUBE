@@ -142,7 +142,9 @@ def main():
     if not VIDEO_IN.is_file():
         sys.exit(f"Missing input video: {VIDEO_IN}")
 
-    cassette_card = prepare_card(ASSETS_DIR / "cassette_label.png", 440, border_color=(215, 200, 175))
+    cassette_card = prepare_card(ASSETS_DIR / "cassette_label.png", 400, border_color=(215, 200, 175))
+    dimon_card = prepare_card(ASSETS_DIR / "dimon_hoodie.png", 290, border_color=(120, 165, 235))
+    seryoga_card = prepare_card(ASSETS_DIR / "seryoga_hoodie.png", 290, border_color=(225, 130, 95))
     board_card = prepare_card(ASSETS_DIR / "notice_board.png", 500, border_color=(190, 210, 205))
     font_hud = load_font(30)
     font_sub = load_font(34)
@@ -200,16 +202,40 @@ def main():
             draw.rounded_rectangle([42, 68, 295, 122], radius=10, fill=(28, 22, 16, 155))
             draw.text((62, 78), "PLAY >  1999", font=font_hud, fill=(250, 228, 185, 235))
 
-        # --- Nano Banana Overlay 1: Cassette Warning Label (0.3s - 3.9s) ---
-        if 0.3 <= t <= 3.9:
-            prog = ease_out_cubic((t - 0.3) / 0.35) if t < 3.5 else ease_out_cubic((3.9 - t) / 0.35)
-            y_pos = int(1620 - 150 * prog)
-            x_pos = (W - cassette_card.width) // 2
-            alpha_card = cassette_card.copy()
+        # --- Nano Banana Overlay 1: Rotating Cassette Warning Label (0.2s - 3.9s) ---
+        if 0.2 <= t <= 3.9:
+            prog = ease_out_cubic((t - 0.2) / 0.30) if t < 3.5 else ease_out_cubic((3.9 - t) / 0.30)
+            # Rotate smoothly in sync with the 3D cassette (subtle rhythmic wobble + spin)
+            angle_deg = math.sin(t * 2.4) * 10.0 + (t * 28.0 if t < 2.2 else (2.2 * 28.0 - (t - 2.2) * 18.0))
+            rot_card = cassette_card.rotate(angle_deg, resample=Image.Resampling.BICUBIC, expand=True)
+            y_pos = int(1590 - 170 * prog - rot_card.height // 2 + 120)
+            x_pos = (W - rot_card.width) // 2
+            if prog < 1.0:
+                a = rot_card.getchannel("A").point(lambda v: int(v * prog))
+                rot_card.putalpha(a)
+            canvas.alpha_composite(rot_card, (max(0, x_pos), max(0, y_pos)))
+
+        # --- Nano Banana Overlay 1b: Dimon Hoodie Gag (4.2s - 7.8s) ---
+        if 4.2 <= t <= 7.8:
+            prog = ease_out_cubic((t - 4.2) / 0.30) if t < 7.4 else ease_out_cubic((7.8 - t) / 0.30)
+            x_pos = int(36 - (1.0 - prog) * 120)
+            y_pos = 1480
+            alpha_card = dimon_card.copy()
             if prog < 1.0:
                 a = alpha_card.getchannel("A").point(lambda v: int(v * prog))
                 alpha_card.putalpha(a)
-            canvas.alpha_composite(alpha_card, (x_pos, y_pos))
+            canvas.alpha_composite(alpha_card, (max(0, x_pos), y_pos))
+
+        # --- Nano Banana Overlay 1c: Seryoga Hoodie Gag (8.1s - 10.9s) ---
+        if 8.1 <= t <= 10.9:
+            prog = ease_out_cubic((t - 8.1) / 0.30) if t < 10.5 else ease_out_cubic((10.9 - t) / 0.30)
+            x_pos = int(W - seryoga_card.width - 36 + (1.0 - prog) * 120)
+            y_pos = 1480
+            alpha_card = seryoga_card.copy()
+            if prog < 1.0:
+                a = alpha_card.getchannel("A").point(lambda v: int(v * prog))
+                alpha_card.putalpha(a)
+            canvas.alpha_composite(alpha_card, (min(W - seryoga_card.width, x_pos), y_pos))
 
         # --- Nano Banana Overlay 2: Notice Board Detail (21.2s - 25.0s) ---
         if 21.2 <= t <= 25.0:

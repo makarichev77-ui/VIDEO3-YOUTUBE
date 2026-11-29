@@ -113,6 +113,24 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
     stage.box((0, -0.145, hip + 0.245), (0.014, 0.016, 0.48), seam, parent=chest)
     stage.box((-0.125, -0.132, shoulder - 0.12), (0.092, 0.012, 0.035),
               white if tracksuit else seam, parent=chest, name="Chest patch")
+    if name == "Димон":
+        dimon_print = textured_material(
+            "Димон / Nano Banana Murino print",
+            "assets/nanobanana/ep01/dimon_hoodie.png",
+            colors[3],
+            roughness=0.75,
+            projection="FLAT",
+        )
+        stage.box((0.0, -0.155, hip + 0.27), (0.28, 0.008, 0.28), dimon_print, parent=chest, name="Dimon hoodie print")
+    elif name == "Серёга":
+        seryoga_print = textured_material(
+            "Серёга / Nano Banana Expert print",
+            "assets/nanobanana/ep01/seryoga_hoodie.png",
+            colors[3],
+            roughness=0.75,
+            projection="FLAT",
+        )
+        stage.box((0.0, -0.155, hip + 0.27), (0.28, 0.008, 0.28), seryoga_print, parent=chest, name="Seryoga hoodie print")
     stage.tube((0, 0, shoulder - 0.01), (0, 0, shoulder + 0.057),
                0.113, seam, parent=chest, name="Collar")
 

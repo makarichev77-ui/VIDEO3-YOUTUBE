@@ -5,40 +5,75 @@ from ep01_cassette import cassette
 from random import Random
 
 from ep01_characters import character, nod
-from ep01_geometry import Set, material
+from ep01_geometry import Set, material, textured_material
 
 
 def storeroom(scene, font, title_colors):
-    stage = Set(scene, "2026 / Кладовка")
+    stage = Set(scene, "2026 / Студия в Мурино")
     rng = Random(2026)
-    wall = material("Room / stained olive plaster", "5d6051", weather=9)
-    floor = material("Room / lacquered hardboard", "4d3b33", weather=24)
-    wood = material("Room / bench plywood", "93664c", weather=19)
-    dark_wood = material("Room / cut plywood edges", "55362a", weather=27)
-    cream = material("Room / dirty ivory", "c0ac80", weather=35)
-    dark = material("Room / aged rubber", "282427", weather=27)
-    steel = material("Room / blued steel", "515b61", weather=32, metal=0.4)
-    aluminum = material("Room / brushed aluminum", "b3aa9a", weather=48, metal=0.25)
-    teal = material("Room / painted teal", "3e655f", weather=15)
-    rust = material("Room / carton", "a06f54", weather=18)
-    light_glass = material("Room / amber lamp", "ffcf85", glow=3)
+    wall = textured_material(
+        "Room / 2026 modern wallpaper",
+        "assets/nanobanana/ep01/room_2026_wallpaper.png",
+        "3c424b",
+        scale=(2.4, 2.4, 2.4),
+        roughness=0.88,
+    )
+    floor = textured_material(
+        "Room / 2026 oak laminate",
+        "assets/nanobanana/ep01/desk_2026_oak.png",
+        "8a684d",
+        scale=(4.0, 4.0, 1.0),
+        roughness=0.65,
+    )
+    wood = textured_material(
+        "Room / 2026 desk oak",
+        "assets/nanobanana/ep01/desk_2026_oak.png",
+        "b38a66",
+        scale=(1.5, 1.5, 1.5),
+        roughness=0.60,
+    )
+    dark_wood = material("Room / matte loft charcoal", "242830", weather=8)
+    cream = material("Room / dirty ivory", "e2dcc8", weather=12)
+    dark = material("Room / matte black", "1c1f24", weather=10)
+    steel = material("Room / brushed steel", "424a52", weather=15, metal=0.55)
+    aluminum = material("Room / brushed aluminum", "b8b2a6", weather=25, metal=0.35)
+    teal = material("Room / slate teal accent", "2f5d62", weather=10)
+    rust = material("Room / terracotta accent", "a85640", weather=10)
+    led_cyan = material("Room / 2026 LED cyan", "5ce1e6", glow=2.6)
+    led_warm = material("Room / 2026 LED warm", "ffcf85", glow=2.4)
+    light_glass = material("Room / amber lamp", "ffcf85", glow=3.2)
     signal = material("Room / tuner and power indicator", "f48a45", glow=2)
-    paper = material("Room / faded paper", "ad9970")
+    paper = material("Room / crisp paper", "dcd6c4")
     stage.box((0, 0, -0.082), (7.2, 12, 0.16), floor)
-    stage.box((0, -0.3, 3.76), (9, 11, 0.12), wall)
+    stage.box((0, -0.3, 3.76), (9, 11, 0.12), cream)
     stage.box((0, 2.15, 1.85), (7.2, 0.21, 3.7), wall)
     stage.box((-2.25, 0.0, 1.85), (0.16, 4.4, 3.7), wall)
     stage.box((2.32, 1.02, 1.85), (0.13, 2.2, 3.7), teal)
-    stage.box((0, 2.01, 0.16), (5.6, 0.11, 0.25), dark_wood)
+    stage.box((0, 2.01, 0.09), (5.6, 0.11, 0.16), dark_wood)
+
+    # Proper 2026 enclosed modern bookcase with side walls, back panel, LED strip & vertical books
+    bk_x, bk_y = 1.20, 1.68
+    stage.box((bk_x, bk_y + 0.26, 1.65), (2.18, 0.04, 2.72), dark_wood, name="Bookcase back")
+    for sx in (bk_x - 1.07, bk_x + 1.07):
+        stage.box((sx, bk_y, 1.65), (0.055, 0.56, 2.72), wood, name="Bookcase side")
+    stage.box((bk_x, bk_y, 3.00), (2.20, 0.58, 0.055), wood, name="Bookcase top")
+    stage.box((bk_x, bk_y, 0.30), (2.20, 0.58, 0.055), wood, name="Bookcase base")
+    book_palette = (teal, rust, paper, dark_wood, led_cyan)
     for level in (0.86, 1.48, 2.17, 2.79):
-        stage.box((1.2, 1.66, level), (2.12, 0.57, 0.075), dark_wood)
-        for x in (0.20, 2.22):
-            stage.box((x, 1.42, level + 0.1), (0.054, 0.055, 0.85), steel)
-        for x in (0.51, 1.08, 1.69):
-            height = rng.uniform(0.16, 0.38)
-            stage.box((x, 1.65, level + 0.035 + height / 2),
-                      (rng.uniform(0.27, 0.49), 0.35, height),
-                      rng.choice((teal, rust, paper, dark)), yaw=rng.uniform(-0.08, 0.09))
+        stage.box((bk_x, bk_y, level), (2.12, 0.54, 0.048), wood, name="Bookcase shelf")
+        stage.box((bk_x, bk_y + 0.21, level - 0.032), (2.04, 0.015, 0.015), led_warm, name="Shelf LED")
+        # Vertical rows of modern books & collectibles
+        bx = bk_x - 0.92
+        while bx < bk_x + 0.88:
+            if rng.random() < 0.78:
+                bw = rng.uniform(0.038, 0.068)
+                bh = rng.uniform(0.24, 0.36)
+                stage.box((bx, bk_y - 0.04, level + 0.025 + bh / 2),
+                          (bw, 0.24, bh), rng.choice(book_palette),
+                          yaw=rng.uniform(-0.04, 0.04), name="Book")
+                bx += bw + 0.012
+            else:
+                bx += rng.uniform(0.12, 0.26)
     stage.box((-1.49, 1.955, 1.52), (0.72, 0.055, 1.04), teal)
     stage.box((-1.49, 1.923, 1.52), (0.63, 0.027, 0.94), paper)
     stage.text("Wall calendar", "2026", font, dark, (-1.49, 1.90, 1.87), 0.37, wall=True)
@@ -51,12 +86,15 @@ def storeroom(scene, font, title_colors):
         stage.tube(a, b, 0.025, steel)
     stage.box((-1.15, 1.96, 2.36), (0.23, 0.11, 0.31), steel)
     stage.box((-1.15, 1.891, 2.39), (0.13, 0.031, 0.19), cream)
-    for x in (-0.76, 0.76):
-        for y in (-0.52, 0.24):
-            stage.box((x, y, 0.51), (0.11, 0.11, 1.01), dark_wood)
-        stage.box((x, -0.12, 0.36), (0.085, 0.81, 0.085), dark_wood)
-    stage.box((0, -0.14, 1.031), (1.84, 1.20, 0.082), wood)
-    stage.box((0, -0.736, 1.027), (1.84, 0.022, 0.067), dark_wood)
+    # Modern 2026 loft desk with steel legs, oak top, desk mat, LED accent & coffee mug
+    for x in (-0.82, 0.82):
+        for y in (-0.54, 0.26):
+            stage.box((x, y, 0.49), (0.055, 0.055, 0.98), steel, name="Desk steel leg")
+        stage.box((x, -0.14, 0.22), (0.045, 0.84, 0.045), steel, name="Desk crossbar")
+    stage.box((0, -0.14, 1.025), (1.92, 1.24, 0.065), wood, name="Modern 2026 oak desk")
+    stage.box((0, -0.16, 1.060), (1.26, 0.68, 0.006), dark_wood, name="Desk mat")
+    stage.box((0, 0.46, 1.015), (1.88, 0.018, 0.018), led_cyan, name="Desk LED strip")
+    stage.tube((0.68, -0.32, 1.06), (0.68, -0.32, 1.18), 0.052, cream, sides=14, name="Coffee mug")
 
     radio = Set(scene,"Tape recorder", offset=(-0.26,-0.42,0.247))
     radio.root.scale = (0.77,)*3
