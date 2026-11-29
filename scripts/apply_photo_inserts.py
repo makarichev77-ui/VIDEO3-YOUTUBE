@@ -74,19 +74,89 @@ def build_fallback_photo(name, dst_path):
         brick.save(dst_path, "PNG", optimize=True)
 
     elif name == "photo_03_cliffhanger.png":
-        asph = Image.open(ASSETS_DIR / "asphalt_cracked.png").convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
-        asph = ImageEnhance.Brightness(asph).enhance(0.30).filter(ImageFilter.GaussianBlur(radius=5))
-        # Dramatic suspense shot from courtyard + jar / crowbar silhouette accent
-        court = Image.open(PREVIEWS_DIR / "before_28,3s.png").convert("RGB").crop((120, 260, 980, 1260)).resize((960, 1116), Image.Resampling.LANCZOS)
-        court = ImageEnhance.Contrast(court).enhance(1.35)
-        asph.paste(court, (60, 320))
-        draw = ImageDraw.Draw(asph, "RGBA")
-        # Stylized dramatic green pickle-jar silhouette & glint in foreground
-        draw.rounded_rectangle([350, 740, 730, 1280], radius=56, fill=(45, 95, 55, 195), outline=(190, 235, 180, 220), width=6)
-        draw.rounded_rectangle([395, 680, 685, 750], radius=16, fill=(195, 165, 95, 235), outline=(245, 225, 165, 240), width=4)
-        for ox, oy, r in ((450, 890, 52), (590, 960, 58), (490, 1090, 55), (610, 1150, 48)):
-            draw.ellipse([ox - r, oy - r * 1.3, ox + r, oy + r * 1.3], fill=(65, 130, 60, 220), outline=(40, 85, 35, 230), width=3)
-        asph.save(dst_path, "PNG", optimize=True)
+        # Moody out-of-focus 1999 evening courtyard background from balcony perspective
+        bg = Image.open(PREVIEWS_DIR / "before_28,3s.png").convert("RGB").resize((W, H), Image.Resampling.LANCZOS)
+        bg = bg.filter(ImageFilter.GaussianBlur(radius=14))
+        bg = ImageEnhance.Brightness(bg).enhance(0.45)
+
+        jar = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(jar, "RGBA")
+        rng = np.random.default_rng(1999)
+
+        # 3-liter glass jar geometry: body (270..810, 620..1430), shoulder, neck (380..700, 500..620)
+        body_box = [270, 610, 810, 1430]
+        # Base cloudy brine fill
+        d.rounded_rectangle(body_box, radius=78, fill=(52, 78, 38, 225))
+        d.polygon([(380, 520), (700, 520), (790, 635), (290, 635)], fill=(48, 72, 35, 215))
+
+        # Draw layered realistic curved/bumpy pickled cucumbers inside
+        cuc_layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        cd = ImageDraw.Draw(cuc_layer, "RGBA")
+        cucumbers = [
+            (360, 1080, 74, 300, -14, (58, 92, 36)),
+            (510, 1110, 80, 320, 8, (64, 100, 40)),
+            (670, 1070, 76, 305, 16, (54, 86, 34)),
+            (430, 840, 72, 290, 12, (68, 106, 42)),
+            (595, 860, 76, 295, -10, (60, 95, 38)),
+            (725, 890, 66, 260, -22, (52, 82, 32)),
+            (335, 870, 64, 255, 20, (55, 88, 34)),
+            (490, 1240, 78, 260, 72, (72, 112, 44)),
+            (620, 1220, 72, 240, -68, (62, 98, 38)),
+            (535, 960, 78, 310, 4, (76, 118, 46)),
+        ]
+        for cx, cy, cw, ch, ang, col in cucumbers:
+            single = Image.new("RGBA", (cw * 3, ch + 80), (0, 0, 0, 0))
+            sd = ImageDraw.Draw(single, "RGBA")
+            bx0, by0, bx1, by1 = cw, 40, cw * 2, ch + 40
+            # Outer dark cucumber body
+            sd.rounded_rectangle([bx0, by0, bx1, by1], radius=cw // 2,
+                                 fill=(*col, 245), outline=(32, 54, 20, 255), width=4)
+            # Inner lighter highlight ridge
+            sd.rounded_rectangle([bx0 + 10, by0 + 18, bx0 + cw // 2, by1 - 24], radius=cw // 4,
+                                 fill=(min(255, col[0] + 24), min(255, col[1] + 28), min(255, col[2] + 14), 140))
+            # Characteristic pickle bumps / warts
+            for _ in range(28):
+                px = int(rng.integers(bx0 + 8, bx1 - 8))
+                py = int(rng.integers(by0 + 14, by1 - 14))
+                pr = int(rng.integers(3, 7))
+                sd.ellipse([px - pr, py - pr, px + pr, py + pr], fill=(95, 138, 56, 200))
+                sd.ellipse([px - pr + 1, py - pr + 1, px + pr - 2, py + pr - 2], fill=(135, 172, 82, 180))
+            rot = single.rotate(ang, resample=Image.Resampling.BICUBIC, expand=True)
+            cuc_layer.alpha_composite(rot, (cx - rot.width // 2, cy - rot.height // 2))
+
+        # Garlic cloves, dill stems, and peppercorns
+        for gx, gy in ((420, 1340), (630, 1350), (540, 740)):
+            cd.ellipse([gx - 22, gy - 16, gx + 22, gy + 16], fill=(228, 218, 178, 220), outline=(170, 158, 120, 230), width=2)
+        for dx0, dy0, dx1, dy1 in ((350, 700, 480, 620), (690, 720, 560, 620), (470, 660, 520, 580)):
+            cd.line([(dx0, dy0), (dx1, dy1)], fill=(45, 82, 32, 220), width=5)
+
+        # Mask cucumbers cleanly inside jar silhouette
+        mask = Image.new("L", (W, H), 0)
+        md = ImageDraw.Draw(mask)
+        md.rounded_rectangle([278, 618, 802, 1422], radius=72, fill=255)
+        md.polygon([(386, 525), (694, 525), (784, 635), (296, 635)], fill=255)
+        jar.paste(cuc_layer, (0, 0), mask)
+
+        # Brine meniscus & semi-transparent liquid overlay
+        d.ellipse([348, 562, 732, 594], fill=(165, 195, 130, 110), outline=(215, 235, 190, 180), width=3)
+
+        # Glass cylinder specular highlights & rim reflections
+        d.rounded_rectangle([296, 650, 328, 1385], radius=16, fill=(235, 248, 235, 110))
+        d.rounded_rectangle([338, 660, 350, 1375], radius=6, fill=(255, 255, 255, 75))
+        d.rounded_rectangle([768, 660, 788, 1385], radius=10, fill=(210, 235, 215, 85))
+        d.rounded_rectangle(body_box, radius=78, outline=(210, 235, 215, 180), width=5)
+        d.polygon([(380, 520), (700, 520), (790, 635), (290, 635)], outline=(210, 235, 215, 170), width=4)
+
+        # Gold/tin sealed Soviet metal lid (закатанная крышка)
+        d.rounded_rectangle([365, 455, 715, 530], radius=18, fill=(195, 158, 78, 255), outline=(120, 90, 35, 255), width=4)
+        d.rounded_rectangle([382, 466, 698, 488], radius=8, fill=(235, 205, 125, 220))
+        for rx in range(380, 705, 14):
+            d.line([(rx, 492), (rx, 524)], fill=(140, 108, 45, 180), width=3)
+
+        bg_rgba = bg.convert("RGBA")
+        bg_rgba.alpha_composite(jar)
+        final_jar = ImageEnhance.Contrast(bg_rgba.convert("RGB")).enhance(1.12)
+        final_jar.save(dst_path, "PNG", optimize=True)
 
 
 def load_insert_image(filename):
