@@ -81,7 +81,7 @@ def flurries(stage):
         verts,faces=[],[]
         # Each level repeats the upwind level. A reset exchanges identical flakes.
         for i in range(66):
-            x,y,z=rng.uniform(-5,5),rng.uniform(-8.5,4.1),rng.uniform(0,2)
+            x,y,z=rng.uniform(-5,2.68),rng.uniform(-8.5,4.1),rng.uniform(0,2)
             radius=rng.uniform(.003,.012)
             for level in range(-1,7):
                 cx,cy,cz=x-.47*level,y-.12*level,z+2*level
@@ -113,6 +113,6 @@ def snow_cover(stage):
         # Use the roof's pitched local plane so paint and snow meet the sheet.
         panel=[o for o in stage.collection.objects if o.name.startswith("Sheet roof / fall")
                and abs(o.location.y-y)<.01][0]
-        stage.box((0,.01,.066),(2.96,2.73,.02),frost,parent=panel)
+        stage.box((0,.01,.066),(5.23,2.73,.02),frost,parent=panel)
     for dx in (-.85,-.60,.65,.92):
         stage.oval((dx,4.01,2.749),(.14,.34,.015),frost,sides=9)

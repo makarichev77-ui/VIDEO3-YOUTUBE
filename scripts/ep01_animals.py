@@ -1,5 +1,5 @@
 """Courtyard animals. Each beat has a distinct silhouette and a screen direction."""
-from math import cos, pi, radians, sin
+from math import cos, hypot, pi, radians, sin, sqrt
 
 from ep01_geometry import material
 
@@ -16,6 +16,78 @@ def ears(stage, root, x, y, z, size, fur, lining):
                    (vertices[1],vertices[2],vertices[3])],[(0,1,2)],lining,root)
 
 
+# Horizontal sections run from the upper leg down through the sole.
+DOG_SECTIONS = ((.088,.055),(.065,.048),(.048,.038),(.033,.027),(.062,.037),(.054,.031))
+
+
+def section_points(section):
+    rx, ry = section
+    outline = [(-.72,-1),(-1,0),(-.72,1),(.72,1),(1,0),(.72,-1)]
+    return [(rx*x,ry*y) for x,y in outline]
+
+
+def dog_ground(x):
+    return -.020 + .078*min(1,max(0,(.87-x)/.16))
+
+
+def dog_joints(hip, foot_x, foot_z):
+    # Solve the planar elbow or stifle from the planted ankle. The front and
+    # hind knees fold in opposite directions, as in a real trotting dog.
+    dx, dz = foot_x-hip, foot_z-.35
+    dist = max(.001,hypot(dx,dz))
+    bend = sqrt(max(0,.176**2-(dist/2)**2)) * (1 if hip<0 else -1)
+    knee_x = hip + dx/2 - dz*bend/dist
+    knee_z = .35 + dz/2 + dx*bend/dist
+    return ((hip,.321),((hip+knee_x)/2,(.321+knee_z)/2),(knee_x,knee_z),
+            (foot_x,foot_z+.023),(foot_x+.022,foot_z-.009),(foot_x+.024,foot_z-.043))
+
+
+def dog_skin(stage, body, fur, socks):
+    # Omit four patches of the rib cage and continue their actual boundary
+    # vertices down each leg. The shoulder and hip seams cannot separate.
+    verts, faces, legs, sock_faces = [], [], [], []
+    ribs = [(-.37,.056,.079),(-.298,.116,.133),(-.142,.139,.150),
+            (.123,.130,.137),(.298,.126,.154),(.359,.080,.103)]
+    sides = 12
+    for x,width,height in ribs:
+        for k in range(sides):
+            a = 2*pi*k/sides
+            verts.append((x,width*sin(a),.38-height*cos(a)))
+    faces.append(tuple(reversed(range(sides))))
+    for row in range(len(ribs)-1):
+        for k in range(sides):
+            if row in (1,3) and k in (1,2,9,10):
+                continue
+            a,b = row*sides+k,row*sides+(k+1)%sides
+            faces.append((a,b,b+sides,a+sides))
+    faces.append(tuple(range((len(ribs)-1)*sides,len(ribs)*sides)))
+    for row in (1,3):
+        hip = (ribs[row][0]+ribs[row+1][0])/2
+        for side,first in ((1,1),(-1,9)):
+            rim = [row*sides+k for k in range(first,first+3)]
+            rim += [(row+1)*sides+k for k in range(first+2,first-1,-1)]
+            rings = []
+            for j,((cx,cz),section) in enumerate(zip(dog_joints(hip,hip,.043), DOG_SECTIONS)):
+                start = len(verts)
+                verts.extend((cx+dx,side*.095+dy,cz) for dx,dy in section_points(section))
+                ring = list(range(start,start+6))
+                for k in range(6):
+                    n=(k+1)%6
+                    if j>=4:
+                        sock_faces.append(len(faces))
+                    faces.append((rim[k],rim[n],ring[n],ring[k]))
+                rings.append(ring)
+                rim = ring
+            sock_faces.append(len(faces))
+            faces.append(tuple(rim))
+            legs.append((hip,side,rings))
+    skin=stage.mesh("Dog / continuous coat and paws",verts,faces,fur,body)
+    skin.data.materials.append(socks)
+    for index in sock_faces:
+        skin.data.polygons[index].material_index=1
+    return skin,legs
+
+
 def yard_dog(stage):
     tan=material("Dog / cinnamon","bc8250")
     saddle=material("Dog / charcoal saddle","524338")
@@ -23,7 +95,7 @@ def yard_dog(stage):
     nose=material("Dog / nose","251e20")
     root=stage.pivot("Дворовый пёс",(-.5,-1.38,.06))
     body=stage.pivot("Trot suspension",(0,0,0),root)
-    stage.oval((0,0,.37),(.38,.128,.145),tan,parent=body)
+    skin, legs = dog_skin(stage, body, tan, cream)
     stage.oval((-.036,0,.433),(.28,.123,.094),saddle,parent=body)
     stage.oval((.24,0,.405),(.134,.131,.173),cream,parent=body)
     head=stage.pivot("Dog / listen",(.286,0,.494),body)
@@ -36,46 +108,41 @@ def yard_dog(stage):
     tail=stage.pivot("Dog / tail",(-.307,0,.40),body)
     stage.tube((0,0,0),(-.17,0,.13),.053,tan,end_radius=.042,parent=tail)
     stage.tube((-.17,0,.13),(-.31,0,.22),.044,cream,end_radius=.009,parent=tail)
-    legs=[]
-    for x in (-.23,.23):
-        for side in (-1,1):
-            leg=stage.pivot("Dog / leg",(x,side*.083,.32),root)
-            knee=-.038 if x<0 else .008
-            stage.tube((0,0,0),(knee,0,-.158),.057,tan,end_radius=.035,parent=leg)
-            shin=stage.pivot("Dog / hock",(knee,0,-.158),leg)
-            stage.tube((0,0,0),(.012,0,-.127),.037,tan,end_radius=.024,parent=shin)
-            stage.oval((.036,0,-.135),(.055,.035,.027),cream,parent=shin)
-            legs.append((leg,shin,side*(1 if x>0 else -1)))
-    root.rotation_euler.z = radians(164)
+    yaw = radians(164)
+    root.rotation_euler.z = yaw
+    skin.shape_key_add(name="Standing")
+    keys = skin.data.shape_keys
+    keys.use_relative = False
+    keys.eval_time = 0
+    keys.keyframe_insert(data_path="eval_time", frame=579)
     for frame in range(580,715,2):
-        t=(frame-580)/134
-        phase=t*2*pi*5
+        t = (frame-580)/134
+        phase = t*2*pi*5
+        stride = min(1, t*14, (1-t)*14)
         x = 2.47-2.31*t
-        pavement = min(1, max(0, (.88-x)/.32))
-        root.location=(x,.20+.59*t,-.020+.078*pavement)
+        ground = dog_ground(x)
+        root.location = (x, .20+.59*t, ground)
         root.keyframe_insert(data_path="location",frame=frame)
-        body.location.z=.011*(1-cos(2*phase))
+        bob = stride*.006*(1-cos(2*phase))
+        body.location.z = bob
         body.keyframe_insert(data_path="location",frame=frame)
-        head.rotation_euler.y=.08*sin(2*phase)
+        head.rotation_euler.y = stride*.065*sin(2*phase)
         head.keyframe_insert(data_path="rotation_euler",frame=frame)
-        tail.rotation_euler.z=.30*sin(phase)
+        tail.rotation_euler.z = .30*sin(phase)
         tail.keyframe_insert(data_path="rotation_euler",frame=frame)
-        for leg,shin,diagonal in legs:
-            leg.rotation_euler.y=diagonal*.44*cos(phase)
-            shin.rotation_euler.y=.33*max(0,diagonal*sin(phase))
-            # Lower the planted leg by its lost vertical reach during the stance.
-            swing = max(0, diagonal*sin(phase))
-            leg.location.z = .32 - .031*cos(phase)**2 + .029*swing
-            leg.keyframe_insert(data_path="location",frame=frame)
-            for joint in (leg,shin):
-                joint.keyframe_insert(data_path="rotation_euler",frame=frame)
+        pose = skin.shape_key_add(name=f"Trot {frame}", from_mix=False)
+        pose.interpolation = 'KEY_LINEAR'
+        for hip, side, rings in legs:
+            diagonal = side if hip>0 else -side
+            ankle_x = hip + stride*.118*diagonal*cos(phase)
+            world_x = x + ankle_x*cos(yaw) - side*.095*sin(yaw)
+            ankle_z = .043 + dog_ground(world_x)-ground-bob + stride*.075*max(0,diagonal*sin(phase))
+            for ids, (cx,cz), section in zip(rings, dog_joints(hip,ankle_x,ankle_z), DOG_SECTIONS):
+                for index,(dx,dy) in zip(ids, section_points(section)):
+                    pose.data[index].co = (cx+dx, side*.095+dy, cz)
+        keys.eval_time = pose.frame
+        keys.keyframe_insert(data_path="eval_time",frame=frame)
 
-    for leg,shin,_ in legs:
-        leg.location.z = .32
-        leg.keyframe_insert(data_path="location",frame=722)
-        for joint in (leg,shin):
-            joint.rotation_euler.y = 0
-            joint.keyframe_insert(data_path="rotation_euler",frame=722)
     for frame in range(725,1501,12):
         head.rotation_euler.z = .24*sin(frame/63)
         head.keyframe_insert(data_path="rotation_euler",frame=frame)

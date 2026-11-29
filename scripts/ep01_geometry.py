@@ -163,9 +163,11 @@ class Set:
                 cam.keyframe_insert(data_path=property_name, frame=frame)
         if name.startswith("01 /"):
             for frame in range(1,76,3):
-                cam.delta_rotation_euler = (0.0031*math.sin(frame*0.67),
-                                            0.0038*math.sin(frame*0.43),
-                                            0.0023*math.sin(frame*0.81))
+                # Keep the impact on the cassette, settle before the first cut.
+                decay = (1-min(1,(frame-1)/65))**2
+                cam.delta_rotation_euler = (decay*.0027*math.sin(frame*.45),
+                                            decay*.0031*math.sin(frame*.37),
+                                            decay*.0016*math.sin(frame*.52))
                 cam.keyframe_insert(data_path="delta_rotation_euler",frame=frame)
         self.scene.timeline_markers.new(name, frame=poses[0][0]).camera = cam
         return cam
