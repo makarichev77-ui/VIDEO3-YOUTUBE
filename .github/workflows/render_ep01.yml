@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 350
     strategy:
       matrix:
-        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     env:
       BLENDER_VERSION: 4.2.23
       LIBGL_ALWAYS_SOFTWARE: "1"
@@ -92,7 +92,7 @@ jobs:
           pattern: ep01-*
           path: out/parts
 
-      - name: Assemble and verify the silent 50-second MP4
+      - name: Assemble and verify the silent episode MP4
         run: python3 scripts/render_ep01.py --parts out/parts --audio none
 
       - name: Upload episode MP4

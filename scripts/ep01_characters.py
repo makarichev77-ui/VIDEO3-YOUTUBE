@@ -48,7 +48,7 @@ def arm(stage, root, label, shoulder, elbow, wrist, jacket, skin, stripe):
             knuckles = fretting_hand(stage,target,skin)
     else:
         stage.oval((0,0,0), (0.049,0.030,0.035), skin, parent=target, name=label+" palm")
-        gripping = label == "Серёга right"
+        gripping = label == "Санька right"
         for i in range(4):
             if gripping:
                 # Four curled pads follow the outside of the hexagonal shaft.
@@ -134,9 +134,9 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
             projection="FLAT",
         )
         stage.box((0.0, -0.155, hip + 0.27), (0.28, 0.008, 0.28), dimon_print, parent=chest, name="Dimon hoodie print")
-    elif name == "Серёга":
+    elif name == "Санька":
         seryoga_print = textured_material(
-            "Серёга / Nano Banana Expert print",
+            "Санька / Nano Banana Expert print",
             "assets/nanobanana/ep01/seryoga_hoodie.png",
             colors[3],
             roughness=0.75,

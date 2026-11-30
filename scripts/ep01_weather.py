@@ -5,6 +5,7 @@ from random import Random
 import bpy
 from mathutils import Vector
 from ep01_geometry import material, rgb
+from ep01_timeline import FRAME_COUNT
 
 
 def sky(stage):
@@ -93,7 +94,7 @@ def flurries(stage):
         snow.visible_shadow=False
         length=92+layer*8
         start=420-layer*14
-        for frame in range(start,1501+length,length):
+        for frame in range(start,FRAME_COUNT+1+length,length):
             for f,t in ((frame,0),(frame+length-1,1)):
                 snow.location=(.47*t,.12*t,-2*t)
                 snow.keyframe_insert(data_path="location",frame=f)

@@ -13,6 +13,7 @@ from ep01_contacts import verify_contacts
 from ep01_room import storeroom
 from ep01_portal import pack_portal
 from ep01_yard import courtyard
+from ep01_timeline import FPS, FRAME_COUNT
 
 
 def main():
@@ -39,13 +40,13 @@ def main():
     scene.render.resolution_x = 1080
     scene.render.resolution_y = 1920
     scene.render.resolution_percentage = 100
-    scene.render.fps = 30
+    scene.render.fps = FPS
     scene.render.fps_base = 1
     scene.render.image_settings.file_format = "PNG"
     scene.render.image_settings.color_mode = "RGB"
     scene.render.image_settings.compression = 12
     scene.frame_start = 1
-    scene.frame_end = 1500
+    scene.frame_end = FRAME_COUNT
     scene.view_settings.view_transform = "AgX"
     scene.view_settings.exposure = 0.3
     scene.render.film_transparent = False

@@ -4,9 +4,9 @@ import wave
 import numpy as np
 
 from ep01_animal_timing import paw_contacts, wing_downstrokes
+from ep01_timeline import DURATION, FPS
 
 RATE = 48000
-FPS = 30
 DOG_SHOT = (617,659)
 BIRD_SHOT = (734,789)
 
@@ -38,7 +38,7 @@ def feathers(rng):
 
 def render_foley(path):
     rng = np.random.default_rng(8159)
-    mix = np.zeros((50*RATE,2))
+    mix = np.zeros((DURATION*RATE,2))
 
     def place(waveform, frame, pan, gain):
         # Blender frame 1 is the first frame in the 30 fps movie.

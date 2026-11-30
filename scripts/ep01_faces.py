@@ -146,7 +146,7 @@ def build_skin(stage, name, skull, head, chest, skin, lip, lining, enamel):
 
 def face(stage,name,skull,head,chest,skin,cheek,hair,dark):
     white=material(name+" / sclera","e4dcc9")
-    iris=material(name+" / iris","545647" if name=="Серёга" else "514539")
+    iris=material(name+" / iris","545647" if name=="Санька" else "514539")
     lip=material(name+" / lip","af7064" if name=="Димон" else "a66a54")
     lining=material(name+" / oral cavity","44282a")
     head["speech_open"]=0.0
@@ -183,7 +183,7 @@ def face(stage,name,skull,head,chest,skin,cheek,hair,dark):
             blink=lid.shape_key_add(name="Blink")
             for vert,co in zip(blink.data,closed):
                 vert.co=co
-            moments={"Димон":(87,196,338),"Серёга":(111,260,393),
+            moments={"Димон":(87,196,338),"Санька":(111,260,393),
                      "Молодой Вован":(945,1024,1222,1408)}[name]
             for frame in moments:
                 for offset,value in ((0,0),(3,1),(5,.76),(9,0)):
@@ -199,7 +199,7 @@ def face(stage,name,skull,head,chest,skin,cheek,hair,dark):
     for side in (-1,1):
         stage.oval((side*.019,-.134,-.031),(.012,.012,.007),skin,parent=skull)
         stage.oval((side*.016,-.141,-.035),(.005,.004,.0025),cheek,parent=skull)
-    animate_speech(head, {"Димон":"dimon", "Серёга":"seryoga", "Молодой Вован":"vovan"}[name])
+    animate_speech(head, {"Димон":"dimon", "Санька":"seryoga", "Молодой Вован":"vovan"}[name])
     if name!="Димон":
         for side in (-1,1):
             for x,w,z in ((.035,.038,.063),(.093,.024,.079)):

@@ -32,7 +32,7 @@ def verify_contacts(scene):
     guitar = surface(o for o in bpy.data.objects["Acoustic guitar"].children
                      if not o.name.startswith("String"))
     tape = bpy.data.objects["Side A / rotating cassette"]
-    for first, last, cast in ((1,450,("Димон","Серёга")), (451,1500,("Молодой Вован",))):
+    for first, last, cast in ((1,450,("Димон","Санька")), (451,1500,("Молодой Вован",))):
         arms = {f"{actor} {side}": arm_meshes(actor, side)
                 for actor in cast for side in ("left","right")}
         for index in range(first,last+1):

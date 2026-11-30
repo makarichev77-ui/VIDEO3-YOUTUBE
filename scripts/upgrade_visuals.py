@@ -1,6 +1,6 @@
 """Post-production visual upgrade & motion design pipeline for Episode 01.
 
-Reads out/episode_01_video.mp4 (1080x1920, 30 fps, 1500 frames), applies:
+Reads out/episode_01_video.mp4 (1080x1920, 30 fps), applies:
   - Era-specific color grading (cool 2026 storeroom -> VHS portal -> warm 1999 film)
   - Organic handheld micro-shake + kinetic impact shake
   - Nano Banana texture overlays (cassette_label.png, notice_board.png) with smooth easing
@@ -22,6 +22,7 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 from ep01_motion_cards import GRAPHITE, LIME, angular_box
+from ep01_timeline import FPS, FRAME_COUNT
 
 ROOT = Path(__file__).resolve().parents[1]
 VIDEO_IN = ROOT / "out" / "episode_01_video.mp4"
@@ -32,8 +33,6 @@ ASSETS_DIR = ROOT / "assets" / "nanobanana" / "ep01"
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 
 W, H = 1080, 1920
-FPS = 30
-TOTAL_FRAMES = 1500
 
 
 def ease_out_cubic(x):
@@ -156,7 +155,7 @@ def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
 
     frame_bytes = W * H * 3
     idx = 0
-    print(f"Upgrading {TOTAL_FRAMES} frames with Nano Banana textures, grading, and motion design...")
+    print(f"Upgrading {FRAME_COUNT} frames with Nano Banana textures, grading, and motion design...")
 
     while True:
         raw = dec_proc.stdout.read(frame_bytes)
@@ -207,7 +206,7 @@ def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
         enc_proc.stdin.write(canvas.convert("RGB").tobytes())
         idx += 1
         if idx % 300 == 0:
-            print(f"  Processed {idx}/{TOTAL_FRAMES} frames...")
+            print(f"  Processed {idx}/{FRAME_COUNT} frames...")
 
     dec_proc.wait()
     enc_proc.stdin.close()
@@ -217,8 +216,8 @@ def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
         sys.exit("FFmpeg pipe failed during visual upgrade.")
 
     # Mux with mastered audio if available
-    if idx != TOTAL_FRAMES:
-        raise ValueError(f"Expected {TOTAL_FRAMES} frames, got {idx}")
+    if idx != FRAME_COUNT:
+        raise ValueError(f"Expected {FRAME_COUNT} frames, got {idx}")
     if audio_in and audio_in.is_file():
         print(f"Muxing upgraded video with {audio_in.name} -> {video_out.name}...")
         mux_cmd = [

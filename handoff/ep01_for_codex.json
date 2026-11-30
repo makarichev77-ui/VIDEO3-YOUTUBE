@@ -7,8 +7,8 @@
     "resolution": "1080x1920",
     "aspect_ratio": "9:16",
     "fps": 30,
-    "total_frames": 1500,
-    "duration_seconds": 50.0
+    "total_frames": 1800,
+    "duration_seconds": 60.0
   },
   "cover_and_cold_open": {
     "cover_image": "assets/nanobanana/ep01/cover_ep01.png",
@@ -129,6 +129,6 @@
   "codex_next_steps": [
     "1. Прочитать handoff/ep01_for_codex.json и проверить наличие всех 4 файлов в assets/nanobanana/ep01/inserts/.",
     "2. При желании обновить вставки в scripts/apply_photo_inserts.py под точные окна [66..117], [555..615], [675..726], [1335..1425] с упругим вылетом/доворотом поверх out/episode_01_visual_upgraded.mp4.",
-    "3. Собрать финальный ролик out/episode_01_final.mp4 (1080x1920, 30 fps, 1500 кадров, со звуком audio/episode_01_mix.wav) и проверить через ffprobe."
+    "3. Собрать финальный ролик out/episode_01_final.mp4 (1080x1920, 30 fps, 1800 кадров, со звуком audio/episode_01_mix.wav) и проверить через ffprobe."
   ]
 }

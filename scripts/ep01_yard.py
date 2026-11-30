@@ -11,6 +11,7 @@ from ep01_weather import flurries, sky, snow_cover
 from ep01_characters import vovan
 from ep01_street import hatchback, utility_details
 from ep01_geometry import Set, material, textured_material
+from ep01_timeline import FRAME_COUNT
 
 
 def facade(stage, center, front, floor_count, palette, rng):
@@ -279,7 +280,7 @@ def courtyard(scene, font, title_colors):
     player=stage.camera("14 / Вован",46,(
         (932,(1.24,0.78,1.48),(1.58,3.52,0.98)),
         (1045,(1.65,1.19,1.54),(1.61,3.52,1.00))))
-    stage.title(player,("1999","ЭПОХА БАТИ ВОВАНА"),font,*title_colors,show=943,hide=1020)
+    stage.title(player,("1999","ВОВАН · БАТЯ САНЬКИ"),font,*title_colors,show=943,hide=1020)
     stage.camera("Тётя Зина / окно",43,(
         (1046,(1.32,2.30,3.97),(1.87,4.75,4.15)),
         (1188,(1.69,2.70,4.12),(1.93,4.76,4.15))))
@@ -296,7 +297,10 @@ def courtyard(scene, font, title_colors):
         (1371,(0.17,1.16,1.18),(1.59,3.55,.95)),
         (1405,(.71,-.24,1.82),(1.43,3.69,1.08)),
         (1450,(4.06,-4.86,5.84),(.94,4.18,2.73)),
-        (1500,(20.60,-14.60,17.8),(.50,7.82,5.88))))
+        (1500,(20.60,-14.60,17.8),(.50,7.82,5.88)),
+        (1555,(20.37,-15.08,18.05),(.39,7.66,5.95)),
+        (1685,(17.4,-17.35,18.76),(-.83,6.85,5.97)),
+        (FRAME_COUNT,(14.15,-19.08,19.1),(-2.2,6.55,5.76))))
     for f,lens in ((1371,38),(1405,36),(1478,29)):
         crane.data.lens=lens
         crane.data.keyframe_insert(data_path="lens",frame=f)

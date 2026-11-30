@@ -1,11 +1,11 @@
 """Master audio assembler, sound designer and video synchronizer for Episode 01.
 
 Produces:
-  audio/episode_01_voice.wav  (Clean dialogue master, 48kHz stereo, 50.00s)
+  audio/episode_01_voice.wav  (Clean dialogue master, 48kHz stereo, episode duration)
   audio/episode_01_voice.mp3  (Clean dialogue master 320kbps MP3)
   audio/episode_01_mix.wav    (Full broadcast mix: dialogue + SFX + ambience + guitar)
   audio/episode_01_mix.mp3    (Full broadcast mix 320kbps MP3)
-  out/episode_01_final.mp4    (Final synchronized video 1080x1920 30fps 1500 frames with full audio mix)
+  out/episode_01_final.mp4    (Final synchronized video 1080x1920 30fps with full audio mix)
   out/episode_01_voice_only.mp4 (Video with pure voice track)
 """
 
@@ -17,6 +17,7 @@ import sys
 from pathlib import Path
 
 from ep01_foley import render_foley
+from ep01_timeline import DURATION
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO_DIR = ROOT / "audio"
@@ -217,7 +218,7 @@ def assemble_full_mix(voice_wav):
     # (file, start_sec, volume_scale)
     sfx_layers = [
         ("sfx_cassette_pencil.wav", 0.1, 0.45),   # Pencil winding in storeroom
-        ("sfx_cassette_pencil.wav", 8.2, 0.35),   # Seryoga winding with pencil
+        ("sfx_cassette_pencil.wav", 8.2, 0.35),   # Sanka winding with pencil
         ("sfx_portal_whoosh.wav", 11.0, 0.60),    # Cassette portal whoosh into 1999
         ("sfx_courtyard_wind.wav", 16.0, 0.35),   # Winter courtyard wind
         ("sfx_garage_clank.wav", 18.0, 0.40),     # Garage mechanic fixing VAZ 2109
@@ -238,20 +239,30 @@ def assemble_full_mix(voice_wav):
             f"volume={vol*.42:.3f},adelay={delay_ms}|{delay_ms}[sfx{idx}];"
         )
         
+
+    roof_air_index = len(sfx_layers)+1
+    inputs.extend(["-i", str(SFX_DIR/"sfx_courtyard_wind.wav")])
+    roof_start = DURATION-11
+    filter_parts.append(
+        f"[{roof_air_index}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
+        f"atrim=0:11,volume=.026,afade=t=in:d=1.6,afade=t=out:st=9.7:d=1.3,"
+        f"adelay={roof_start*1000}:all=1[roof_air];"
+    )
     sfx_inputs = "".join(f"[sfx{idx}]" for idx in range(1, len(sfx_layers) + 1))
-    foley_index = len(sfx_layers)+1
+    sfx_inputs += "[roof_air]"
+    foley_index = roof_air_index+1
     filter_parts.append(f"[{foley_index}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[foley];")
     sfx_inputs += "[foley]"
-    effects_count = len(sfx_layers)+1
+    effects_count = len(sfx_layers)+2
     
-    # Mix together, trim to exactly 50.000s, apply YouTube Shorts mastering (-14.0 LUFS, -1.0 True Peak)
+    # Duck effects only. A light outdoor bed continues under the rooftop narration.
     filter_complex = (
         "".join(filter_parts) +
         f"{sfx_inputs}amix=inputs={effects_count}:duration=longest:normalize=0,apad[effects];"
         "[vocal]asplit=2[lead][key];"
         "[effects][key]sidechaincompress=threshold=.028:ratio=4:attack=12:release=220[bed];"
         "[lead][bed]amix=inputs=2:duration=first:normalize=0,"
-        "atrim=0:50.000,"
+        f"atrim=0:{DURATION},"
         "loudnorm=I=-14.0:TP=-1.7:LRA=9.0:print_format=json[out]"
     )
     
@@ -299,7 +310,7 @@ def mux_video_with_audio(mix_wav, voice_wav):
     return final_video
 
 def validate_results():
-    """Verify that video and audio have exactly 1500 frames, 50.000s duration, and comply with standards."""
+    """Report the final video streams and mastered audio loudness."""
     print("\n=== Step 5: Validating Technical Standards ===")
     final_video = OUT_DIR / "episode_01_final.mp4"
     mix_wav = AUDIO_DIR / "episode_01_mix.wav"

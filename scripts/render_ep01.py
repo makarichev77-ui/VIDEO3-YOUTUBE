@@ -9,11 +9,15 @@ import tempfile
 from fractions import Fraction
 from pathlib import Path
 
+if __package__:
+    from .ep01_timeline import FPS, FRAME_COUNT, PART_LENGTH
+else:
+    from ep01_timeline import FPS, FRAME_COUNT, PART_LENGTH
+
 ROOT = Path(__file__).resolve().parents[1]
-FPS = 30
-FRAME_COUNT = 1500
 OUTPUT = ROOT / "out" / "episode_01_video.mp4"
-PARTS = tuple((str(i+1), i*150+1, (i+1)*150) for i in range(10))
+PARTS = tuple((str(i), first, min(FRAME_COUNT,first+PART_LENGTH-1))
+              for i,first in enumerate(range(1,FRAME_COUNT+1,PART_LENGTH),1))
 
 
 def run(*args, **options):
@@ -110,7 +114,7 @@ def main():
                         help="Path to audio file to mux into final video. Set 'none' for silent.")
     args = parser.parse_args()
     if not 1 <= args.first <= args.last <= FRAME_COUNT:
-        parser.error("Frame range must be contained in 1–1500.")
+        parser.error(f"Frame range must be contained in 1–{FRAME_COUNT}.")
     if args.parts and (args.first != 1 or args.last != FRAME_COUNT):
         parser.error("Joining parts always produces the complete episode.")
     if args.output.suffix.lower() != ".mp4":

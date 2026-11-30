@@ -6,6 +6,8 @@ import wave
 
 import numpy as np
 
+from ep01_timeline import DURATION, FPS
+
 AUDIO = Path(__file__).resolve().parents[1] / "audio"
 
 
@@ -28,8 +30,10 @@ def trimmed(path):
 
 def build():
     score = json.loads((AUDIO/"episode_01_dialogue.json").read_text(encoding="utf8"))
-    sr, fps = 48000, score["fps"]
-    voice = np.zeros(sr*score["seconds"])
+    if (score["fps"],score["seconds"]) != (FPS,DURATION):
+        raise ValueError("Dialogue and picture timelines disagree")
+    sr, fps = 48000, FPS
+    voice = np.zeros(sr*DURATION)
     keys = {cast: [[1,0]] for cast in score["cast"] if cast!="narrator"}
     prev_end = 0
     for line in score["lines"]:

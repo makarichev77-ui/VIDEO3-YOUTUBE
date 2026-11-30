@@ -11,6 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 from ep01_motion_cards import composite_graphics
+from ep01_timeline import FPS, FRAME_COUNT
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "assets/nanobanana/ep01"
@@ -18,7 +19,7 @@ PREVIEWS_DIR = ROOT / "assets/previews"
 SPEC = ROOT / "handoff/ep01_for_codex.json"
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 FFPROBE = os.environ.get("FFPROBE", "ffprobe")
-W, H, FPS = 1080, 1920, 30
+W, H = 1080, 1920
 FALLBACKS = {
     "intro": ("Cassette_tape_and_pencil_16e9d7d6_2K.jpg", "cover_ep01.png"),
     "insert_01": ("photo_01_cassette.png",),
@@ -149,7 +150,7 @@ def load_handoff():
         windows=(("forbidden_cassette",66,117),("lada_garage_1999",555,615),
                  ("notice_board_1999",675,726),("pickles_jar_cliffhanger",1335,1425))
         return {
-            "format":{"total_frames":1500},
+            "format":{"total_frames":FRAME_COUNT},
             "cover_and_cold_open":{"intro_cold_open":art+"intro_cold_open.png"},
             "base_media":{"visual_upgraded_base":"out/episode_01_visual_upgraded.mp4",
                           "current_final_draft":"out/episode_01_final.mp4",
@@ -269,11 +270,11 @@ def export_stills(movie, cues, total, folder):
             image.replace(folder/image.name)
 
 
-def dialogue_master(audio, destination):
+def dialogue_master(audio, destination, duration=FRAME_COUNT/FPS):
     """Measure and normalize the mixed programme once, preserving dialogue dynamics."""
     inputs=["-i",str(audio)]
     premix="[0:a]aresample=48000,"
-    premix+="apad,atrim=duration=50,"
+    premix+=f"apad,atrim=duration={duration},"
     norm="loudnorm=I=-14:TP=-1.7:LRA=8"
     measure=subprocess.run([FFMPEG,"-nostats","-hide_banner",*inputs,"-filter_complex",
                            premix+norm+":print_format=json[out]","-map","[out]","-f","null","-"],
@@ -322,7 +323,7 @@ def main(footage=None, output=None, mix=None):
     with tempfile.TemporaryDirectory(prefix=".finishing-",dir=output.parent) as temp:
         candidate=Path(temp)/"master.mp4"
         final_audio=Path(temp)/"dialogue_mix.wav"
-        dialogue_master(audio,final_audio)
+        dialogue_master(audio,final_audio,total/FPS)
         dec=[FFMPEG,"-v","error","-xerror","-i",str(footage),"-map","0:v:0",
              "-f","rawvideo","-pix_fmt","rgb24","-"]
         enc=[FFMPEG,"-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
@@ -352,7 +353,7 @@ def main(footage=None, output=None, mix=None):
                     composite_graphics(base,f)
                     writer.stdin.write(base.convert("RGB").tobytes())
                 if reader.stdout.read(1):
-                    raise ValueError("Graded footage exceeds the 50-second timeline")
+                    raise ValueError(f"Graded footage exceeds the {total/FPS:g}-second timeline")
                 writer.stdin.close()
                 if reader.wait() or writer.wait():
                     raise RuntimeError("FFmpeg master encode failed")

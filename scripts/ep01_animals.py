@@ -2,6 +2,7 @@
 from math import cos, hypot, pi, radians, sin, sqrt
 
 from ep01_geometry import material
+from ep01_timeline import FRAME_COUNT
 from ep01_animal_timing import DOG_TROT_END, DOG_TROT_START, trot_phase, wing_angle
 
 
@@ -144,7 +145,7 @@ def yard_dog(stage):
         keys.eval_time = pose.frame
         keys.keyframe_insert(data_path="eval_time",frame=frame)
 
-    for frame in range(725,1501,12):
+    for frame in range(725,FRAME_COUNT+1,12):
         head.rotation_euler.z = .24*sin(frame/63)
         head.keyframe_insert(data_path="rotation_euler",frame=frame)
         tail.rotation_euler.z = .26*sin(frame/14)
@@ -180,7 +181,7 @@ def bench_cat(stage):
                       ((-.09,-.08,-.04),(-.02,-.14,-.053),.026,stripe),
                       ((-.02,-.14,-.053),(.10,-.15,-.034),.024,fur)]:
         stage.tube(a,b,r,mat,end_radius=r*.83,parent=tail)
-    for f in range(985,1502,9):
+    for f in range(985,FRAME_COUNT+9,9):
         head.rotation_euler.z=.32*sin(f/34)-.27
         head.rotation_euler.y=.09*cos(f/17)
         head.keyframe_insert(data_path="rotation_euler",frame=f)

@@ -4,6 +4,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from ep01_timeline import END_CARD_START, END_INVITE_START
+
 GRAPHITE = (16, 24, 32)
 PAPER = (255, 244, 232)
 LIME = (214, 244, 142)
@@ -61,21 +63,34 @@ def ending():
     draw.rounded_rectangle((30,23,258,58),radius=5,fill=AMBER)
     draw.text((144,40),"ЭХО СПАЛЬНЫХ РАЙОНОВ",font=typeface(15),fill=GRAPHITE,anchor="mm")
     draw.text((30,87),"Продолжение следует",font=typeface(46),fill=PAPER,anchor="lm")
-    draw.text((30,142),"Подпишись, чтобы не пропустить",font=typeface(27),
-              fill=(*PAPER,218),anchor="lm")
     draw.line(((671,96),(720,96),(705,80)),fill=AMBER,width=4,joint="curve")
     draw.line(((720,96),(705,111)),fill=AMBER,width=4)
     return layer
 
 
+@cache
+def end_invite():
+    layer=Image.new("RGBA",(710,42))
+    ImageDraw.Draw(layer).text((0,21),"Подпишись, чтобы не пропустить продолжение",
+                               font=typeface(26),fill=(*PAPER,218),anchor="lm")
+    return layer
+
+
+def slide_in(layer, frame, start):
+    t = min(1,(frame-start)/13)
+    ease = 1-(1-t)**3
+    if t < 1:
+        layer=layer.copy()
+        layer.putalpha(layer.getchannel("A").point(lambda value:round(value*ease)))
+    return layer, ease
+
+
 def composite_graphics(canvas, frame):
     mode = "ЗАПИСЬ" if frame < 330 else "ПЕРЕМОТКА" if frame < 480 else "АРХИВ"
     canvas.alpha_composite(hud(mode, mode=="ЗАПИСЬ" and frame%30<22), HUD_POS)
-    if frame >= 1427:
-        t = min(1,(frame-1427)/13)
-        ease=1-(1-t)**3
-        card=ending()
-        if t < 1:
-            card=card.copy()
-            card.putalpha(card.getchannel("A").point(lambda v:round(v*ease)))
+    if frame >= END_CARD_START:
+        card, ease = slide_in(ending(),frame,END_CARD_START)
         canvas.alpha_composite(card,(65,round(1505+(1-ease)*62)))
+    if frame >= END_INVITE_START:
+        invite, ease = slide_in(end_invite(),frame,END_INVITE_START)
+        canvas.alpha_composite(invite,(95+round((1-ease)*28),1626))
