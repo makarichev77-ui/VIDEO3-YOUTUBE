@@ -134,7 +134,9 @@ def composite_graphics(canvas, frame):
         composite_opening(canvas,frame)
         return
     mode = "ЗАПИСЬ" if frame < 330 else "ПЕРЕМОТКА" if frame < 480 else "АРХИВ"
-    canvas.alpha_composite(hud(mode, mode=="ЗАПИСЬ" and frame%30<22), HUD_POS)
+    # The fretboard close-up puts Vovan's forehead in the usual HUD position.
+    hud_pos=(702,HUD_POS[1]) if 1240<=frame<1325 else HUD_POS
+    canvas.alpha_composite(hud(mode, mode=="ЗАПИСЬ" and frame%30<22),hud_pos)
     if frame >= END_CARD_START:
         card, ease = slide_in(ending(),frame,END_CARD_START)
         canvas.alpha_composite(card,(65,round(1550+(1-ease)*48)))

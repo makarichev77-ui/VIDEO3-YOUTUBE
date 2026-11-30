@@ -166,16 +166,13 @@ def character(stage, name, at, yaw, colors, *, seated=False, arms=None, tracksui
 
     head = stage.pivot(name + " head", (0, 0.010, shoulder + 0.155), chest)
     skull = stage.pivot(name + " skull", (0, -0.026, 0.085), head)
-    if name != "Димон":
-        stage.loft(name + " haircut", [(0, 0.022, 0.051, 0.162, 0.139),
-                                        (0, 0.011, 0.141, 0.156, 0.143),
-                                        (0, 0.018, 0.175, 0.092, 0.094)],
-                   hair, sides=10, parent=skull)
     if name=="Димон":
         knit=material("Dimon / ribbed wool","303750",weather=34)
-        stage.loft("Folded beanie",[(0,0,0.052,0.166,0.142),(0,0,0.102,0.171,0.150),
+        beanie=stage.loft("Folded beanie",[(0,0,0.052,0.166,0.142),(0,0,0.102,0.171,0.150),
                                    (0,0.018,0.180,0.151,0.128),(0.018,0.032,0.206,0.085,0.074)],
-                   knit,sides=12,parent=skull)
+                   knit,sides=16,parent=skull)
+        for poly in beanie.data.polygons:
+            poly.use_smooth=True
     if name=="Димон":
         skull.scale=(0.93,0.98,1.07)
         stage.oval((0,0.088,shoulder-0.016),(0.218,0.168,0.10),jacket,parent=chest)

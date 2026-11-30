@@ -1,10 +1,8 @@
 """Open window bays and animated flats in the courtyard entrance block."""
 from math import radians
 
+from ep01_faces import face
 from ep01_geometry import material, rgb
-
-
-from ep01_speech import animate_speech
 
 
 def switched_room(label, events):
@@ -32,33 +30,19 @@ def resident(stage, x, front, z):
                (0,.025,.34,.236,.131),(0,0,.399,.10,.079)],cardigan,parent=body)
     stage.oval((0,-.017,.394),(.107,.091,.080),collar,parent=body)
     head = stage.pivot("Neighbour / looking down", (0,0,.424),body)
-    stage.oval((0,-.019,.105),(.114,.101,.146),skin,sides=12,parent=head)
-    stage.oval((0,.002,.170),(.123,.10,.103),hair,sides=12,parent=head)
-    stage.oval((0,.087,.169),(.068,.062,.070),hair,parent=head)
-    stage.oval((0,-.115,.106),(.026,.031,.043),skin,parent=head)
+    skull=stage.pivot("Тётя Зина / skull",(0,-.007,.115),head)
+    skull.scale=(.78,.91,.89)
+    face(stage,"Тётя Зина",skull,head,body,skin,
+         material("Neighbour / warmer ears","b68070"),hair,dark)
     for sign in (-1,1):
-        ax = sign*.051
-        stage.oval((ax,-.111,.133),(.013,.007,.009),dark,parent=head)
+        ax=sign*.048
         for a,b in [((-.035,.019),(.032,.019)),((.032,.019),(.026,-.020)),
                     ((.026,-.020),(-.027,-.020)),((-.027,-.020),(-.035,.019))]:
-            stage.tube((ax+a[0],-.115,.134+a[1]),(ax+b[0],-.115,.134+b[1]),.0038,dark,parent=head)
+            stage.tube((ax+a[0],-.124,.133+a[1]),(ax+b[0],-.124,.133+b[1]),.0038,dark,parent=head)
         stage.tube((sign*.185,.026,.305),(sign*.212,-.067,.136),.065,cardigan,parent=body)
         stage.tube((sign*.212,-.067,.136),(sign*.151,-.183,.065),.053,cardigan,parent=body)
         stage.oval((sign*.14,-.194,.059),(.052,.053,.026),skin,parent=body)
-    stage.tube((-.017,-.114,.143),(.017,-.114,.143),.004,dark,parent=head)
-    mouth=stage.pivot("Neighbour / lips",(0,-.117,.044),head)
-    stage.oval((0,0,0),(.022,.004,.012),dark,parent=mouth)
-    rose=material("Neighbour / lip tint","9c625b")
-    stage.oval((0,-.002,.013),(.022,.0025,.002),rose,parent=mouth)
-    stage.oval((0,-.002,-.012),(.020,.0025,.0025),rose,parent=mouth)
-    head["speech_open"]=0.0
-    animate_speech(head,"neighbor")
-    driver=mouth.driver_add("scale",2).driver
-    var=driver.variables.new()
-    var.name="opening"
-    var.targets[0].id=head
-    var.targets[0].data_path='["speech_open"]'
-    driver.expression=f"{mouth.scale.z}*(.18+.95*opening)"
+    stage.tube((-.017,-.126,.143),(.017,-.126,.143),.004,dark,parent=head)
     for frame, y, lean, turn in ((451,.45,1,-28),(985,.45,1,-28),(1008,.27,7,-13),
                                  (1035,.25,12,8),(1050,.25,12,12),(1460,.29,7,8)):
         body.location.y = front+y
