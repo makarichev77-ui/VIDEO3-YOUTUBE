@@ -6,6 +6,8 @@ from random import Random
 from ep01_apartments import entrance_block
 from ep01_garages import garages
 from ep01_animals import bench_cat, flight, yard_dog
+from ep01_city import AERIAL_START, SKY_REACH, skyline
+from ep01_playground import playground
 from ep01_mural import garage_piece
 from ep01_weather import flurries, sky, snow_cover
 from ep01_characters import vovan
@@ -206,6 +208,8 @@ def courtyard(scene, font, title_colors):
         facade(side,center,0.0,5,palette,rng)
     side.finish()
     garages(stage, font, cement_shade, iron, (teal, lilac, brick), white, rust)
+    playground(stage)
+    skyline(scene,stage.root.location.copy())
     for x, y, height in ((-3.23, -6.2, 3.85), (-4.16, -0.7, 4.35),
                          (-4.28, 2.51, 5.0), (-7.4, 4.7, 4.65), (6.88, 3.75, 3.6)):
         tree(stage, rng, x, y, height, bark, leaves)
@@ -294,14 +298,15 @@ def courtyard(scene, font, title_colors):
         (1326,(2.97,2.58,1.04),(2.23,3.74,.81)),
         (1370,(2.80,2.48,1.02),(2.24,3.74,.81))))
     crane=stage.camera("17 / От лавки над крышами",38,(
-        (1371,(0.17,1.16,1.18),(1.59,3.55,.95)),
+        (AERIAL_START,(0.17,1.16,1.18),(1.59,3.55,.95)),
         (1405,(.71,-.24,1.82),(1.43,3.69,1.08)),
         (1450,(4.06,-4.86,5.84),(.94,4.18,2.73)),
-        (1500,(20.60,-14.60,17.8),(.50,7.82,5.88)),
-        (1555,(20.37,-15.08,18.05),(.39,7.66,5.95)),
-        (1685,(17.4,-17.35,18.76),(-.83,6.85,5.97)),
-        (FRAME_COUNT,(14.15,-19.08,19.1),(-2.2,6.55,5.76))))
-    for f,lens in ((1371,38),(1405,36),(1478,29)):
+        (1500,(20.60,-14.60,20.65),(2.42,7.82,7.23)),
+        (1555,(20.37,-15.08,20.90),(2.37,7.66,7.34)),
+        (1685,(17.4,-17.35,21.64),(1.63,6.85,7.43)),
+        (FRAME_COUNT,(14.15,-19.08,22.0),(.71,6.55,7.29))))
+    crane.data.clip_end=SKY_REACH+65
+    for f,lens in ((AERIAL_START,38),(1405,36),(1488,26.2),(FRAME_COUNT,25.9)):
         crane.data.lens=lens
         crane.data.keyframe_insert(data_path="lens",frame=f)
     stage.finish()

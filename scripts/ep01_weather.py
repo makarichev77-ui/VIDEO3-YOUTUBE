@@ -5,6 +5,7 @@ from random import Random
 import bpy
 from mathutils import Vector
 from ep01_geometry import material, rgb
+from ep01_city import AERIAL_START, SKY_REACH
 from ep01_timeline import FRAME_COUNT
 
 
@@ -73,6 +74,9 @@ def sky(stage):
            for j in range(8) for i in range(48)]
     dome=stage.mesh("Winter sky",verts,faces,mat,stage.root)
     dome.visible_shadow=False
+    for frame, scale in ((1,1),(AERIAL_START-1,1),(AERIAL_START,SKY_REACH/83)):
+        dome.scale=(scale,)*3
+        dome.keyframe_insert(data_path="scale",frame=frame)
 
 
 def flurries(stage):
