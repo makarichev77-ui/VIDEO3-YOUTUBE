@@ -1,0 +1,81 @@
+"""On-screen graphics for the vertical episode, composited after the photo inserts."""
+from functools import cache
+from pathlib import Path
+
+from PIL import Image, ImageDraw, ImageFont
+
+GRAPHITE = (16, 24, 32)
+PAPER = (255, 244, 232)
+LIME = (214, 244, 142)
+AMBER = (255, 206, 141)
+HUD_POS = (66, 144)
+
+
+@cache
+def typeface(size):
+    for path in (
+        Path("C:/Windows/Fonts/bahnschrift.ttf"),
+        Path("C:/Windows/Fonts/arialbd.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+    ):
+        if path.is_file():
+            return ImageFont.truetype(str(path), size)
+    return ImageFont.load_default(size=size)
+
+
+def angular_box(draw, width, height, cut, fill, offset=(0, 0)):
+    x, y = offset
+    draw.polygon(((x+cut,y),(x+width,y),(x+width,y+height-cut),
+                  (x+width-cut,y+height),(x,y+height),(x,y+cut)),fill=fill)
+
+
+@cache
+def hud(mode, active):
+    color = LIME if mode == "ЗАПИСЬ" else AMBER
+    layer=Image.new("RGBA",(312,66))
+    draw=ImageDraw.Draw(layer)
+    angular_box(draw,303,57,13,(*GRAPHITE,90),offset=(8,8))
+    angular_box(draw,303,57,13,(*GRAPHITE,240))
+    draw.rounded_rectangle((13,9,142,48),radius=6,fill=color)
+    draw.text((78,29),"2026" if mode=="ЗАПИСЬ" else "1999",
+              font=typeface(28),fill=GRAPHITE,anchor="mm")
+    if mode == "ЗАПИСЬ":
+        draw.ellipse((157,23,168,34),fill=(*color,255 if active else 96))
+    elif mode == "ПЕРЕМОТКА":
+        for x in (154,163):
+            draw.polygon(((x+6,21),(x+6,36),(x,28)),fill=color)
+    else:
+        draw.polygon(((157,20),(157,36),(169,28)),fill=color)
+    draw.text((180,29),mode,font=typeface(18),fill=PAPER,anchor="lm")
+    return layer
+
+
+@cache
+def ending():
+    width,height=755,175
+    layer=Image.new("RGBA",(width+16,height+17))
+    draw=ImageDraw.Draw(layer)
+    angular_box(draw,width,height,25,(*GRAPHITE,115),offset=(13,13))
+    angular_box(draw,width,height,25,(*GRAPHITE,248))
+    draw.rectangle((0,48,5,129),fill=AMBER)
+    draw.rounded_rectangle((30,23,258,58),radius=5,fill=AMBER)
+    draw.text((144,40),"ЭХО СПАЛЬНЫХ РАЙОНОВ",font=typeface(15),fill=GRAPHITE,anchor="mm")
+    draw.text((30,87),"Продолжение следует",font=typeface(46),fill=PAPER,anchor="lm")
+    draw.text((30,142),"Подпишись, чтобы не пропустить",font=typeface(27),
+              fill=(*PAPER,218),anchor="lm")
+    draw.line(((671,96),(720,96),(705,80)),fill=AMBER,width=4,joint="curve")
+    draw.line(((720,96),(705,111)),fill=AMBER,width=4)
+    return layer
+
+
+def composite_graphics(canvas, frame):
+    mode = "ЗАПИСЬ" if frame < 330 else "ПЕРЕМОТКА" if frame < 480 else "АРХИВ"
+    canvas.alpha_composite(hud(mode, mode=="ЗАПИСЬ" and frame%30<22), HUD_POS)
+    if frame >= 1427:
+        t = min(1,(frame-1427)/13)
+        ease=1-(1-t)**3
+        card=ending()
+        if t < 1:
+            card=card.copy()
+            card.putalpha(card.getchannel("A").point(lambda v:round(v*ease)))
+        canvas.alpha_composite(card,(65,round(1505+(1-ease)*62)))

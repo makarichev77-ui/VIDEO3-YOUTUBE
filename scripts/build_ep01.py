@@ -58,12 +58,12 @@ def main():
     scene.world = world
 
     font = bpy.data.fonts.load(str(args.font.resolve()))
-    ink = material("Titles / warm white", "f8ebcd", glow=1.45)
-    plate = material("Titles / charcoal", "1d2633", glow=0.65)
-    ochre = material("Titles / ochre", "e9aa5b", glow=1.25)
-    mint = material("Titles / mint", "a8d7bd", glow=1.25)
-    first_camera = storeroom(scene, font, (ink, plate, ochre))
-    courtyard(scene, font, (ink, plate, mint))
+    ink = material("Titles / warm white", "fff4e8", glow=1.35)
+    plate = material("Titles / charcoal", "101820", glow=0.57)
+    lime = material("Titles / lime", "d6f48e", glow=1.12)
+    amber = material("Titles / amber", "ffce8d", glow=1.16)
+    first_camera = storeroom(scene, font, (ink, plate, lime))
+    courtyard(scene, font, (ink, plate, amber))
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     verify_contacts(scene)

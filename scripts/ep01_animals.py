@@ -2,6 +2,7 @@
 from math import cos, hypot, pi, radians, sin, sqrt
 
 from ep01_geometry import material
+from ep01_animal_timing import DOG_TROT_END, DOG_TROT_START, trot_phase, wing_angle
 
 
 def ears(stage, root, x, y, z, size, fur, lining):
@@ -114,10 +115,10 @@ def yard_dog(stage):
     keys = skin.data.shape_keys
     keys.use_relative = False
     keys.eval_time = 0
-    keys.keyframe_insert(data_path="eval_time", frame=579)
-    for frame in range(580,715,2):
-        t = (frame-580)/134
-        phase = t*2*pi*5
+    keys.keyframe_insert(data_path="eval_time", frame=DOG_TROT_START-1)
+    for frame in range(DOG_TROT_START,DOG_TROT_END+1,2):
+        t = (frame-DOG_TROT_START)/(DOG_TROT_END-DOG_TROT_START)
+        phase = trot_phase(frame)
         stride = min(1, t*14, (1-t)*14)
         x = 2.47-2.31*t
         ground = dog_ground(x)
@@ -214,7 +215,7 @@ def flight(stage):
             for channel in ("location","rotation_euler"):
                 root.keyframe_insert(data_path=channel,frame=f)
             for side,wing in wings:
-                wing.rotation_euler.x=side*(.13+.83*sin(f*.53+i))
+                wing.rotation_euler.x=side*wing_angle(f,i)
                 wing.keyframe_insert(data_path="rotation_euler",frame=f)
         for f,hidden in ((680,True),(681,False),(812,True)):
             for mesh in root.children_recursive:

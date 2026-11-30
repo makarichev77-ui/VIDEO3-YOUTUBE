@@ -12,8 +12,11 @@ Produces:
 import json
 import os
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
+
+from ep01_foley import render_foley
 
 ROOT = Path(__file__).resolve().parents[1]
 AUDIO_DIR = ROOT / "audio"
@@ -236,7 +239,10 @@ def assemble_full_mix(voice_wav):
         )
         
     sfx_inputs = "".join(f"[sfx{idx}]" for idx in range(1, len(sfx_layers) + 1))
-    effects_count = len(sfx_layers)
+    foley_index = len(sfx_layers)+1
+    filter_parts.append(f"[{foley_index}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo[foley];")
+    sfx_inputs += "[foley]"
+    effects_count = len(sfx_layers)+1
     
     # Mix together, trim to exactly 50.000s, apply YouTube Shorts mastering (-14.0 LUFS, -1.0 True Peak)
     filter_complex = (
@@ -249,15 +255,12 @@ def assemble_full_mix(voice_wav):
         "loudnorm=I=-14.0:TP=-1.7:LRA=9.0:print_format=json[out]"
     )
     
-    cmd = [
-        str(FFMPEG), "-y",
-        *inputs,
-        "-filter_complex", filter_complex,
-        "-map", "[out]",
-        "-ar", "48000", "-ac", "2",
-        str(mix_wav)
-    ]
-    res = run_cmd(cmd)
+    with tempfile.TemporaryDirectory(prefix="ep01-foley-") as work:
+        foley = Path(work)/"animals.wav"
+        render_foley(foley)
+        run_cmd([str(FFMPEG), "-y", *inputs, "-i", str(foley),
+                 "-filter_complex", filter_complex, "-map", "[out]",
+                 "-ar", "48000", "-ac", "2", str(mix_wav)])
     
     # Save MP3 version
     run_cmd([str(FFMPEG), "-y", "-i", str(mix_wav), "-b:a", "320k", str(mix_mp3)])

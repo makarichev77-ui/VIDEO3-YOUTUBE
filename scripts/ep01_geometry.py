@@ -202,11 +202,11 @@ class Set:
         return cam
 
     def text(self, name, body, font, mat, at, width, *, size=0.18, depth=0.003,
-             parent=None, wall=False):
+             parent=None, wall=False, align="CENTER"):
         data = bpy.data.curves.new(name, "FONT")
         data.body = body
         data.font = font
-        data.align_x = "CENTER"
+        data.align_x = align
         data.align_y = "CENTER"
         data.size = size
         data.extrude = depth
@@ -223,30 +223,53 @@ class Set:
             obj.scale *= width / obj.dimensions.x
         return obj
 
+    def plaque(self, rig, width, height, lines, font, ink, plate, accent, *, depth):
+        """A low-profile cut-corner card with an enamel tab and extruded type."""
+        cut = height * .18
+        outline = [(-width/2,-height/2),(width/2-cut,-height/2),
+                   (width/2,-height/2+cut),(width/2,height/2),
+                   (-width/2+cut,height/2),(-width/2,height/2-cut)]
+        verts = [(x,y,z) for z in (-depth,0) for x,y in outline]
+        count = len(outline)
+        sides = [(i,(i+1)%count,(i+1)%count+count,i+count) for i in range(count)]
+        shell = self.mesh("Chamfered title plate", verts,
+                          [tuple(reversed(range(count))),tuple(range(count,2*count)),*sides],
+                          plate,rig)
+        shell.data.materials.append(accent)
+        shell.data.polygons[3].material_index = 1
+        self.box((-width/2+height*.09, -height*.10, depth*.17),
+                 (height*.045,height*.46,depth*.34),accent,parent=rig,
+                 name="Enamel edge")
+        tab_width = width*(.36 if len(lines[0])>7 else .15)
+        tab_x = -width/2+height*.27+tab_width/2
+        self.box((tab_x,height*.26,depth*.16),(tab_width,height*.25,depth*.32),
+                 accent,parent=rig,name="Enamel date tab")
+        self.text(lines[0],lines[0],font,plate,(tab_x,height*.265,depth*.45),
+                  tab_width*.87,size=height*.18,depth=depth*.13,parent=rig)
+        self.text(lines[1],lines[1],font,ink,(-width/2+height*.27,-height*.165,depth*.50),
+                  width-height*.52,size=height*.40,depth=depth*.17,parent=rig,align="LEFT")
+        line_width=width*.17
+        self.box((width/2-height*.24-line_width/2,height*.26,depth*.15),
+                 (line_width,height*.017,depth*.30),accent,parent=rig,name="Enamel line")
+
     def title(self, camera, lines, font, ink, plate, accent, show, hide):
-        screen_scale = 0.20
+        screen_scale = .2
         rig = self.pivot("Extruded title / " + " ".join(lines),
-                         (0, 0, -3 * screen_scale), camera)
-        pitch = 3 * camera.data.sensor_height / camera.data.lens
-        width, height = pitch * 0.48, pitch * 0.102
-        self.box((0.011 * pitch, -0.008 * pitch, -0.033), (width, height, 0.04),
-                 accent, parent=rig, name="Colored bevel backing")
-        self.box((0, 0, 0), (width, height, 0.034), plate, parent=rig,
-                 name="Title face")
-        self.box((-width / 2 + 0.014 * pitch, 0, 0.021),
-                 (0.006 * pitch, height * 0.67, 0.006), accent, parent=rig,
-                 name="Title rule")
-        for index, body in enumerate(lines):
-            self.text(body, body, font, accent if index == 0 else ink,
-                      (0.012 * pitch, (0.024 - index * 0.049) * pitch, 0.023),
-                      width * 0.88, size=pitch * (0.024 if index == 0 else 0.035),
-                      depth=0.003, parent=rig)
-        rig.scale = (screen_scale,) * 3
-        for frame, y in ((show - 12, -0.57), (show, -0.345),
-                         (hide, -0.345), (hide + 12, -0.57)):
-            rig.location.y = y * pitch * screen_scale
-            rig.keyframe_insert(data_path="location", frame=frame)
+                         (0, 0, -3*screen_scale), camera)
+        pitch = 3*camera.data.sensor_height/camera.data.lens
+        self.plaque(rig,pitch*.45,pitch*.112,lines,font,ink,plate,accent,depth=.015)
+        for frame,x,y,roll,scale in (
+            (show-12,-.07,-.56,-8,.88),(show+1,-.027,-.319,1.3,1.02),
+            (show+7,-.029,-.328,0,1),(hide-1,-.029,-.328,0,1),
+            (hide+12,-.05,-.56,-4,.93),
+        ):
+            rig.location.x = x*pitch*screen_scale
+            rig.location.y = y*pitch*screen_scale
+            rig.rotation_euler.z = math.radians(roll)
+            rig.scale = (scale*screen_scale,)*3
+            for channel in ("location","rotation_euler","scale"):
+                rig.keyframe_insert(data_path=channel,frame=frame)
         for obj in rig.children:
-            for frame, hidden in ((show - 13, True), (show - 12, False), (hide + 12, True)):
+            for frame, hidden in ((show-13,True),(show-12,False),(hide+12,True)):
                 obj.hide_render = hidden
-                obj.keyframe_insert(data_path="hide_render", frame=frame)
+                obj.keyframe_insert(data_path="hide_render",frame=frame)

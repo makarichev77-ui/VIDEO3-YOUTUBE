@@ -266,12 +266,12 @@ def courtyard(scene, font, title_colors):
         entrance.data.lens=lens
         entrance.data.keyframe_insert(data_path="lens",frame=f)
     ink,plate,accent=title_colors
-    panel=stage.pivot("Board / sliding enamel label",(-1.52,4.24,1.07))
-    stage.box((0,0,0),(1.39,0.042,0.27),plate,parent=panel)
-    for i,body in enumerate(("СЛОТ РЕКЛАМЫ:","ДОСКА У ПОДЪЕЗДА")):
-        stage.text(body,body,font,accent if i==0 else ink,(0,-0.025,0.064-i*0.122),
-                   1.31,size=0.105,depth=0.001,parent=panel,wall=True)
-    for frame,scale,z in ((870,0.001,1.21),(889,1,1.04),(942,1,1.04),(959,0.001,1.21)):
+    panel=stage.pivot("Board / sliding enamel label",(-1.52,4.23,1.04))
+    panel.rotation_euler.x = radians(90)
+    stage.plaque(panel,1.62,.365,("СЛОТ РЕКЛАМЫ","ДОСКА У ПОДЪЕЗДА"),
+                 font,ink,plate,accent,depth=.029)
+    for frame,scale,z in ((870,.001,1.2),(887,1.035,1.04),(895,1,1.04),
+                          (925,1,1.04),(933,.001,1.21)):
         panel.scale=(scale,)*3
         panel.location.z=z
         for channel in ("location","scale"):
@@ -279,7 +279,7 @@ def courtyard(scene, font, title_colors):
     player=stage.camera("14 / Вован",46,(
         (932,(1.24,0.78,1.48),(1.58,3.52,0.98)),
         (1045,(1.65,1.19,1.54),(1.61,3.52,1.00))))
-    stage.title(player,("1999 //","ЭПОХА БАТИ ВОВАНА"),font,*title_colors,show=943,hide=1020)
+    stage.title(player,("1999","ЭПОХА БАТИ ВОВАНА"),font,*title_colors,show=943,hide=1020)
     stage.camera("Тётя Зина / окно",43,(
         (1046,(1.32,2.30,3.97),(1.87,4.75,4.15)),
         (1188,(1.69,2.70,4.12),(1.93,4.76,4.15))))

@@ -10,7 +10,7 @@ from pathlib import Path
 import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
-from upgrade_visuals import draw_finale, draw_hud, load_font
+from ep01_motion_cards import composite_graphics
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "assets/nanobanana/ep01"
@@ -319,7 +319,6 @@ def main(footage=None, output=None, mix=None):
     for name,path,first,last,refined in cues:
         plate=read_plate(path,name,footage,(first+last)//2,refined)
         plates.append((name,first,last,grade_photo(plate,name not in ("intro","insert_01"))))
-    font_hud,font_sub,font_hook=map(load_font,(30,34,38))
     with tempfile.TemporaryDirectory(prefix=".finishing-",dir=output.parent) as temp:
         candidate=Path(temp)/"master.mp4"
         final_audio=Path(temp)/"dialogue_mix.wav"
@@ -339,9 +338,9 @@ def main(footage=None, output=None, mix=None):
                     if len(raw)!=W*H*3:
                         raise ValueError(f"Truncated footage at frame {f}")
                     active=next((cue for cue in plates if cue[1]<=f<=cue[2]),None)
+                    base=Image.frombytes("RGB",(W,H),raw).convert("RGBA")
                     if active:
                         name,first,last,img=active
-                        base=Image.frombytes("RGB",(W,H),raw).convert("RGBA")
                         layer=photo_frame(img,name,f,first,last)
                         tail=7 if name in ("intro","insert_04") else 6
                         opacity=min(1,(last-f)/tail)
@@ -350,11 +349,8 @@ def main(footage=None, output=None, mix=None):
                         if opacity<1:
                             layer.putalpha(layer.getchannel("A").point(lambda v:round(v*opacity)))
                         base.alpha_composite(layer)
-                        draw=ImageDraw.Draw(base)
-                        draw_hud(draw,f,font_hud)
-                        draw_finale(draw,f,font_sub,font_hook)
-                        raw=base.convert("RGB").tobytes()
-                    writer.stdin.write(raw)
+                    composite_graphics(base,f)
+                    writer.stdin.write(base.convert("RGB").tobytes())
                 if reader.stdout.read(1):
                     raise ValueError("Graded footage exceeds the 50-second timeline")
                 writer.stdin.close()

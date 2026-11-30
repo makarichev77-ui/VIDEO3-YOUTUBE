@@ -4,7 +4,7 @@ Reads out/episode_01_video.mp4 (1080x1920, 30 fps, 1500 frames), applies:
   - Era-specific color grading (cool 2026 storeroom -> VHS portal -> warm 1999 film)
   - Organic handheld micro-shake + kinetic impact shake
   - Nano Banana texture overlays (cassette_label.png, notice_board.png) with smooth easing
-  - Retro VHS OSD indicators (REC 2026 / REW 1999 / PLAY 1999) and cliffhanger end-card hook
+  - Framed inserts for the cassette and hoodie prints
   - Mastered audio mix (audio/episode_01_mix.wav)
 
 Outputs:
@@ -19,7 +19,9 @@ import sys
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
+
+from ep01_motion_cards import GRAPHITE, LIME, angular_box
 
 ROOT = Path(__file__).resolve().parents[1]
 VIDEO_IN = ROOT / "out" / "episode_01_video.mp4"
@@ -34,46 +36,27 @@ FPS = 30
 TOTAL_FRAMES = 1500
 
 
-def load_font(size):
-    for candidate in (
-        Path("C:/Windows/Fonts/arialbd.ttf"),
-        Path("C:/Windows/Fonts/calibrib.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-    ):
-        if candidate.is_file():
-            return ImageFont.truetype(str(candidate), size)
-    return ImageFont.load_default()
-
-
 def ease_out_cubic(x):
     x = max(0.0, min(1.0, x))
     return 1.0 - (1.0 - x) ** 3
 
 
-def prepare_card(img_path, target_w, border_color=(235, 225, 200), border_px=6):
+def prepare_card(img_path, target_w, border_color):
     if not img_path.is_file():
         print(f"Missing overlay {img_path.name}; using the 3D shot.")
         return None
-    im = Image.open(img_path).convert("RGBA")
-    ratio = target_w / im.width
-    target_h = int(im.height * ratio)
-    im = im.resize((target_w, target_h), Image.Resampling.LANCZOS)
-
-    # Framed card with subtle dark drop shadow
-    pad = 16
-    card = Image.new("RGBA", (target_w + pad * 2, target_h + pad * 2), (0, 0, 0, 0))
+    with Image.open(img_path) as source:
+        target_h = round(source.height*target_w/source.width)
+        photo = source.convert("RGBA").resize((target_w,target_h),Image.Resampling.LANCZOS)
+    card = Image.new("RGBA",(target_w+32,target_h+43))
     draw = ImageDraw.Draw(card)
-    draw.rounded_rectangle(
-        [pad + 6, pad + 8, pad + target_w + 6, pad + target_h + 8],
-        radius=14,
-        fill=(10, 12, 16, 150),
-    )
-    draw.rounded_rectangle(
-        [pad - border_px, pad - border_px, pad + target_w + border_px, pad + target_h + border_px],
-        radius=12,
-        fill=(*border_color, 245),
-    )
-    card.paste(im, (pad, pad), im)
+    angular_box(draw,target_w+22,target_h+33,17,(*GRAPHITE,125),offset=(9,9))
+    angular_box(draw,target_w+22,target_h+33,17,(*GRAPHITE,244))
+    card.alpha_composite(photo,(11,11))
+    underline_y = target_h+20
+    draw.rounded_rectangle((11,underline_y,65,underline_y+4),radius=2,fill=border_color)
+    for x in range(target_w-44,target_w+4,10):
+        draw.line(((x,underline_y+4),(x+4,underline_y)),fill=(*border_color,164),width=2)
     return card
 
 
@@ -142,51 +125,13 @@ def apply_grade_and_shake(frame_np, idx):
     return np.clip(arr, 0, 255).astype(np.uint8)
 
 
-def draw_hud(draw, idx, font_hud):
-    t = idx / FPS
-    # --- Retro VHS Corner HUD ---
-    if t < 11.0:
-        # 2026 REC indicator
-        blink = (idx // 15) % 2 == 0
-        draw.rounded_rectangle([42, 68, 290, 122], radius=10, fill=(15, 22, 32, 165))
-        if blink:
-            draw.ellipse([60, 84, 82, 106], fill=(235, 65, 55, 255))
-        draw.text((96, 78), "REC  2026", font=font_hud, fill=(235, 242, 250, 240))
-    elif t < 16.0:
-        # Portal glitch HUD
-        draw.rounded_rectangle([42, 68, 330, 122], radius=10, fill=(35, 18, 22, 185))
-        draw.text((62, 78), "<< REW  1999", font=font_hud, fill=(255, 210, 115, 255))
-    else:
-        # 1999 PLAY indicator
-        draw.rounded_rectangle([42, 68, 295, 122], radius=10, fill=(28, 22, 16, 155))
-        draw.text((62, 78), "PLAY >  1999", font=font_hud, fill=(250, 228, 185, 235))
-
-def draw_finale(draw, idx, font_sub, font_hook):
-    t = idx / FPS
-    # --- Cliffhanger Cinema Bars + End Hook (43.0s - 50.0s) ---
-    if t >= 43.0:
-        prog = ease_out_cubic((t - 43.0) / 0.6)
-        bar_h = int(110 * prog)
-        draw.rectangle([0, 0, W, bar_h], fill=(10, 10, 12, 235))
-        draw.rectangle([0, H - bar_h, W, H], fill=(10, 10, 12, 235))
-        if t >= 46.2:
-            hook_prog = ease_out_cubic((t - 46.2) / 0.4)
-            alpha_fill = int(245 * hook_prog)
-            box_y = int(H - 250 + (1.0 - hook_prog) * 30)
-            draw.rounded_rectangle([80, box_y, W - 80, box_y + 115], radius=16, fill=(20, 22, 28, int(215 * hook_prog)), outline=(235, 175, 70, alpha_fill), width=3)
-            draw.text((W // 2, box_y + 36), "ПРОДОЛЖЕНИЕ — В СЛЕДУЮЩЕЙ СЕРИИ", font=font_sub, fill=(255, 240, 210, alpha_fill), anchor="mm")
-            draw.text((W // 2, box_y + 82), "ПОДПИШИСЬ, ЧТОБЫ НЕ ПРОПУСТИТЬ!", font=font_hook, fill=(245, 175, 65, alpha_fill), anchor="mm")
-
 def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
     if not video_in.is_file():
         sys.exit(f"Missing input video: {video_in}")
 
-    cassette_card = prepare_card(ASSETS_DIR / "cassette_label.png", 400, border_color=(215, 200, 175))
-    dimon_card = prepare_card(ASSETS_DIR / "dimon_hoodie.png", 290, border_color=(120, 165, 235))
-    seryoga_card = prepare_card(ASSETS_DIR / "seryoga_hoodie.png", 290, border_color=(225, 130, 95))
-    font_hud = load_font(30)
-    font_sub = load_font(34)
-    font_hook = load_font(38)
+    cassette_card = prepare_card(ASSETS_DIR / "cassette_label.png", 400, border_color=LIME)
+    dimon_card = prepare_card(ASSETS_DIR / "dimon_hoodie.png", 290, border_color=(156, 205, 244))
+    seryoga_card = prepare_card(ASSETS_DIR / "seryoga_hoodie.png", 290, border_color=(245, 163, 126))
 
     # Decode input video to raw RGB24 stream
     dec_cmd = [
@@ -221,10 +166,7 @@ def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
         graded = apply_grade_and_shake(frame_np, idx)
 
         canvas = Image.fromarray(graded).convert("RGBA")
-        draw = ImageDraw.Draw(canvas)
         t = idx / FPS
-
-        draw_hud(draw, idx, font_hud)
 
         # --- Nano Banana Overlay 1: Rotating Cassette Warning Label (0.2s - 3.9s) ---
         if cassette_card is not None and 0.72 <= t <= 2.2:
@@ -239,9 +181,10 @@ def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
                 rot_card.putalpha(a)
             canvas.alpha_composite(rot_card, (max(0, x_pos), max(0, y_pos)))
 
-        # --- Nano Banana Overlay 1b: Dimon Hoodie Gag (4.2s - 7.8s) ---
-        if dimon_card is not None and 4.2 <= t <= 7.8:
-            prog = ease_out_cubic((t - 4.2) / 0.30) if t < 7.4 else ease_out_cubic((7.8 - t) / 0.30)
+        # Bring the print in after the 2026 title, on Dimon's close-up.
+        dimon_in = 158/FPS
+        if dimon_card is not None and dimon_in <= t <= 7.8:
+            prog = min(ease_out_cubic((t-dimon_in)/.30), ease_out_cubic((7.8-t)/.30))
             x_pos = int(36 - (1.0 - prog) * 120)
             y_pos = 1480
             alpha_card = dimon_card.copy()
@@ -260,8 +203,6 @@ def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
                 a = alpha_card.getchannel("A").point(lambda v: int(v * prog))
                 alpha_card.putalpha(a)
             canvas.alpha_composite(alpha_card, (min(W - seryoga_card.width, x_pos), y_pos))
-
-        draw_finale(draw, idx, font_sub, font_hook)
 
         enc_proc.stdin.write(canvas.convert("RGB").tobytes())
         idx += 1
