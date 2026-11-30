@@ -1,50 +1,31 @@
-"""Integrate 3 realistic photo inserts into Episode 01 with Ken Burns motion,
-smooth crossfades, unified era color grading, and safe fallback generation.
-
-Expected Nano Banana photo assets in assets/nanobanana/ep01/:
-  - photo_01_cassette.png     (00:02.5 - 00:03.8, frames 75-114)
-  - photo_02_garage_1999.png  (00:21.5 - 00:23.0, frames 645-690)
-  - photo_03_cliffhanger.png  (00:46.5 - 00:49.5, frames 1395-1485)
-
-If any photo is missing, a high-craft fallback is generated automatically from
-existing Nano Banana textures and episode frames so the build never fails.
-
-Reads:
-  out/episode_01_visual_upgraded.mp4 (video + mastered audio)
-Writes:
-  out/episode_01_final.mp4 (1080x1920, 30 fps, 1500 frames, with audio)
-"""
-
+"""Finish the graded, 30 fps episode with the four cutaways specified in the handoff."""
+import io
+import json
 import math
+import os
 import subprocess
-import sys
+import tempfile
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
+
+from upgrade_visuals import draw_finale, draw_hud, load_font
 
 ROOT = Path(__file__).resolve().parents[1]
-ASSETS_DIR = ROOT / "assets" / "nanobanana" / "ep01"
-PREVIEWS_DIR = ROOT / "assets" / "previews"
-VIDEO_IN = ROOT / "out" / "episode_01_visual_upgraded.mp4"
-VIDEO_OUT = ROOT / "out" / "episode_01_final.mp4"
-
-FFMPEG = Path(r"C:\Users\dmaka\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe")
-FFPROBE = Path(r"C:\Users\dmaka\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffprobe.exe")
-
-W, H = 1080, 1920
-FPS = 30
-TOTAL_FRAMES = 1500
-
-
-def load_font(size):
-    for candidate in (
-        Path("C:/Windows/Fonts/arialbd.ttf"),
-        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
-    ):
-        if candidate.is_file():
-            return ImageFont.truetype(str(candidate), size)
-    return ImageFont.load_default()
+ASSETS_DIR = ROOT / "assets/nanobanana/ep01"
+PREVIEWS_DIR = ROOT / "assets/previews"
+SPEC = ROOT / "handoff/ep01_for_codex.json"
+FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
+FFPROBE = os.environ.get("FFPROBE", "ffprobe")
+W, H, FPS = 1080, 1920, 30
+FALLBACKS = {
+    "intro": ("Cassette_tape_and_pencil_16e9d7d6_2K.jpg", "cover_ep01.png"),
+    "insert_01": ("photo_01_cassette.png",),
+    "insert_02": ("photo_02_garage_1999.png",),
+    "insert_03": ("notice_board.png",),
+    "insert_04": ("photo_03_cliffhanger.png",),
+}
 
 
 def build_fallback_photo(name, dst_path):
@@ -159,172 +140,249 @@ def build_fallback_photo(name, dst_path):
         final_jar.save(dst_path, "PNG", optimize=True)
 
 
-def load_insert_image(filename):
-    path = ASSETS_DIR / filename
-    if not path.is_file():
-        build_fallback_photo(filename, path)
-    im = Image.open(path).convert("RGB")
-    # Cover-fit to 1080x1920
-    scale = max(W / im.width, H / im.height)
-    nw, nh = int(math.ceil(im.width * scale)), int(math.ceil(im.height * scale))
-    im = im.resize((nw, nh), Image.Resampling.LANCZOS)
-    cx, cy = (nw - W) // 2, (nh - H) // 2
-    return im.crop((cx, cy, cx + W, cy + H))
+def load_handoff():
+    try:
+        return json.loads(SPEC.read_text(encoding="utf-8"))
+    except (FileNotFoundError, json.JSONDecodeError):
+        print("Handoff unavailable; using the four published Episode 01 cue windows.")
+        art="assets/nanobanana/ep01/"
+        windows=(("forbidden_cassette",66,117),("lada_garage_1999",555,615),
+                 ("notice_board_1999",675,726),("pickles_jar_cliffhanger",1335,1425))
+        return {
+            "format":{"total_frames":1500},
+            "cover_and_cold_open":{"intro_cold_open":art+"intro_cold_open.png"},
+            "base_media":{"visual_upgraded_base":"out/episode_01_visual_upgraded.mp4",
+                          "current_final_draft":"out/episode_01_final.mp4",
+                          "audio_master_mix":"audio/episode_01_mix.wav",
+                          "audio_master_mp3":"audio/episode_01_mix.mp3",
+                          "audio_voice_only":"audio/episode_01_voice.wav"},
+            "inserts":[{"id":f"insert_{n:02d}","file":f"{art}inserts/insert_{n:02d}_{title}.png",
+                        "frame_start":first,"frame_end":last}
+                       for n,(title,first,last) in enumerate(windows,1)]
+        }
 
 
-def ken_burns_frame(base_img, progress, zoom_start, zoom_end, pan_x, pan_y, era, frame_idx):
-    """Apply smooth Ken Burns zoom/pan, era color grading, and subtle film grain."""
-    z = zoom_start + (zoom_end - zoom_start) * progress
-    cw, ch = int(W / z), int(H / z)
-    cx = int((W - cw) * (0.5 + pan_x * (progress - 0.5)))
-    cy = int((H - ch) * (0.5 + pan_y * (progress - 0.5)))
-    cx = max(0, min(W - cw, cx))
-    cy = max(0, min(H - ch, cy))
-    cropped = base_img.crop((cx, cy, cx + cw, cy + ch)).resize((W, H), Image.Resampling.BICUBIC)
-    arr = np.asarray(cropped, dtype=np.float32)
-
-    if era == "2026":
-        arr[..., 0] = arr[..., 0] * 0.94 + 2.0
-        arr[..., 1] = arr[..., 1] * 0.98 + 2.0
-        arr[..., 2] = arr[..., 2] * 1.05 + 4.0
-        arr = (arr - 128.0) * 1.06 + 128.0
-    elif era == "1999":
-        arr[..., 0] = arr[..., 0] * 1.06 + 6.0
-        arr[..., 1] = arr[..., 1] * 1.01 + 3.0
-        arr[..., 2] = arr[..., 2] * 0.91 - 2.0
-        arr = (arr - 128.0) * 1.06 + 128.0
-    else:  # cliffhanger suspense
-        arr[..., 0] = arr[..., 0] * 1.04 + 2.0
-        arr[..., 1] = arr[..., 1] * 0.96
-        arr[..., 2] = arr[..., 2] * 0.92 - 2.0
-        arr = (arr - 128.0) * 1.14 + 128.0
-
-    # Unified subtle film grain
-    rng = np.random.default_rng(frame_idx)
-    grain = rng.normal(0.0, 2.4, (H // 2, W // 2, 1)).astype(np.float32)
-    grain = np.repeat(np.repeat(grain, 2, axis=0), 2, axis=1)
-    arr += grain
-    return np.clip(arr, 0, 255).astype(np.uint8)
+def read_plate(path, name, footage, frame, refined=None):
+    art = ROOT / "assets/nanobanana/ep01"
+    choices = [path, *(art / alt for alt in FALLBACKS[name])]
+    if refined is not None:
+        choices.insert(0, refined)
+    for candidate in choices:
+        try:
+            with Image.open(candidate) as src:
+                img = ImageOps.fit(ImageOps.exif_transpose(src).convert("RGB"), (W,H),
+                                   method=Image.Resampling.LANCZOS)
+            if candidate not in (path, refined):
+                print(f"{name}: substituting {candidate.name} for {path.name}")
+            return img
+        except (OSError, ValueError):
+            continue
+    legacy = FALLBACKS[name][0]
+    if legacy.startswith("photo_"):
+        try:
+            with tempfile.TemporaryDirectory(dir=footage.parent) as tmp:
+                substitute=Path(tmp)/legacy
+                build_fallback_photo(legacy,substitute)
+                with Image.open(substitute) as src:
+                    return ImageOps.fit(src.convert("RGB"),(W,H))
+        except (OSError, ValueError):
+            pass
+    print(f"{name}: using frame {frame} from the graded episode")
+    data = subprocess.check_output([FFMPEG,"-v","error","-ss",str(frame/FPS),"-i",str(footage),
+                                    "-frames:v","1","-c:v","png","-f","image2pipe","-"])
+    return Image.open(io.BytesIO(data)).convert("RGB")
 
 
-def main():
-    if not VIDEO_IN.is_file():
-        sys.exit(f"Missing upgraded base video: {VIDEO_IN}")
+def photo_frame(img, name, f, first, last):
+    age = f-first
+    t = age / max(1,last-first)
+    smooth = t*t*(3-2*t)
+    entry = math.exp(-age/3.2)
+    recoil = entry*math.cos(age*.49)
+    # Translation in screen space, pan towards the subject inside the source.
+    if name == "intro":
+        zoom, angle, dx, dy, pan = 1.025+.07*smooth, 0, 0, 0, .045
+    elif name == "insert_01":
+        zoom, angle = 1.045+.09*smooth, -1.5*recoil
+        dx, dy, pan = -82*recoil, 200*recoil, .17
+    elif name == "insert_02":
+        zoom, angle = 1.045+.08*smooth, -.65*entry
+        dx, dy, pan = 780*(1-min(1,age/8))**3-38*recoil, 0, .22
+    elif name == "insert_03":
+        zoom, angle = 1.045+.11*smooth-.105*recoil, 2.1*recoil-.25*t
+        dx, dy, pan = -26*recoil, 82*recoil, -.15
+    else:
+        zoom, angle = 1.04+.14*smooth+.042*recoil, -.9*recoil+.09*math.sin(age*.37)
+        dx, dy, pan = 48*recoil+2.2*math.sin(age*.91), -95*recoil+1.9*math.cos(age*.55), -.05
+    if name in ("insert_02","insert_03"):
+        dx -= W*.045*smooth
+    # One inverse affine sample avoids stair-stepping as the camera creeps in.
+    theta=math.radians(angle)
+    a,b=math.cos(theta)/zoom,math.sin(theta)/zoom
+    cx,cy=W/2+dx,H/2+dy
+    source_y=H/2+pan*H*(1-1/zoom)
+    matrix=(a,b,W/2-a*cx-b*cy,-b,a,source_y+b*cx-a*cy)
+    layer=img.transform((W,H),Image.Transform.AFFINE,matrix,
+                        resample=Image.Resampling.BICUBIC,fillcolor=(0,0,0,0))
+    if name=="insert_02" and age<5:
+        layer=layer.filter(ImageFilter.BoxBlur((5-age)*1.3))
+    # Fine monochrome grain in the same exposure on all channels.
+    arr=np.asarray(layer).copy()
+    rng=np.random.default_rng(1999+f)
+    noise=rng.integers(-3,4,(H,W,1),dtype=np.int8)
+    arr[:,:,:3]=np.clip(arr[:,:,:3].astype(np.int16)+noise,0,255)
+    return Image.fromarray(arr)
 
-    ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    img_01 = load_insert_image("photo_01_cassette.png")
-    img_02 = load_insert_image("photo_02_garage_1999.png")
-    img_03 = load_insert_image("photo_03_cliffhanger.png")
 
-    font_hud = load_font(30)
-    font_sub = load_font(34)
-    font_hook = load_font(38)
+def grade_photo(img, warm):
+    curves = ((1.02,2),(1,1),(.96,0)) if warm else ((.96,0),(.99,0),(1.025,2))
+    lut = [max(0,min(255,round((v-128)*1.025*m+128+b)))
+           for m,b in curves for v in range(256)]
+    return img.point(lut).convert("RGBA")
 
-    # Insert windows: (start_frame, end_frame, image, zoom_start, zoom_end, pan_x, pan_y, era, fade_frames)
-    inserts = [
-        (75, 114, img_01, 1.00, 1.10, 0.05, -0.05, "2026", 6),
-        (645, 690, img_02, 1.00, 1.09, -0.08, 0.04, "1999", 6),
-        (1395, 1485, img_03, 1.00, 1.14, 0.00, -0.06, "cliff", 7),
-    ]
 
-    dec_cmd = [
-        str(FFMPEG), "-hide_banner", "-loglevel", "error",
-        "-i", str(VIDEO_IN),
-        "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
-    ]
-    dec_proc = subprocess.Popen(dec_cmd, stdout=subprocess.PIPE)
+def verify(movie, count):
+    report = json.loads(subprocess.check_output([FFPROBE,"-v","error","-show_streams",
+                        "-show_format","-of","json",str(movie)]))
+    video, audio = report["streams"]
+    actual = (video["codec_type"],video["codec_name"],video["width"],video["height"],
+              video["nb_frames"],video["avg_frame_rate"],audio["codec_type"],audio["codec_name"],
+              audio["sample_rate"],audio["channels"])
+    if actual != ("video","h264",W,H,str(count),"30/1","audio","aac","48000",2):
+        raise ValueError(f"Unexpected master format: {actual}")
+    for stream in (video,audio,report["format"]):
+        if abs(float(stream["duration"])-count/FPS)>.001:
+            raise ValueError(f"Wrong master duration: {stream['duration']}")
 
-    temp_silent = ROOT / "out" / ".tmp_final_silent.mp4"
-    enc_cmd = [
-        str(FFMPEG), "-y", "-hide_banner", "-loglevel", "error",
-        "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
-        "-i", "-",
-        "-c:v", "libx264", "-pix_fmt", "yuv420p", "-preset", "medium", "-crf", "17",
-        "-maxrate", "12M", "-bufsize", "4M", "-movflags", "+faststart",
-        str(temp_silent)
-    ]
-    enc_proc = subprocess.Popen(enc_cmd, stdin=subprocess.PIPE)
 
-    frame_bytes = W * H * 3
-    idx = 0
-    print("Compositing 3 realistic photo inserts into Episode 01...")
+def export_stills(movie, cues, total, folder):
+    folder.mkdir(parents=True,exist_ok=True)
+    frames=[("00_cold_open",0)]
+    frames.extend((cue["id"],(cue["frame_start"]+cue["frame_end"])//2) for cue in cues)
+    frames.append(("05_final",total-1))
+    with tempfile.TemporaryDirectory(dir=folder) as work:
+        for label, f in frames:
+            target=Path(work)/f"{label}_f{f:04d}.jpg"
+            subprocess.run([FFMPEG,"-v","error","-ss",f"{f/FPS:.9f}","-i",str(movie),
+                            "-map","0:v:0","-frames:v","1","-q:v","2","-update","1",str(target)],check=True)
+        for image in Path(work).glob("*.jpg"):
+            image.replace(folder/image.name)
 
-    while True:
-        raw = dec_proc.stdout.read(frame_bytes)
-        if len(raw) < frame_bytes:
-            break
-        base_np = np.frombuffer(raw, dtype=np.uint8).reshape((H, W, 3)).copy()
 
-        active = None
-        for ins in inserts:
-            if ins[0] <= idx <= ins[1]:
-                active = ins
+def dialogue_master(audio, voice, destination):
+    """Keep the Antigravity mix in pauses; give its aligned dialogue stem priority in speech."""
+    inputs=["-i",str(audio)]
+    if voice is not None and voice.is_file():
+        inputs+=["-i",str(voice)]
+        premix=("[1:a]aresample=48000,asplit=2[key][dialogue];"
+                "[0:a]aresample=48000[programme];"
+                "[programme][key]sidechaincompress=threshold=.028:ratio=5:attack=9:release=180[ducked];"
+                "[ducked][dialogue]amix=inputs=2:duration=first:normalize=0,")
+    else:
+        premix="[0:a]aresample=48000,"
+    premix+="apad,atrim=duration=50,"
+    norm="loudnorm=I=-14:TP=-1.7:LRA=8"
+    measure=subprocess.run([FFMPEG,"-nostats","-hide_banner",*inputs,"-filter_complex",
+                           premix+norm+":print_format=json[out]","-map","[out]","-f","null","-"],
+                           check=True,capture_output=True,text=True)
+    stats=json.loads(measure.stderr[measure.stderr.rindex("{"):measure.stderr.rindex("}")+1])
+    normalise=(norm+f":measured_I={stats['input_i']}:measured_TP={stats['input_tp']}"
+               f":measured_LRA={stats['input_lra']}:measured_thresh={stats['input_thresh']}"
+               f":offset={stats['target_offset']}:linear=true")
+    subprocess.run([FFMPEG,"-v","error","-y",*inputs,"-filter_complex",premix+normalise+"[out]",
+                    "-map","[out]","-ar","48000","-ac","2","-c:a","pcm_s24le",str(destination)],check=True)
+
+
+def main(footage=None, output=None, mix=None):
+    spec=load_handoff()
+    media=spec["base_media"]
+    footage=footage or ROOT/media["visual_upgraded_base"]
+    output=output or ROOT/media["current_final_draft"]
+    total=spec["format"]["total_frames"]
+    root_mix=ROOT/media["audio_master_mix"]
+    # The finished mix takes priority. An embedded mix or isolated voice can
+    # carry a checkout with missing external WAV files without shifting cues.
+    audio=next((p for p in (mix,root_mix,ROOT/media["audio_master_mp3"]) if p and p.is_file()),None)
+    if audio is None:
+        for substitute in (footage, ROOT/media["audio_voice_only"], output,
+                           ROOT/"out/episode_01_voice_only.mp4"):
+            if not substitute.is_file():
+                continue
+            has_audio = subprocess.check_output([
+                FFPROBE,"-v","error","-select_streams","a:0","-show_entries","stream=index",
+                "-of","csv=p=0",str(substitute)]).strip()
+            if has_audio:
+                audio = substitute
                 break
+        if audio is None:
+            raise FileNotFoundError("No dialogue or mastered audio is available for Episode 01")
+        print(f"Master mix missing; using {audio.name}")
+    plates=[]
+    cold=spec["cover_and_cold_open"]["intro_cold_open"]
+    cues=[("intro",ROOT/cold,0,20,None)]+[
+        (v["id"],ROOT/v["file"],v["frame_start"],v["frame_end"],
+         ROOT/v["refined_file"] if "refined_file" in v else None)
+        for v in spec["inserts"]]
+    for name,path,first,last,refined in cues:
+        plate=read_plate(path,name,footage,(first+last)//2,refined)
+        plates.append((name,first,last,grade_photo(plate,name not in ("intro","insert_01"))))
+    font_hud,font_sub,font_hook=map(load_font,(30,34,38))
+    with tempfile.TemporaryDirectory(prefix=".finishing-",dir=output.parent) as temp:
+        candidate=Path(temp)/"master.mp4"
+        final_audio=Path(temp)/"dialogue_mix.wav"
+        voice=ROOT/media["audio_voice_only"] if audio in (root_mix, ROOT/media["audio_master_mp3"]) else None
+        dialogue_master(audio,voice,final_audio)
+        dec=[FFMPEG,"-v","error","-xerror","-i",str(footage),"-map","0:v:0",
+             "-f","rawvideo","-pix_fmt","rgb24","-"]
+        enc=[FFMPEG,"-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",
+             "-r",str(FPS),"-i","-","-i",str(final_audio),"-map","0:v:0","-map","1:a:0",
+             "-c:v","libx264","-preset","medium","-crf","17","-pix_fmt","yuv420p",
+             "-maxrate","12M","-bufsize","4M","-c:a","aac","-b:a","320k","-ar","48000",
+             "-ac","2",
+             "-movflags","+faststart",str(candidate)]
+        with subprocess.Popen(dec,stdout=subprocess.PIPE) as reader, subprocess.Popen(enc,stdin=subprocess.PIPE) as writer:
+            try:
+                for f in range(total):
+                    raw=reader.stdout.read(W*H*3)
+                    if len(raw)!=W*H*3:
+                        raise ValueError(f"Truncated footage at frame {f}")
+                    active=next((cue for cue in plates if cue[1]<=f<=cue[2]),None)
+                    if active:
+                        name,first,last,img=active
+                        base=Image.frombytes("RGB",(W,H),raw).convert("RGBA")
+                        layer=photo_frame(img,name,f,first,last)
+                        tail=7 if name in ("intro","insert_04") else 6
+                        opacity=min(1,(last-f)/tail)
+                        if name!="intro":
+                            opacity=min(opacity,(f-first+1)/5)
+                        if opacity<1:
+                            layer.putalpha(layer.getchannel("A").point(lambda v:round(v*opacity)))
+                        base.alpha_composite(layer)
+                        draw=ImageDraw.Draw(base)
+                        draw_hud(draw,f,font_hud)
+                        draw_finale(draw,f,font_sub,font_hook)
+                        raw=base.convert("RGB").tobytes()
+                    writer.stdin.write(raw)
+                if reader.stdout.read(1):
+                    raise ValueError("Graded footage exceeds the 50-second timeline")
+                writer.stdin.close()
+                if reader.wait() or writer.wait():
+                    raise RuntimeError("FFmpeg master encode failed")
+            except BaseException:
+                reader.kill()
+                writer.kill()
+                raise
+        verify(candidate,total)
+        candidate.replace(output)
+    export_stills(output,spec["inserts"],total,ROOT/"assets/previews/final_ep01")
+    print(f"Validated four inserts, stereo audio and {total} frames in {output}")
 
-        if active is not None:
-            s_f, e_f, img, zs, ze, px, py, era, fade_f = active
-            prog = (idx - s_f) / max(1, (e_f - s_f))
-            # Smooth crossfade alpha
-            if idx - s_f < fade_f:
-                alpha = (idx - s_f + 1) / fade_f
-            elif e_f - idx < fade_f:
-                alpha = (e_f - idx + 1) / fade_f
-            else:
-                alpha = 1.0
-            alpha = max(0.0, min(1.0, alpha))
 
-            kb_np = ken_burns_frame(img, prog, zs, ze, px, py, era, idx)
-            blended = (base_np.astype(np.float32) * (1.0 - alpha) + kb_np.astype(np.float32) * alpha)
-            canvas = Image.fromarray(np.clip(blended, 0, 255).astype(np.uint8)).convert("RGBA")
-            draw = ImageDraw.Draw(canvas)
-
-            # Re-draw HUD / Letterbox / End-hook on top so plates are never covered
-            if era == "2026":
-                draw.rounded_rectangle([42, 68, 290, 122], radius=10, fill=(15, 22, 32, 165))
-                if (idx // 15) % 2 == 0:
-                    draw.ellipse([60, 84, 82, 106], fill=(235, 65, 55, 255))
-                draw.text((96, 78), "REC  2026", font=font_hud, fill=(235, 242, 250, 240))
-            elif era == "1999":
-                draw.rounded_rectangle([42, 68, 295, 122], radius=10, fill=(28, 22, 16, 155))
-                draw.text((62, 78), "PLAY >  1999", font=font_hud, fill=(250, 228, 185, 235))
-            else:
-                # Preserve cinema letterbox bars & cliffhanger end-card hook
-                draw.rectangle([0, 0, W, 110], fill=(10, 10, 12, 235))
-                draw.rectangle([0, H - 110, W, H], fill=(10, 10, 12, 235))
-                box_y = H - 250
-                draw.rounded_rectangle([80, box_y, W - 80, box_y + 115], radius=16,
-                                       fill=(20, 22, 28, 215), outline=(235, 175, 70, 245), width=3)
-                draw.text((W // 2, box_y + 36), "ПРОДОЛЖЕНИЕ — В СЛЕДУЮЩЕЙ СЕРИИ",
-                          font=font_sub, fill=(255, 240, 210, 245), anchor="mm")
-                draw.text((W // 2, box_y + 82), "ПОДПИШИСЬ, ЧТОБЫ НЕ ПРОПУСТИТЬ!",
-                          font=font_hook, fill=(245, 175, 65, 245), anchor="mm")
-
-            out_bytes = canvas.convert("RGB").tobytes()
-        else:
-            out_bytes = base_np.tobytes()
-
-        enc_proc.stdin.write(out_bytes)
-        idx += 1
-
-    dec_proc.wait()
-    enc_proc.stdin.close()
-    enc_proc.wait()
-
-    if dec_proc.returncode != 0 or enc_proc.returncode != 0:
-        sys.exit("FFmpeg pipe failed during photo insert compositing.")
-
-    # Copy exact mastered audio stream from episode_01_visual_upgraded.mp4
-    mux_cmd = [
-        str(FFMPEG), "-y", "-hide_banner", "-loglevel", "error",
-        "-i", str(temp_silent), "-i", str(VIDEO_IN),
-        "-map", "0:v:0", "-map", "1:a:0",
-        "-c:v", "copy", "-c:a", "copy",
-        "-shortest", "-movflags", "+faststart",
-        str(VIDEO_OUT)
-    ]
-    subprocess.run(mux_cmd, check=True)
-    temp_silent.unlink(missing_ok=True)
-    print(f"Final video saved: {VIDEO_OUT} ({VIDEO_OUT.stat().st_size / 1024 / 1024:.2f} MB)")
+def finish_episode(silent, mix):
+    from upgrade_visuals import main as grade
+    graded = silent.parent / "episode_01_visual_upgraded.mp4"
+    grade(silent, graded, mix)
+    main(graded, silent.parent / "episode_01_final.mp4", mix)
 
 
 if __name__ == "__main__":

@@ -97,8 +97,8 @@ def join_parts(args, work, output):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--blender", default="blender")
-    parser.add_argument("--ffmpeg", default="ffmpeg")
-    parser.add_argument("--ffprobe", default="ffprobe")
+    parser.add_argument("--ffmpeg", default=os.environ.get("FFMPEG","ffmpeg"))
+    parser.add_argument("--ffprobe", default=os.environ.get("FFPROBE","ffprobe"))
     parser.add_argument("--font", type=Path)
     parser.add_argument("--samples", type=int, default=8, choices=range(1, 129),
                         metavar="1–128")
@@ -128,16 +128,10 @@ def main():
         validate(args.ffprobe, candidate, args.last - args.first + 1)
         candidate.replace(output)
 
-    # Optional audio multiplexing
-    if args.audio and str(args.audio).lower() != "none" and args.audio.is_file():
-        final_with_audio = output.parent / "episode_01_final.mp4"
-        print(f"Multiplexing audio {args.audio.name} -> {final_with_audio.name}...", flush=True)
-        run(args.ffmpeg, "-hide_banner", "-loglevel", "warning", "-nostdin", "-y",
-            "-i", output, "-i", args.audio,
-            "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
-            "-shortest", "-movflags", "+faststart", final_with_audio)
-        print(f"Generated synchronized video: {final_with_audio}", flush=True)
-
+    if str(args.audio).lower() != "none" and (args.first, args.last) == (1, FRAME_COUNT):
+        os.environ["FFMPEG"], os.environ["FFPROBE"] = str(args.ffmpeg), str(args.ffprobe)
+        from apply_photo_inserts import finish_episode
+        finish_episode(output, args.audio)
     print(output, flush=True)
 
 

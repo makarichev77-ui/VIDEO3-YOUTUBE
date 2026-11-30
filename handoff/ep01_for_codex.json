@@ -111,6 +111,7 @@
     {
       "id": "insert_04",
       "file": "assets/nanobanana/ep01/inserts/insert_04_pickles_jar_cliffhanger.png",
+      "refined_file": "assets/nanobanana/ep01/inserts/insert_04_pickles_render.jpg",
       "time_start_sec": 44.5,
       "time_end_sec": 47.5,
       "frame_start": 1335,

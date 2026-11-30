@@ -12,7 +12,9 @@ Outputs:
 """
 
 import math
+import os
 import subprocess
+import tempfile
 import sys
 from pathlib import Path
 
@@ -25,8 +27,7 @@ AUDIO_IN = ROOT / "audio" / "episode_01_mix.wav"
 VIDEO_OUT = ROOT / "out" / "episode_01_visual_upgraded.mp4"
 ASSETS_DIR = ROOT / "assets" / "nanobanana" / "ep01"
 
-FFMPEG = Path(r"C:\Users\dmaka\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe")
-FFPROBE = Path(r"C:\Users\dmaka\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffprobe.exe")
+FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 
 W, H = 1080, 1920
 FPS = 30
@@ -50,6 +51,9 @@ def ease_out_cubic(x):
 
 
 def prepare_card(img_path, target_w, border_color=(235, 225, 200), border_px=6):
+    if not img_path.is_file():
+        print(f"Missing overlay {img_path.name}; using the 3D shot.")
+        return None
     im = Image.open(img_path).convert("RGBA")
     ratio = target_w / im.width
     target_h = int(im.height * ratio)
@@ -138,14 +142,48 @@ def apply_grade_and_shake(frame_np, idx):
     return np.clip(arr, 0, 255).astype(np.uint8)
 
 
-def main():
-    if not VIDEO_IN.is_file():
-        sys.exit(f"Missing input video: {VIDEO_IN}")
+def draw_hud(draw, idx, font_hud):
+    t = idx / FPS
+    # --- Retro VHS Corner HUD ---
+    if t < 11.0:
+        # 2026 REC indicator
+        blink = (idx // 15) % 2 == 0
+        draw.rounded_rectangle([42, 68, 290, 122], radius=10, fill=(15, 22, 32, 165))
+        if blink:
+            draw.ellipse([60, 84, 82, 106], fill=(235, 65, 55, 255))
+        draw.text((96, 78), "REC  2026", font=font_hud, fill=(235, 242, 250, 240))
+    elif t < 16.0:
+        # Portal glitch HUD
+        draw.rounded_rectangle([42, 68, 330, 122], radius=10, fill=(35, 18, 22, 185))
+        draw.text((62, 78), "<< REW  1999", font=font_hud, fill=(255, 210, 115, 255))
+    else:
+        # 1999 PLAY indicator
+        draw.rounded_rectangle([42, 68, 295, 122], radius=10, fill=(28, 22, 16, 155))
+        draw.text((62, 78), "PLAY >  1999", font=font_hud, fill=(250, 228, 185, 235))
+
+def draw_finale(draw, idx, font_sub, font_hook):
+    t = idx / FPS
+    # --- Cliffhanger Cinema Bars + End Hook (43.0s - 50.0s) ---
+    if t >= 43.0:
+        prog = ease_out_cubic((t - 43.0) / 0.6)
+        bar_h = int(110 * prog)
+        draw.rectangle([0, 0, W, bar_h], fill=(10, 10, 12, 235))
+        draw.rectangle([0, H - bar_h, W, H], fill=(10, 10, 12, 235))
+        if t >= 46.2:
+            hook_prog = ease_out_cubic((t - 46.2) / 0.4)
+            alpha_fill = int(245 * hook_prog)
+            box_y = int(H - 250 + (1.0 - hook_prog) * 30)
+            draw.rounded_rectangle([80, box_y, W - 80, box_y + 115], radius=16, fill=(20, 22, 28, int(215 * hook_prog)), outline=(235, 175, 70, alpha_fill), width=3)
+            draw.text((W // 2, box_y + 36), "ПРОДОЛЖЕНИЕ — В СЛЕДУЮЩЕЙ СЕРИИ", font=font_sub, fill=(255, 240, 210, alpha_fill), anchor="mm")
+            draw.text((W // 2, box_y + 82), "ПОДПИШИСЬ, ЧТОБЫ НЕ ПРОПУСТИТЬ!", font=font_hook, fill=(245, 175, 65, alpha_fill), anchor="mm")
+
+def main(video_in=VIDEO_IN, video_out=VIDEO_OUT, audio_in=AUDIO_IN):
+    if not video_in.is_file():
+        sys.exit(f"Missing input video: {video_in}")
 
     cassette_card = prepare_card(ASSETS_DIR / "cassette_label.png", 400, border_color=(215, 200, 175))
     dimon_card = prepare_card(ASSETS_DIR / "dimon_hoodie.png", 290, border_color=(120, 165, 235))
     seryoga_card = prepare_card(ASSETS_DIR / "seryoga_hoodie.png", 290, border_color=(225, 130, 95))
-    board_card = prepare_card(ASSETS_DIR / "notice_board.png", 500, border_color=(190, 210, 205))
     font_hud = load_font(30)
     font_sub = load_font(34)
     font_hook = load_font(38)
@@ -153,13 +191,14 @@ def main():
     # Decode input video to raw RGB24 stream
     dec_cmd = [
         str(FFMPEG), "-hide_banner", "-loglevel", "error",
-        "-i", str(VIDEO_IN),
+        "-i", str(video_in),
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-"
     ]
     dec_proc = subprocess.Popen(dec_cmd, stdout=subprocess.PIPE)
 
     # Encode processed RGB24 stream + mux audio
-    temp_video = ROOT / "out" / ".tmp_upgraded_silent.mp4"
+    work = tempfile.TemporaryDirectory(prefix=".grade-", dir=video_out.parent)
+    temp_video = Path(work.name) / "graded.mp4"
     enc_cmd = [
         str(FFMPEG), "-y", "-hide_banner", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS),
@@ -185,28 +224,13 @@ def main():
         draw = ImageDraw.Draw(canvas)
         t = idx / FPS
 
-        # --- Retro VHS Corner HUD ---
-        if t < 11.0:
-            # 2026 REC indicator
-            blink = (idx // 15) % 2 == 0
-            draw.rounded_rectangle([42, 68, 290, 122], radius=10, fill=(15, 22, 32, 165))
-            if blink:
-                draw.ellipse([60, 84, 82, 106], fill=(235, 65, 55, 255))
-            draw.text((96, 78), "REC  2026", font=font_hud, fill=(235, 242, 250, 240))
-        elif t < 16.0:
-            # Portal glitch HUD
-            draw.rounded_rectangle([42, 68, 330, 122], radius=10, fill=(35, 18, 22, 185))
-            draw.text((62, 78), "<< REW  1999", font=font_hud, fill=(255, 210, 115, 255))
-        else:
-            # 1999 PLAY indicator
-            draw.rounded_rectangle([42, 68, 295, 122], radius=10, fill=(28, 22, 16, 155))
-            draw.text((62, 78), "PLAY >  1999", font=font_hud, fill=(250, 228, 185, 235))
+        draw_hud(draw, idx, font_hud)
 
         # --- Nano Banana Overlay 1: Rotating Cassette Warning Label (0.2s - 3.9s) ---
-        if 0.2 <= t <= 3.9:
-            prog = ease_out_cubic((t - 0.2) / 0.30) if t < 3.5 else ease_out_cubic((3.9 - t) / 0.30)
+        if cassette_card is not None and 0.72 <= t <= 2.2:
+            prog = min(ease_out_cubic((t - .72) / .24), ease_out_cubic((2.2 - t) / .20))
             # Rotate smoothly in sync with the 3D cassette (subtle rhythmic wobble + spin)
-            angle_deg = math.sin(t * 2.4) * 10.0 + (t * 28.0 if t < 2.2 else (2.2 * 28.0 - (t - 2.2) * 18.0))
+            angle_deg = math.sin(t*2.4)*10 + t*28
             rot_card = cassette_card.rotate(angle_deg, resample=Image.Resampling.BICUBIC, expand=True)
             y_pos = int(1590 - 170 * prog - rot_card.height // 2 + 120)
             x_pos = (W - rot_card.width) // 2
@@ -216,7 +240,7 @@ def main():
             canvas.alpha_composite(rot_card, (max(0, x_pos), max(0, y_pos)))
 
         # --- Nano Banana Overlay 1b: Dimon Hoodie Gag (4.2s - 7.8s) ---
-        if 4.2 <= t <= 7.8:
+        if dimon_card is not None and 4.2 <= t <= 7.8:
             prog = ease_out_cubic((t - 4.2) / 0.30) if t < 7.4 else ease_out_cubic((7.8 - t) / 0.30)
             x_pos = int(36 - (1.0 - prog) * 120)
             y_pos = 1480
@@ -227,7 +251,7 @@ def main():
             canvas.alpha_composite(alpha_card, (max(0, x_pos), y_pos))
 
         # --- Nano Banana Overlay 1c: Seryoga Hoodie Gag (8.1s - 10.9s) ---
-        if 8.1 <= t <= 10.9:
+        if seryoga_card is not None and 8.1 <= t <= 10.9:
             prog = ease_out_cubic((t - 8.1) / 0.30) if t < 10.5 else ease_out_cubic((10.9 - t) / 0.30)
             x_pos = int(W - seryoga_card.width - 36 + (1.0 - prog) * 120)
             y_pos = 1480
@@ -237,30 +261,7 @@ def main():
                 alpha_card.putalpha(a)
             canvas.alpha_composite(alpha_card, (min(W - seryoga_card.width, x_pos), y_pos))
 
-        # --- Nano Banana Overlay 2: Notice Board Detail (21.2s - 25.0s) ---
-        if 21.2 <= t <= 25.0:
-            prog = ease_out_cubic((t - 21.2) / 0.35) if t < 24.6 else ease_out_cubic((25.0 - t) / 0.35)
-            x_pos = int(W - board_card.width - 36 + (1.0 - prog) * 120)
-            y_pos = 180
-            alpha_card = board_card.copy()
-            if prog < 1.0:
-                a = alpha_card.getchannel("A").point(lambda v: int(v * prog))
-                alpha_card.putalpha(a)
-            canvas.alpha_composite(alpha_card, (x_pos, y_pos))
-
-        # --- Cliffhanger Cinema Bars + End Hook (43.0s - 50.0s) ---
-        if t >= 43.0:
-            prog = ease_out_cubic((t - 43.0) / 0.6)
-            bar_h = int(110 * prog)
-            draw.rectangle([0, 0, W, bar_h], fill=(10, 10, 12, 235))
-            draw.rectangle([0, H - bar_h, W, H], fill=(10, 10, 12, 235))
-            if t >= 46.2:
-                hook_prog = ease_out_cubic((t - 46.2) / 0.4)
-                alpha_fill = int(245 * hook_prog)
-                box_y = int(H - 250 + (1.0 - hook_prog) * 30)
-                draw.rounded_rectangle([80, box_y, W - 80, box_y + 115], radius=16, fill=(20, 22, 28, int(215 * hook_prog)), outline=(235, 175, 70, alpha_fill), width=3)
-                draw.text((W // 2, box_y + 36), "ПРОДОЛЖЕНИЕ — В СЛЕДУЮЩЕЙ СЕРИИ", font=font_sub, fill=(255, 240, 210, alpha_fill), anchor="mm")
-                draw.text((W // 2, box_y + 82), "ПОДПИШИСЬ, ЧТОБЫ НЕ ПРОПУСТИТЬ!", font=font_hook, fill=(245, 175, 65, alpha_fill), anchor="mm")
+        draw_finale(draw, idx, font_sub, font_hook)
 
         enc_proc.stdin.write(canvas.convert("RGB").tobytes())
         idx += 1
@@ -275,21 +276,24 @@ def main():
         sys.exit("FFmpeg pipe failed during visual upgrade.")
 
     # Mux with mastered audio if available
-    if AUDIO_IN.is_file():
-        print(f"Muxing upgraded video with {AUDIO_IN.name} -> {VIDEO_OUT.name}...")
+    if idx != TOTAL_FRAMES:
+        raise ValueError(f"Expected {TOTAL_FRAMES} frames, got {idx}")
+    if audio_in and audio_in.is_file():
+        print(f"Muxing upgraded video with {audio_in.name} -> {video_out.name}...")
         mux_cmd = [
             str(FFMPEG), "-y", "-hide_banner", "-loglevel", "error",
-            "-i", str(temp_video), "-i", str(AUDIO_IN),
+            "-i", str(temp_video), "-i", str(audio_in),
             "-c:v", "copy", "-c:a", "aac", "-b:a", "320k",
             "-shortest", "-movflags", "+faststart",
-            str(VIDEO_OUT)
+            str(Path(work.name) / "with-audio.mp4")
         ]
         subprocess.run(mux_cmd, check=True)
-        temp_video.unlink(missing_ok=True)
+        (Path(work.name) / "with-audio.mp4").replace(video_out)
     else:
-        temp_video.replace(VIDEO_OUT)
+        temp_video.replace(video_out)
 
-    print(f"Done! Saved {VIDEO_OUT} ({VIDEO_OUT.stat().st_size / 1024 / 1024:.2f} MB)")
+    work.cleanup()
+    print(f"Done! Saved {video_out} ({video_out.stat().st_size / 1024 / 1024:.2f} MB)")
 
 
 if __name__ == "__main__":

@@ -21,8 +21,8 @@ TAKES_DIR = AUDIO_DIR / "takes"
 SFX_DIR = AUDIO_DIR / "sfx"
 OUT_DIR = ROOT / "out"
 
-FFMPEG = Path(r"C:\Users\dmaka\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffmpeg.exe")
-FFPROBE = Path(r"C:\Users\dmaka\AppData\Local\Microsoft\WinGet\Packages\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\ffmpeg-9.0.2-full_build\bin\ffprobe.exe")
+FFMPEG = os.environ.get("FFMPEG","ffmpeg")
+FFPROBE = os.environ.get("FFPROBE","ffprobe")
 
 SCRIPT_JSON = AUDIO_DIR / "episode_01_script.json"
 PROFILES_JSON = AUDIO_DIR / "voice_profiles.json"
@@ -273,19 +273,10 @@ def mux_video_with_audio(mix_wav, voice_wav):
     final_video = OUT_DIR / "episode_01_final.mp4"
     voice_video = OUT_DIR / "episode_01_voice_only.mp4"
     
-    # Final video with full sound design mix
-    cmd_final = [
-        str(FFMPEG), "-y",
-        "-i", str(VIDEO_INPUT),
-        "-i", str(mix_wav),
-        "-c:v", "copy",
-        "-c:a", "aac", "-b:a", "320k",
-        "-shortest",
-        str(final_video)
-    ]
-    run_cmd(cmd_final)
-    print(f"  -> Generated {final_video.name} ({final_video.stat().st_size / 1024 / 1024:.2f} MB)")
-    
+    # Rebuild the visual finish as well, so refreshing dialogue keeps the four cutaways.
+    from apply_photo_inserts import finish_episode
+    finish_episode(VIDEO_INPUT, mix_wav)
+
     # Video with voice track only (for dubbing checks / isolated stem review)
     cmd_voice = [
         str(FFMPEG), "-y",

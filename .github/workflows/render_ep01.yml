@@ -56,7 +56,7 @@ jobs:
           FIRST=$(( (PART - 1) * 150 + 1 ))
           LAST=$(( PART * 150 ))
           xvfb-run -a -s "-screen 0 1280x720x24" \
-            python3 scripts/render_ep01.py --samples 8 \
+            python3 scripts/render_ep01.py --samples 8 --audio none \
             --first "$FIRST" --last "$LAST" --output "out/$PART.mp4"
 
       - name: Upload render part
@@ -89,7 +89,7 @@ jobs:
           path: out/parts
 
       - name: Assemble and verify the silent 50-second MP4
-        run: python3 scripts/render_ep01.py --parts out/parts
+        run: python3 scripts/render_ep01.py --parts out/parts --audio none
 
       - name: Upload episode MP4
         uses: actions/upload-artifact@v6
