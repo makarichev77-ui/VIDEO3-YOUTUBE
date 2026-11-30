@@ -4,7 +4,7 @@ import wave
 import numpy as np
 
 from ep01_animal_timing import paw_contacts, wing_downstrokes
-from ep01_timeline import DURATION, FPS
+from ep01_timeline import DURATION, FPS, OPENING_FRAMES
 
 RATE = 48000
 DOG_SHOT = (617,659)
@@ -36,6 +36,17 @@ def feathers(rng):
             +.0135*trailing*noise(rng,len(t),500,4000))
 
 
+def tape_transport(rng, *, release=False):
+    """A soft plastic latch and a short trace of the tape mechanism."""
+    t=np.arange(round(.24*RATE))/RATE
+    hit=(1-np.exp(-t/.0013))*np.exp(-t/.013)
+    lever=.015*hit*noise(rng,len(t),650,5100)
+    motor=(np.sin(2*np.pi*(122*t-138*t*t))+.23*np.sin(2*np.pi*241*t))
+    motor=.0075*motor*(1-np.exp(-t/.008))*np.exp(-t/(.053 if release else .092))
+    outside=noise(rng,len(t),240,1500)
+    return lever + motor + .0013*outside*(t/.05)*np.exp(-t/.035)
+
+
 def render_foley(path):
     rng = np.random.default_rng(8159)
     mix = np.zeros((DURATION*RATE,2))
@@ -58,6 +69,9 @@ def render_foley(path):
             travel=(frame-BIRD_SHOT[0])/(BIRD_SHOT[1]-BIRD_SHOT[0])
             strength=(.51+.49*np.sin(np.pi*travel))*rng.uniform(.72,1.14)
             place(feathers(rng),frame-1,.46+spread+.18*travel,strength)
+    place(tape_transport(rng),1.6,.47,1.1)
+    place(tape_transport(rng),OPENING_FRAMES-7,.54,.42)
+    place(tape_transport(rng,release=True),DURATION*FPS-17,.50,.92)
     with wave.open(str(path),"wb") as stream:
         stream.setparams((2,2,RATE,0,"NONE","not compressed"))
         stream.writeframes(np.rint(np.clip(mix,-1,1)*32767).astype("<i2").tobytes())

@@ -4,7 +4,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from ep01_timeline import END_CARD_START, END_INVITE_START
+from ep01_timeline import END_CARD_START, END_INVITE_START, OPENING_FRAMES, OPENING_FADE
 
 GRAPHITE = (16, 24, 32)
 PAPER = (255, 244, 232)
@@ -29,6 +29,50 @@ def angular_box(draw, width, height, cut, fill, offset=(0, 0)):
     x, y = offset
     draw.polygon(((x+cut,y),(x+width,y),(x+width,y+height-cut),
                   (x+width-cut,y+height),(x,y+height),(x,y+cut)),fill=fill)
+
+
+@cache
+def opening_title():
+    width,height=850,430
+    layer=Image.new("RGBA",(width,height))
+    draw=ImageDraw.Draw(layer)
+    angular_box(draw,244,54,10,LIME,offset=(2,4))
+    draw.text((124,31),"СЕРИЯ 01",font=typeface(35),fill=GRAPHITE,anchor="mm")
+    draw.text((2,108),"ЭХО",font=typeface(175),fill=PAPER,anchor="lt",
+              stroke_width=2,stroke_fill=(*GRAPHITE,202))
+    draw.text((5,270),"СПАЛЬНЫХ РАЙОНОВ",font=typeface(65),fill=PAPER,anchor="lt",
+              stroke_width=1,stroke_fill=(*GRAPHITE,185))
+    draw.line(((5,364),(63,364)),fill=LIME,width=5)
+    draw.text((80,363),"«Не включать»",font=typeface(38),fill=PAPER,anchor="lm")
+    return layer
+
+
+@cache
+def opening_shade():
+    # Keep the lamp and cassette lit, while the lettering sits over the cooler left side.
+    tile=Image.new("RGBA",(54,96),GRAPHITE)
+    alpha=Image.new("L",tile.size)
+    alpha.putdata([round(109*max(0,1-abs(y-19)/25)*max(0,1-x/54)**.63)
+                   for y in range(96) for x in range(54)])
+    tile.putalpha(alpha)
+    return tile.resize((1080,1920),Image.Resampling.BICUBIC)
+
+
+def composite_opening(canvas, frame):
+    remaining=OPENING_FRAMES-5-frame
+    opacity=min(1.,remaining/OPENING_FADE)
+    if opacity<=0:
+        return
+    shade=opening_shade()
+    title=opening_title()
+    if opacity<1:
+        shade=shade.copy()
+        title=title.copy()
+        for layer in (shade,title):
+            layer.putalpha(layer.getchannel("A").point(lambda value:round(value*opacity)))
+    canvas.alpha_composite(shade)
+    approach=(1-min(1,frame/10))**3
+    canvas.alpha_composite(title,(78-round(approach*15),230+round(approach*9)))
 
 
 @cache
@@ -86,6 +130,9 @@ def slide_in(layer, frame, start):
 
 
 def composite_graphics(canvas, frame):
+    if frame < OPENING_FRAMES-1:
+        composite_opening(canvas,frame)
+        return
     mode = "ЗАПИСЬ" if frame < 330 else "ПЕРЕМОТКА" if frame < 480 else "АРХИВ"
     canvas.alpha_composite(hud(mode, mode=="ЗАПИСЬ" and frame%30<22), HUD_POS)
     if frame >= END_CARD_START:

@@ -11,7 +11,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageEnhance, ImageFilter, ImageOps
 
 from ep01_motion_cards import composite_graphics
-from ep01_timeline import FPS, FRAME_COUNT
+from ep01_timeline import FPS, FRAME_COUNT, OPENING_FRAMES, OPENING_FADE
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "assets/nanobanana/ep01"
@@ -258,7 +258,7 @@ def verify(movie, count):
 
 def export_stills(movie, cues, total, folder):
     folder.mkdir(parents=True,exist_ok=True)
-    frames=[("00_cold_open",0)]
+    frames=[("00_cold_open",0),("00_series_title",17)]
     frames.extend((cue["id"],(cue["frame_start"]+cue["frame_end"])//2) for cue in cues)
     frames.append(("05_final",total-1))
     with tempfile.TemporaryDirectory(dir=folder) as work:
@@ -313,7 +313,7 @@ def main(footage=None, output=None, mix=None):
         print(f"Master mix missing; using {audio.name}")
     plates=[]
     cold=spec["cover_and_cold_open"]["intro_cold_open"]
-    cues=[("intro",ROOT/cold,0,20,None)]+[
+    cues=[("intro",ROOT/cold,0,OPENING_FRAMES-1,None)]+[
         (v["id"],ROOT/v["file"],v["frame_start"],v["frame_end"],
          ROOT/v["refined_file"] if "refined_file" in v else None)
         for v in spec["inserts"]]
@@ -343,7 +343,7 @@ def main(footage=None, output=None, mix=None):
                     if active:
                         name,first,last,img=active
                         layer=photo_frame(img,name,f,first,last)
-                        tail=7 if name in ("intro","insert_04") else 6
+                        tail=OPENING_FADE if name=="intro" else 7 if name=="insert_04" else 6
                         opacity=min(1,(last-f)/tail)
                         if name!="intro":
                             opacity=min(opacity,(f-first+1)/5)
