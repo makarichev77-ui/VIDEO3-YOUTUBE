@@ -4,6 +4,9 @@ from math import radians
 from ep01_geometry import material, rgb
 
 
+from ep01_speech import animate_speech
+
+
 def switched_room(label, events):
     wall = material("Flat / " + label, "353d4a")
     shader = wall.node_tree.nodes.get("Principled BSDF")
@@ -43,7 +46,19 @@ def resident(stage, x, front, z):
         stage.tube((sign*.212,-.067,.136),(sign*.151,-.183,.065),.053,cardigan,parent=body)
         stage.oval((sign*.14,-.194,.059),(.052,.053,.026),skin,parent=body)
     stage.tube((-.017,-.114,.143),(.017,-.114,.143),.004,dark,parent=head)
-    stage.tube((-.021,-.108,.073),(.021,-.108,.071),.0035,dark,parent=head)
+    mouth=stage.pivot("Neighbour / lips",(0,-.117,.044),head)
+    stage.oval((0,0,0),(.022,.004,.012),dark,parent=mouth)
+    rose=material("Neighbour / lip tint","9c625b")
+    stage.oval((0,-.002,.013),(.022,.0025,.002),rose,parent=mouth)
+    stage.oval((0,-.002,-.012),(.020,.0025,.0025),rose,parent=mouth)
+    head["speech_open"]=0.0
+    animate_speech(head,"neighbor")
+    driver=mouth.driver_add("scale",2).driver
+    var=driver.variables.new()
+    var.name="opening"
+    var.targets[0].id=head
+    var.targets[0].data_path='["speech_open"]'
+    driver.expression=f"{mouth.scale.z}*(.18+.95*opening)"
     for frame, y, lean, turn in ((451,.45,1,-28),(985,.45,1,-28),(1008,.27,7,-13),
                                  (1035,.25,12,8),(1050,.25,12,12),(1460,.29,7,8)):
         body.location.y = front+y

@@ -232,18 +232,21 @@ def assemble_full_mix(voice_wav):
         delay_ms = int(start_sec * 1000)
         filter_parts.append(
             f"[{idx}:a]aformat=sample_fmts=fltp:sample_rates=48000:channel_layouts=stereo,"
-            f"volume={vol:.2f},adelay={delay_ms}|{delay_ms}[sfx{idx}];"
+            f"volume={vol*.42:.3f},adelay={delay_ms}|{delay_ms}[sfx{idx}];"
         )
         
     sfx_inputs = "".join(f"[sfx{idx}]" for idx in range(1, len(sfx_layers) + 1))
-    total_inputs = 1 + len(sfx_layers)
+    effects_count = len(sfx_layers)
     
     # Mix together, trim to exactly 50.000s, apply YouTube Shorts mastering (-14.0 LUFS, -1.0 True Peak)
     filter_complex = (
         "".join(filter_parts) +
-        f"[vocal]{sfx_inputs}amix=inputs={total_inputs}:dropout_transition=0:normalize=0,"
+        f"{sfx_inputs}amix=inputs={effects_count}:duration=longest:normalize=0,apad[effects];"
+        "[vocal]asplit=2[lead][key];"
+        "[effects][key]sidechaincompress=threshold=.028:ratio=4:attack=12:release=220[bed];"
+        "[lead][bed]amix=inputs=2:duration=first:normalize=0,"
         "atrim=0:50.000,"
-        "loudnorm=I=-14.0:TP=-1.0:LRA=9.0:print_format=json[out]"
+        "loudnorm=I=-14.0:TP=-1.7:LRA=9.0:print_format=json[out]"
     )
     
     cmd = [
@@ -332,11 +335,21 @@ def validate_results():
     print("\nAll technical quality and synchronization checks passed successfully!")
 
 def main():
-    cues_info = build_processed_takes()
-    voice_wav = assemble_voice_track(cues_info)
+    import argparse
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--audio-only", action="store_true", help="Build the stems and lip keys before rendering Blender.")
+    args=parser.parse_args()
+    from ep01_voice_edit import build
+    voice_wav = build()
+    run_cmd([str(FFMPEG), "-y", "-i", str(voice_wav), "-b:a", "320k", str(voice_wav.with_suffix(".mp3"))])
     mix_wav = assemble_full_mix(voice_wav)
-    mux_video_with_audio(mix_wav, voice_wav)
-    validate_results()
+    if not args.audio_only:
+        from apply_photo_inserts import finish_episode
+        finish_episode(VIDEO_INPUT, mix_wav)
+        run_cmd([str(FFMPEG), "-y", "-i", str(OUT_DIR/"episode_01_final.mp4"), "-i", str(voice_wav),
+                 "-map", "0:v:0", "-map", "1:a:0", "-c:v", "copy", "-c:a", "aac", "-b:a", "192k",
+                 "-movflags", "+faststart", str(OUT_DIR/"episode_01_voice_only.mp4")])
+    print(f"Dialogue and effects master ready: {mix_wav}")
 
 if __name__ == "__main__":
     main()

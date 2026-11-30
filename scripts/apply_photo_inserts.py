@@ -269,17 +269,10 @@ def export_stills(movie, cues, total, folder):
             image.replace(folder/image.name)
 
 
-def dialogue_master(audio, voice, destination):
-    """Keep the Antigravity mix in pauses; give its aligned dialogue stem priority in speech."""
+def dialogue_master(audio, destination):
+    """Measure and normalize the mixed programme once, preserving dialogue dynamics."""
     inputs=["-i",str(audio)]
-    if voice is not None and voice.is_file():
-        inputs+=["-i",str(voice)]
-        premix=("[1:a]aresample=48000,asplit=2[key][dialogue];"
-                "[0:a]aresample=48000[programme];"
-                "[programme][key]sidechaincompress=threshold=.028:ratio=5:attack=9:release=180[ducked];"
-                "[ducked][dialogue]amix=inputs=2:duration=first:normalize=0,")
-    else:
-        premix="[0:a]aresample=48000,"
+    premix="[0:a]aresample=48000,"
     premix+="apad,atrim=duration=50,"
     norm="loudnorm=I=-14:TP=-1.7:LRA=8"
     measure=subprocess.run([FFMPEG,"-nostats","-hide_banner",*inputs,"-filter_complex",
@@ -330,8 +323,7 @@ def main(footage=None, output=None, mix=None):
     with tempfile.TemporaryDirectory(prefix=".finishing-",dir=output.parent) as temp:
         candidate=Path(temp)/"master.mp4"
         final_audio=Path(temp)/"dialogue_mix.wav"
-        voice=ROOT/media["audio_voice_only"] if audio in (root_mix, ROOT/media["audio_master_mp3"]) else None
-        dialogue_master(audio,voice,final_audio)
+        dialogue_master(audio,final_audio)
         dec=[FFMPEG,"-v","error","-xerror","-i",str(footage),"-map","0:v:0",
              "-f","rawvideo","-pix_fmt","rgb24","-"]
         enc=[FFMPEG,"-v","error","-y","-f","rawvideo","-pix_fmt","rgb24","-s",f"{W}x{H}",

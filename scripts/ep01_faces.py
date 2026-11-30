@@ -4,6 +4,7 @@ from math import cos, pi, radians, sin
 import bpy
 
 from ep01_geometry import material
+from ep01_speech import animate_speech
 
 
 def build_skin(stage, name, skull, head, chest, skin, lip, lining, enamel):
@@ -52,6 +53,9 @@ def build_skin(stage, name, skull, head, chest, skin, lip, lining, enamel):
                         "mental fold":.032, "lower vermilion":.024,
                         "lower rim":.022, "upper rim":.022,
                         "upper vermilion":.020, "philtrum":.015, "malar":.008}
+            if label in ("malar","eyes","brow") and front > .5:
+                socket = max(0, 1 - ((abs(x)-.058)/.046)**2)
+                y += socket * (.013 if label=="eyes" else .005)
             z = height + jaw_rise.get(label,0)*(1-front)
             t = abs(sin(angle))/sin(2*pi*lip_span/sides)
             center = max(0, 1-t*t) if front>0 else 0
@@ -142,49 +146,66 @@ def build_skin(stage, name, skull, head, chest, skin, lip, lining, enamel):
 
 def face(stage,name,skull,head,chest,skin,cheek,hair,dark):
     white=material(name+" / sclera","e4dcc9")
-    iris=material(name+" / iris","545647" if name=="РЎРµСЂС‘РіР°" else "514539")
-    lip=material(name+" / lip","af7064" if name=="Р”РёРјРѕРЅ" else "a66a54")
+    iris=material(name+" / iris","545647" if name=="Серёга" else "514539")
+    lip=material(name+" / lip","af7064" if name=="Димон" else "a66a54")
     lining=material(name+" / oral cavity","44282a")
     head["speech_open"]=0.0
     head.id_properties_ui("speech_open").update(min=0.0,max=1.0,
         description="Key from closed (0) to open (1) for dialogue.")
     build_skin(stage,name,skull,head,chest,skin,lip,lining,white)
     for side in (-1,1):
-        eye=stage.pivot("Blink",(side*.060,-.116,.019),skull)
+        eye=stage.pivot("Eye socket",(side*.058,-.110,.019),skull)
         eye.rotation_euler.z=side*radians(17)
-        start=1060 if name=="РњРѕР»РѕРґРѕР№ Р’РѕРІР°РЅ" else (72 if name=="Р”РёРјРѕРЅ" else 123)
-        for f in range(start,1500 if start>1000 else 450,113):
-            for step,height in ((0,1),(3,.08),(7,1)):
-                eye.scale.z=height
-                eye.keyframe_insert(data_path="scale",frame=f+step)
-        stage.oval((0,-.001,0),(.033,.009,.013),white,sides=12,parent=eye)
-        stage.oval((0,-.009,0),(.012,.003,.0107),iris,parent=eye)
-        stage.oval((0,-.012,0),(.006,.002,.008),dark,parent=eye)
-        stage.oval((-.003,-.014,.003),(.002,.001,.002),white,parent=eye)
-        stage.tube((side*.029,-.120,.041),(side*.090,-.100,.040),.0065,hair,
-                   end_radius=.004,parent=skull)
-        stage.oval((side*.148,.005,-.007),(.023,.027,.038),skin,parent=skull)
-        stage.oval((side*.162,-.008,-.006),(.009,.014,.022),cheek,parent=skull)
+        stage.oval((0,0,0),(.028,.006,.010),white,sides=16,parent=eye)
+        stage.oval((0,-.005,0),(.009,.002,.009),iris,parent=eye)
+        stage.oval((0,-.0068,0),(.0045,.001,.006),dark,parent=eye)
+        stage.oval((-.002,-.008,.003),(.0017,.0007,.0017),white,parent=eye)
+        for upper in (True, False):
+            sign=1 if upper else -1
+            points,closed,quads=[],[],[]
+            for i in range(17):
+                u=(i-8)/8
+                arch=max(0,1-u*u)**.65
+                for rim in range(3):
+                    x=.031*u
+                    z=.002*side*u+sign*arch*((.008 if upper else .006)+rim*.007)
+                    y=-.009+u*u*.010+(.0,.002,.012)[rim]
+                    points.append((x,y,z))
+                    closed.append((x,y,z-(sign*(.008 if upper else .006)+.002)*arch*(1-rim/2)))
+                if i:
+                    k=i*3
+                    for j in (k-3,k-2):
+                        quads.append((j,j+1,j+4,j+3))
+            lid=stage.mesh("Upper eyelid" if upper else "Lower eyelid",points,quads,skin,eye)
+            for poly in lid.data.polygons:
+                poly.use_smooth=True
+            lid.shape_key_add(name="Relaxed")
+            blink=lid.shape_key_add(name="Blink")
+            for vert,co in zip(blink.data,closed):
+                vert.co=co
+            moments={"Димон":(87,196,338),"Серёга":(111,260,393),
+                     "Молодой Вован":(945,1024,1222,1408)}[name]
+            for frame in moments:
+                for offset,value in ((0,0),(3,1),(5,.76),(9,0)):
+                    blink.value=value
+                    blink.keyframe_insert(data_path="value",frame=frame+offset)
+        stage.tube((side*.031,-.120,.040),(side*.088,-.099,.042),.0055,hair,
+                   end_radius=.0035,parent=skull)
+        stage.oval((side*.144,.012,-.002),(.018,.021,.029),skin,parent=skull)
+        stage.oval((side*.156,.009,0),(.005,.012,.015),cheek,parent=skull)
     stage.loft("Nose bridge",[(0,-.128,-.034,.024,.012),(0,-.139,-.024,.025,.019),
                               (0,-.127,-.009,.015,.012),(0,-.116,.033,.013,.008)],
                skin,sides=12,parent=skull)
     for side in (-1,1):
         stage.oval((side*.019,-.134,-.031),(.012,.012,.007),skin,parent=skull)
         stage.oval((side*.016,-.141,-.035),(.005,.004,.0025),cheek,parent=skull)
-    if name!="РњРѕР»РѕРґРѕР№ Р’РѕРІР°РЅ":
-        beats=((74,0),(93,.34),(102,.06),(111,.51),(122,0),(155,0),
-               (175,.47),(187,.10),(201,.57),(210,0),(225,.24),(235,0)) if name=="Р”РёРјРѕРЅ" else (
-               (264,0),(279,.35),(289,.03),(300,.42),(311,0),(331,.19),
-               (342,.50),(351,.05),(362,.37),(376,0))
-        for frame,value in beats:
-            head["speech_open"]=value
-            head.keyframe_insert(data_path='["speech_open"]',frame=frame)
-    if name!="Р”РёРјРѕРЅ":
+    animate_speech(head, {"Димон":"dimon", "Серёга":"seryoga", "Молодой Вован":"vovan"}[name])
+    if name!="Димон":
         for side in (-1,1):
             for x,w,z in ((.035,.038,.063),(.093,.024,.079)):
                 verts=[(side*(x-w),-.104,.118),(side*(x+w),-.096,.114),
                        (side*(x+w*.65),-.111,z+.010),(side*(x-w*.6),-.119,z)]
                 stage.mesh("Fringe",verts,[(3,2,1,0) if side==1 else (0,1,2,3)],hair,skull)
             stage.oval((side*.134,.005,.044),(.022,.061,.046),hair,parent=skull)
-        if name=="РњРѕР»РѕРґРѕР№ Р’РѕРІР°РЅ":
+        if name=="Молодой Вован":
             stage.oval((0,.077,.016),(.134,.071,.104),hair,parent=skull)

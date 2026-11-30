@@ -5,7 +5,11 @@ on:
     branches: [main]
     paths-ignore:
       - out/**
-      - audio/**
+      - audio/takes/**
+      - audio/sfx/**
+      - audio/gemini/**
+      - audio/*.wav
+      - audio/*.mp3
       - README.md
   workflow_dispatch:
 

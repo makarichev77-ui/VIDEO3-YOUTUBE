@@ -1,0 +1,113 @@
+{
+  "model": "gemini-3.8-flash-tts",
+  "fps": 30,
+  "seconds": 50,
+  "cast": {
+    "narrator": {
+      "voice": "Charon",
+      "style": "Native Russian. Understated, warm male narrator with quiet dry humor. Conversational, articulate and evenly paced, like a friend telling a story. Short natural punctuation pauses. Straight, dry recording."
+    },
+    "dimon": {
+      "voice": "Puck",
+      "style": "Native Russian, young adult man speaking to a friend. Worried but conversational, clear vowels, no shouting. A short pause before the second sentence. Dry recording."
+    },
+    "seryoga": {
+      "voice": "Iapetus",
+      "style": "Native Russian, young adult man. Calm, matter-of-fact, a faint amused smile. Relaxed clear speech, dry recording."
+    },
+    "vovan": {
+      "voice": "Orus",
+      "style": "Native Russian, young adult male voice with an easy neighborhood manner. Speak conversationally, with a playful smile and clear diction. Dry recording."
+    },
+    "neighbor": {
+      "voice": "Vindemiatrix",
+      "style": "Native Russian, older woman, stern and only slightly raised voice. Clear measured enunciation and dry recording, with a touch of humor."
+    }
+  },
+  "lines": [
+    {
+      "id": "cue_01",
+      "cast": "narrator",
+      "start": 0.12,
+      "end": 4.42,
+      "text": "Нашли кассе́ту. На ней: «Не включа́ть, ба́тя убьёт»."
+    },
+    {
+      "id": "cue_02",
+      "cast": "dimon",
+      "start": 4.28,
+      "end": 8.06,
+      "text": "Серёг, аккура́тнее! Мне ещё ипоте́ку плати́ть."
+    },
+    {
+      "id": "cue_03",
+      "cast": "seryoga",
+      "start": 8.24,
+      "end": 11.24,
+      "text": "Споко́йно, Димо́н. Де́ды так чини́ли."
+    },
+    {
+      "id": "cue_04",
+      "cast": "narrator",
+      "start": 11.45,
+      "end": 15.92,
+      "text": "Их засоса́ло пря́мо в девяно́сто девя́тый."
+    },
+    {
+      "id": "cue_05a",
+      "cast": "narrator",
+      "start": 17.54,
+      "end": 21.52,
+      "text": "В гараже́ тре́тий год чи́нят «девя́тку».",
+      "model": "gemini-3.1-flash-tts-preview"
+    },
+    {
+      "id": "cue_05b",
+      "cast": "narrator",
+      "start": 22.36,
+      "end": 25.58,
+      "text": "На доске́ у подъе́зда — вака́нсии.",
+      "model": "gemini-3.1-flash-tts-preview"
+    },
+    {
+      "id": "cue_06",
+      "cast": "narrator",
+      "start": 26.36,
+      "end": 30.66,
+      "text": "А вот Вова́н. Три акко́рда — и весь двор его́.",
+      "model": "gemini-3.1-flash-tts-preview"
+    },
+    {
+      "id": "cue_07",
+      "cast": "vovan",
+      "start": 30.57,
+      "end": 35.09,
+      "text": "Щас сыгра́ю. Весь подъе́зд запла́чет.",
+      "model": "gemini-3.1-flash-tts-preview"
+    },
+    {
+      "id": "cue_08",
+      "cast": "neighbor",
+      "start": 35.19,
+      "end": 39.89,
+      "text": "Вова́н! Ещё акко́рд — ски́ну ба́нку с огурца́ми!",
+      "model": "gemini-3.1-flash-tts-preview"
+    },
+    {
+      "id": "cue_09",
+      "cast": "vovan",
+      "start": 40.03,
+      "end": 43,
+      "text": "Тёть Зин, огурцы́ солёные?",
+      "model": "gemini-3.1-flash-tts-preview"
+    },
+    {
+      "id": "cue_10",
+      "cast": "narrator",
+      "start": 44.44,
+      "end": 49.9,
+      "text": "Ба́нка уже́ откры́та. А кассе́та… оста́лась в бу́дущем.",
+      "model": "gemini-3.1-flash-tts-preview"
+    }
+  ]
+}
