@@ -44,7 +44,8 @@ class Performer:
             shoulder=(side*.202,0,1.407)
             elbow=(side*.278,.008,1.119)
             wrist=(side*.291,-.045,.852)
-            bone("thigh"+tag,hip,knee,"hips")
+            bone("socket"+tag,HIP,hip,"hips")
+            bone("thigh"+tag,hip,knee,"socket"+tag)
             bone("shin"+tag,knee,ankle,"thigh"+tag)
             bone("foot"+tag,ankle,(ankle[0],-.189,.064),"shin"+tag)
             bone("upper"+tag,shoulder,elbow,"spine")
@@ -68,6 +69,9 @@ class Performer:
                     j=(i+1)%segments
                     polys.append((r*segments+i,r*segments+j,(r+1)*segments+j,(r+1)*segments+i))
             polys.append(tuple(range(len(verts)-segments,len(verts))))
+            return weighted_mesh(label,verts,polys,weights,mat)
+
+        def weighted_mesh(label,verts,polys,weights,mat):
             o=stage.mesh(name+" / "+label,verts,polys,mat,self.obj)
             for i,w in enumerate(weights):
                 for key,value in w.items():
@@ -87,17 +91,52 @@ class Performer:
         body("collar",[(1.425,.119,.110,.006,1),(1.472,.104,.104,.003,1),(1.49,.098,.098,.005,1)],trim)
         dark=material(name+" / sole","41404a")
         cream=material(name+" / shoe leather","ab9e8d")
+        # Sew both leg openings into a single seat. The shared inseam and waist
+        # stay closed at any hip angle, including the deep recovery squat.
+        verts=[]; faces=[]; weights=[]; seam={}; waist_boundary=[]
+        def vertex(x,y,z,weight):
+            verts.append((x,y,z)); weights.append(weight)
+            return len(verts)-1
+        for side in (-1,1):
+            tag=str(side); previous=[]
+            for z,cx,cy,rx,ry,pel,shin in (
+                (.116,.148,.008,.068,.074,0,1),(.153,.148,.006,.076,.083,0,1),
+                (.29,.145,0,.084,.093,0,.99),(.44,.139,-.04,.094,.106,0,.76),
+                (.49,.139,-.044,.098,.110,0,.50),(.55,.135,-.034,.096,.112,0,.22),
+                (.69,.124,-.012,.115,.126,.04,.02),(.78,.112,.002,.122,.138,.26,0),
+                (.84,.107,.005,.107,.138,.82,0)):
+                ring=[]
+                for j in range(16):
+                    angle=tau*j/16
+                    x=side*cx+rx*cos(angle); y=cy+ry*sin(angle)
+                    inside=side*cos(angle) < 1e-6
+                    w={"hips":pel,"thigh"+tag:1-pel-shin,"shin"+tag:shin}
+                    if z==.84 and inside:
+                        # Both sides use exactly the same nine inseam vertices.
+                        key=round(sin(angle),5)
+                        if key not in seam:
+                            seam[key]=vertex(0,y,z-.087*abs(cos(angle)),{"hips":1})
+                        idx=seam[key]
+                    else:
+                        idx=vertex(x,y,z,w)
+                    ring.append(idx)
+                    if z==.84 and (not inside or abs(cos(angle))<1e-6):
+                        waist_boundary.append(idx)
+                if previous:
+                    faces.extend((previous[j],previous[(j+1)%16],ring[(j+1)%16],ring[j]) for j in range(16))
+                else:faces.append(tuple(reversed(ring)))
+                previous=ring
+        from math import atan2
+        previous=sorted(set(waist_boundary),key=lambda j:atan2(verts[j][1]-.005,verts[j][0]))
+        angles=[atan2((verts[j][1]-.005)/.138,verts[j][0]/.21) for j in previous]
+        for z,rx,ry in ((.89,.205,.152),(.946,.195,.145),(.97,.187,.135)):
+            ring=[vertex(rx*cos(a),.005+ry*sin(a),z,{"hips":1}) for a in angles]
+            faces.extend((previous[j-1],previous[j],ring[j],ring[j-1]) for j in range(len(ring)))
+            previous=ring
+        faces.append(tuple(previous))
+        weighted_mesh("trousers / sewn seat and inseam",verts,faces,weights,pants)
         for side in (-1,1):
             tag=str(side)
-            def leg(z,x,y,rx,ry,a,b):
-                return (side*x,y,z,rx,ry,{"hips":a,"thigh"+tag:1-a-b,"shin"+tag:b})
-            skinmesh("continuous trouser leg",[
-                leg(.958,.094,0,.098,.112,.76,0),leg(.90,.102,.005,.105,.122,.43,0),
-                leg(.78,.117,.006,.122,.133,.05,0),leg(.65,.128,-.012,.108,.125,0,.05),
-                leg(.55,.135,-.034,.095,.108,0,.24),leg(.486,.139,-.045,.094,.108,0,.49),
-                leg(.438,.139,-.032,.092,.102,0,.76),leg(.34,.142,-.013,.09,.092,0,.98),
-                leg(.218,.147,0,.074,.081,0,1),leg(.153,.148,.005,.075,.081,0,1),
-                leg(.121,.148,.008,.066,.074,0,1)][::-1],pants)
             def shoe(z,y,rx,ry):
                 return (side*.148,y,z,rx,ry,{"foot"+tag:1})
             skinmesh("trainer", [shoe(.014,-.056,.086,.146),shoe(.027,-.058,.09,.15),
@@ -125,10 +164,32 @@ class Performer:
             for j in range(4):
                 x=side*.291+(j-1.5)*.020
                 tip=.737+.008*abs(j-1)
-                skinmesh("fingers",[(x,-.066,tip,.008,.010,hand),(x,-.063,tip+.009,.012,.013,hand),
+                finger=skinmesh("fingers",[(x,-.066,tip,.008,.010,hand),(x,-.063,tip+.009,.012,.013,hand),
                     (x,-.054,.791,.011,.014,hand)],skin,8)
+                if name=="Старшак 1":
+                    finger.shape_key_add(name="Rest")
+                    curl=finger.shape_key_add(name="Closed fingers")
+                    for v in curl.data:
+                        bend=max(0,min(1,(.793-v.co.z)/(.793-tip)))
+                        v.co.y-=.036*sin(bend*2.50)
+                        v.co.z+=.059*bend*bend
+                    for frame,value in ((1000,0),(1030,1),(1062,1),(1090,0)):
+                        curl.value=value
+                        curl.keyframe_insert(data_path="value",frame=frame)
             skinmesh("thumb",[(side*.249,-.069,.779,.012,.014,hand),(side*.249,-.070,.80,.017,.017,hand),
                       (side*.260,-.059,.825,.019,.018,hand)],skin,10)
+        if name=="Старшак 2":
+            pouch={"hand1":1}
+            paper=material("Folded newsprint","aea087")
+            px=.294; py=-.093
+            skinmesh("paper cone",[(px,py,.737,.010,.009,pouch),(px,py,.802,.041,.035,pouch),
+                (px,py,.874,.057,.044,pouch)],paper,14)
+            skins=material("Sunflower husks","343032")
+            for j in range(13):
+                angle=j*2.4
+                x=px+.035*cos(angle)*(j/13)**.5; y=py+.025*sin(angle)*(j/13)**.5
+                skinmesh("sunflower seeds",[(x,y,.871,.007,.012,pouch),
+                    (x+.002,y,.882,.004,.008,pouch)],skins,6)
         chest=stage.pivot(name+" / neck mount",(0,0,0),self.obj)
         chest.parent_type="BONE"; chest.parent_bone="spine"
         b=self.obj.data.bones["spine"]
@@ -165,6 +226,7 @@ class Performer:
         p.keyframe_insert(data_path="location",frame=frame)
         self.setrot("hips",pelvis,frame)
         self.setrot("spine",q,frame)
+        self.rots["socket-1"]=self.rots["socket1"]=pelvis
         self.hip=hip; self.pelvis=pelvis; self.chest=q
         self.spine=hip+pelvis@V((0,0,.16))
 

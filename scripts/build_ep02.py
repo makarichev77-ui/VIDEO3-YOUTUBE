@@ -51,7 +51,7 @@ def build(args):
         actor = "sanka" if actor == "seryoga" else actor
         for frame, opened, rounded in lips.get(actor, []):
             for channel, value in (("speech_open",opened), ("speech_round",rounded)):
-                head[channel] = value
+                head[channel] = float(value)
                 head.keyframe_insert(data_path=f'["{channel}"]',frame=frame)
 
     # Reuse the same cast geometry while replacing the first episode's track.
@@ -69,7 +69,7 @@ def build(args):
     bpy.ops.wm.save_as_mainfile(filepath=str(args.output.resolve()))
     if args.review:
         args.review.mkdir(parents=True,exist_ok=True)
-        for frame in (42,172,278,382,473,583,723,838,984,1043,1053,1089,1183,1210,1270,1410,1610):
+        for frame in (42,172,278,382,473,583,723,828,838,846,984,1050,1053,1071,1089,1158,1183,1210,1270,1302,1410,1610):
             scene.frame_set(frame)
             scene.render.filepath = str(args.review.resolve()/f"{frame:04d}.png")
             bpy.ops.render.render(write_still=True)

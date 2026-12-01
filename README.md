@@ -75,7 +75,7 @@ python scripts/build_audio.py
 
 В основе выпуска лежит [сценарий первого сезона](https://docs.google.com/document/d/1YPl1k7DG6omiyoFPAuXcQb-aN3dDv4LByRAvM3kFthE/edit). Вторая серия длится 55 секунд. Вован заступается за Коляна у гаражей. Санька узнаёт отца с другой стороны. Имя сына и родство взяты из выпущенного пилота. Следующая серия по сценарию — «Очередь за хлебом», где Вован отдаёт хлеб младшей сестре Натьке.
 
-[Монтажный план](handoff/ep02_workprint.json) содержит тайминг реплик и 14 планов. Фирменную заставку первого выпуска открывает новый титр. Русские субтитры и временные голоса служат для просмотра черновика. Кадры в Blender начинаются с 1.
+[Монтажный план](handoff/ep02_workprint.json) содержит тайминг реплик и 18 планов. Фирменную заставку первого выпуска открывает новый титр. Русские субтитры и временные голоса служат для просмотра черновика. Кадры в Blender начинаются с 1.
 
     python scripts/mix_ep02_preview.py --work out/ep02_lot --synthesize
     blender -b --factory-startup --python scripts/build_ep02.py -- --output out/ep02_lot/episode_02.blend --font C:/Windows/Fonts/arialbd.ttf --lipsync out/ep02_lot/guide_lipsync.json --review out/ep02_lot/review --frames out/ep02_lot/frames --scale 75 --samples 10
@@ -85,12 +85,16 @@ python scripts/build_audio.py
 
 ## Финальный монтаж второй серии
 
-Готовый выпуск «Разборка на пустыре» — [out/episode_02_final.mp4](out/episode_02_final.mp4). Сцена и фотопланы сводятся в исходных 1080 × 1920, 30 кадров/с. Все девять персонажей используют деформирующие скелеты. Колян и Вован держатся за руки с 1186-го до 1296-го кадра.
+Готовый выпуск «Разборка на пустыре» — [out/episode_02_final.mp4](out/episode_02_final.mp4). Сцена и фотопланы сводятся в исходных 1080 × 1920, 30 кадров/с. Все девять персонажей используют деформирующие скелеты. Колян отходит с траектории падения, подходит сзади и поддерживает Вована двумя руками под плечи. Штанины соединяются общим швом и поясом на тазовой кости.
 
-[Четыре монтажные вставки](handoff/ep02_inserts.json) привязаны к кадрам Blender, начиная с 1. Оригиналы находятся в assets/ep02/inserts, контрольные кадры из готового файла — в [assets/previews/final_ep02](assets/previews/final_ep02). Если фотография пропала или повреждена, сборка сообщает об этом, оставляет на её месте исходную анимацию и пропускает соответствующий звуковой акцент. Временная русская озвучка сохранена в assets/ep02/takes. Сведение из этих дублей работает без синтезатора речи.
+[Четыре монтажные вставки](handoff/ep02_inserts.json) привязаны к кадрам Blender, начиная с 1. Оригиналы находятся в assets/ep02/inserts, контрольные кадры из готового файла — в [assets/previews/final_ep02](assets/previews/final_ep02). Если фотография пропала или повреждена, сборка сообщает об этом, оставляет на её месте исходную анимацию и пропускает соответствующий звуковой акцент. Финальные дубли Google AI сохранены в assets/ep02/gemini. В первом выпуске Санька записан как seryoga голосом Iapetus, Димон — Puck, Вован — Orus, рассказчик — Charon. Новый голос Коляна — Achird. Первые девять дублей второй серии записаны основной моделью пилота, остальные шесть — его запасной моделью Gemini с теми же настройками голосов. Черновые дубли Windows остаются в assets/ep02/takes. Сборка из сохранённых дублей работает офлайн.
 
-    python scripts/mix_ep02_preview.py --work out/ep02_cast_v2
-    blender -b --factory-startup --python-exit-code 1 --python scripts/build_ep02.py -- --output out/ep02_cast_v2/episode_02.blend --font C:/Windows/Fonts/arialbd.ttf --lipsync out/ep02_cast_v2/guide_lipsync.json --frames out/ep02_cast_v2/frames --scale 100 --samples 10
-    python scripts/finish_ep02.py --work out/ep02_cast_v2
+    python scripts/mix_ep02_preview.py --work out/ep02_master
+    blender -b --factory-startup --python-exit-code 1 --python scripts/build_ep02.py -- --output out/ep02_master/episode_02.blend --font C:/Windows/Fonts/arialbd.ttf --lipsync out/ep02_master/guide_lipsync.json --frames out/ep02_master/frames --scale 100 --samples 10
+    python scripts/finish_ep02.py --work out/ep02_master
+
+Посадку брюк, пересечения при падении, обе точки опоры при подъёме и значения двух форм рта можно проверить в сохранённой сцене.
+
+    blender -b out/ep02_master/episode_02.blend --python-exit-code 1 --python scripts/check_ep02_performance.py -- --lipsync out/ep02_master/guide_lipsync.json --report out/ep02_master/pose_audit.json
 
 На других системах укажите путь к установленному шрифту с кириллицей. Финальная сборка проверяет длительность обеих дорожек и параметры изображения, затем извлекает четыре контрольных кадра из экспортированного MP4.

@@ -93,48 +93,68 @@ def main():
         width = end-start-.10
         path = work / "takes" / f"line_{i:02}.wav"
         if not path.is_file():
-            path = ROOT / "assets/ep02/takes" / path.name
-        take = decode(path)
+            path = ROOT / "assets/ep02/gemini" / path.name
+        take = decode(path,"highpass=f=78").copy()
         active = np.flatnonzero(np.abs(take) > .006)
-        if active.size == 0:
+        if not active.size:
             raise ValueError(f"Silent voice take: {path}")
-        # Keep the entire utterance, using a little extra time before accelerating it.
-        trim_a = max(0, active[0]-1200)/RATE
-        trim_b = min(len(take), active[-1]+2200)/RATE
-        tempo = max(1.0, (trim_b-trim_a)/width)
-        if tempo > 1.28:
-            print(f"Guide cue {i+1}: consider shortening the line ({tempo:.2f}x).")
-        chain = f"atrim=start={trim_a}:end={trim_b},atempo={tempo},highpass=f=85"
-        if line["speaker"] == "tape":
-            chain += ",highpass=f=260,lowpass=f=3100,aecho=0.8:0.6:32:0.15"
-        spoken = decode(path, chain).copy()
+        spoken=take[max(0,active[0]-960):active[-1]+1600]
+        if len(spoken)>width*RATE:
+            # Shorten only genuine pauses first, keeping the attacks and breaths.
+            hop=RATE//100
+            blocks=spoken[:len(spoken)//hop*hop].reshape(-1,hop)
+            quiet=np.sqrt((blocks**2).mean(axis=1))<.004
+            edges=np.diff(np.r_[False,quiet,False].astype(int))
+            keep=np.ones(len(spoken),dtype=bool)
+            for left,right in zip(np.flatnonzero(edges==1),np.flatnonzero(edges==-1)):
+                if right-left>=22:keep[(left+7)*hop:(right-7)*hop]=False
+            spoken=spoken[keep]
+        tempo=max(1.,len(spoken)/(RATE*width))
+        if tempo>1.26:raise ValueError(f"Retake or extend cue {i}, tempo {tempo:.2f}")
+        if tempo>1.001:
+            pcm=subprocess.run(["ffmpeg","-v","error","-f","f32le","-ar",str(RATE),"-ac","1","-i","pipe:0",
+                "-af",f"atempo={tempo}","-f","f32le","pipe:1"],input=spoken.astype("<f4").tobytes(),
+                stdout=subprocess.PIPE,check=True).stdout
+            spoken=np.frombuffer(pcm,dtype="<f4").copy()
         spoken *= .48 / max(.05, np.max(np.abs(spoken)))
         fade = min(320, len(spoken)//2)
         spoken[-fade:] *= np.linspace(1, 0, fade)
         place(voice, spoken, start, 1)
         actual_end = min(plan["seconds"], start+len(spoken)/RATE+.18)
-        events.append(f"Dialogue: 0,{stamp(start)},{stamp(max(actual_end,end))},Guide,,0,0,0,,"
+        following=min((cue["start"] for cue in plan["dialogue"] if cue["start"]>start),default=plan["seconds"])
+        caption_end=min(following,max(actual_end,end))
+        events.append(f"Dialogue: 0,{stamp(start)},{stamp(caption_end)},Guide,,0,0,0,,"
                       + guide_text(line["text"]))
         keys = lips.setdefault(line["speaker"], [])
         keys.append([round(start*30),0,0])
         for sample in range(0,len(spoken),RATE//30):
             batch = spoken[sample:sample+RATE//30]
             rms = float(np.sqrt(np.mean(batch**2)))
-            opened = max(0, min(.82, (rms-.010)*6.8))
-            keys.append([round((start+sample/RATE)*30)+1, round(opened,3), round(opened*.31,3)])
+            opened = max(0,min(.94,(rms-.005)*8.8))
+            power=abs(np.fft.rfft(batch*np.hanning(len(batch)),n=2048))**2
+            low=power[12:46].sum()
+            bright=power[57:154].sum()
+            rounded=opened*np.clip((low/(low+bright+1e-10)-.38)*1.25,0,.81)
+            keys.append([round((start+sample/RATE)*30)+1, round(opened,3), round(float(rounded),3)])
         keys.append([round((start+len(spoken)/RATE)*30)+2,0,0])
     rng = np.random.default_rng(1979)
     wind=decode(ROOT/"audio/sfx/sfx_courtyard_wind.wav","highpass=f=70,lowpass=f=2400")
     bed+=np.resize(wind,length)*(.035/max(.02,float(np.max(np.abs(wind)))))
     chord=decode(ROOT/"audio/sfx/sfx_guitar_chords.wav","lowpass=f=1300")[:int(1.7*RATE)]
     place(bed,chord*np.linspace(1,0,len(chord))**2,.12,.19)
-    for at, duration, level, frequency in ((.08,.12,.08,470), (4.11,.22,.07,64),
-            (15.08,.27,.055,320), (34.87,.27,.09,92), (36.14,.33,.14,60),
-            (38.84,.38,.07,110), (41.26,.24,.055,95), (53.68,.17,.08,280)):
-        t = np.arange(round(duration*RATE))/RATE
-        rolloff = np.exp(-3.7*t/duration) * np.minimum(1,t/.008)
-        wobble = np.sin(2*math.pi*(frequency*t - (frequency*.20/duration)*t*t))
-        place(bed, (wobble*.68+rng.normal(0,.27,len(t)))*rolloff, at, level)
+    # On-location Foley: cloth contact, the landing, a shoe scuff and the lift.
+    for frame, duration, level, low in ((1051,.115,.25,132),(1069,.26,.18,69),
+            (1127,.14,.065,105),(1154,.14,.06,110),(1187,.15,.035,175),(1271,.17,.05,110)):
+        t=np.arange(round(duration*RATE))/RATE
+        noise=rng.normal(0,1,len(t))
+        mid=np.convolve(noise,np.ones(10)/10,mode="same")
+        thump=np.sin(2*np.pi*(low*t-40*t*t))*np.exp(-t*23)
+        body=(.5*thump+1.55*mid)*np.exp(-t*4/duration)*np.minimum(1,t/.003)
+        place(bed,body,(frame-1)/30,level)
+    for frame in (827,844):
+        t=np.arange(1800)/RATE
+        crack=rng.normal(0,1,len(t))*np.exp(-190*t)*np.minimum(1,t/.002)
+        place(bed,crack,(frame-1)/30,.035)
     t = np.arange(length)/RATE
     drone = (np.sin(2*math.pi*49.0*t)+.47*np.sin(2*math.pi*73.42*t))*.016
     bed += drone*np.clip((t-13)/5,0,1)*np.clip((plan["seconds"]-t)/2,0,1)

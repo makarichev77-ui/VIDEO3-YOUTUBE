@@ -1,0 +1,47 @@
+{
+  "episode": "Разборка на пустыре",
+  "master_sha256": "ec243cab7b8ab403b3bae6c18ab86fc76435b0a178de69f6dfdd6b7cc52db9ba",
+  "video": {
+    "size": [
+      1080,
+      1920
+    ],
+    "fps": 30,
+    "frames": 1650,
+    "seconds": 55
+  },
+  "audio": {
+    "codec": "AAC",
+    "channels": 2,
+    "sample_rate": 48000,
+    "integrated_lufs": -15.33,
+    "true_peak_dbtp": -1.39,
+    "speech_cues": 15,
+    "phone_tone_over_background_db_at_14_49": 17.3
+  },
+  "blender": {
+    "closed_trousers_and_pelvic_rigs": 9,
+    "checked_frames": [
+      1036,
+      1348
+    ],
+    "body_intersections": [],
+    "impact_intersections": [],
+    "both_palms_to_shoulder_joint_m": [
+      0.06449174446448239,
+      0.08847334282350462
+    ],
+    "checked_mouth_values": 1780,
+    "maximum_mouth_error": 9.870529171784881e-08
+  },
+  "joint_review": {
+    "model": "gemini-3.5-flash",
+    "requested_fps": 5,
+    "proxy_size": [
+      450,
+      800
+    ],
+    "seconds": 55,
+    "observations": "В финальном просмотре различимы четыре фотографии, телефонный сигнал, семечки, удар в лицо и подъём под плечи. Дальняя кисть частично скрыта телом. Артикуляция стилизована, открытие челюсти и округление губ следуют речевой огибающей и спектру."
+  }
+}

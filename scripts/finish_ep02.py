@@ -10,7 +10,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
-from PIL import Image, ImageOps
+from PIL import Image, ImageOps, ImageFilter, ImageDraw
 
 from assemble_ep02_preview import ROOT, assemble
 
@@ -77,10 +77,25 @@ def make_frames(source,destination,shots,count):
                 shutil.copyfile(src,dst)
             continue
         plate = still_frame(active[shot["key"]],shot,frame)
-        blend = min(1.,(frame-shot["first"]+1)/5,(shot["last"]-frame+1)/6)
-        if blend < 1:
+        entry=shot["entry"]
+        length={"left":8,"right":11,"bottom":9,"top":7}[entry]
+        since=frame-shot["first"]+1
+        to_cut=shot["last"]-frame
+        if since<length or to_cut<4:
             with Image.open(src) as original:
-                plate = Image.blend(original.convert("RGB").resize(SIZE),plate,blend*blend*(3-2*blend))
+                scene=original.convert("RGB").resize(SIZE)
+            if since<length:
+                t=since/length
+                remaining=(1-t)**2.4
+                dx=round(({"left":-1,"right":1}.get(entry,0))*SIZE[0]*remaining)
+                dy=round(({"top":-1,"bottom":1}.get(entry,0))*SIZE[1]*remaining)
+                layer=scene.copy()
+                layer.paste(plate,(dx,dy))
+                mask=Image.new("L",SIZE,0)
+                ImageDraw.Draw(mask).rectangle((dx,dy,dx+SIZE[0]-1,dy+SIZE[1]-1),fill=255)
+                plate=Image.composite(layer,scene,mask.filter(ImageFilter.GaussianBlur(6)))
+            else:
+                plate=Image.blend(scene,plate,(to_cut+1)/5)
         plate.save(dst,quality=96,subsampling=0)
     return active.keys()
 
@@ -96,20 +111,25 @@ def add_accents(source,output,shots,active):
         if shot["key"] not in active:
             continue
         kind=shot["sound"]
-        t=np.arange(int(rate*.47))/rate
-        noise=rng.normal(0,1,len(t))
-        soft=np.convolve(noise,np.ones(10)/10,mode="same")
-        if kind=="flutter":
-            signal=soft*sum(np.exp(-((t-at)/.026)**2) for at in (.045,.15,.25))
-        elif kind=="wire":
-            signal=(np.sin(2*np.pi*148*t)+.25*np.sin(2*np.pi*398*t))*np.exp(-13*t)
-        elif kind=="case":
-            signal=(soft+.35*np.sin(2*np.pi*620*t))*(np.exp(-95*t)+.62*np.exp(-((t-.054)/.009)**2))
+        if kind=="street":
+            continue
+        if kind=="telephone":
+            # A thin, distant handset answering the pigeon gag, after the reveal.
+            t=np.arange(int(rate*2.18))/rate
+            envelope=np.zeros_like(t)
+            for onset,length in ((.23,.38),(1.76,.36)):
+                local=t-onset
+                envelope+=np.clip(local/.012,0,1)*np.clip((length-local)/.03,0,1)
+            signal=(np.sin(2*np.pi*425*t)+.34*np.sin(2*np.pi*850*t)+.12*np.sin(2*np.pi*1275*t))*envelope
+            gain=.121
         else:
-            signal=(soft+.18*np.sin(2*np.pi*102*t))*np.exp(-19*t)
-        signal*=np.minimum(1,t/.004)*np.minimum(1,(t[-1]-t)/.014)
-        signal*=.041/max(.05,np.max(np.abs(signal)))
-        start=round((shot["first"]-1)*rate/FPS)
+            t=np.arange(int(rate*.12))/rate
+            noise=rng.normal(0,1,len(t))
+            signal=np.convolve(noise,np.ones(7)/7,"same")*(np.exp(-110*t)+.45*np.exp(-((t-.036)/.007)**2))
+            signal*=np.minimum(1,t/.002)
+            gain=.023
+        signal*=gain/max(.05,np.max(np.abs(signal)))
+        start=round((shot["first"]+9)/FPS*rate)
         mix[start:start+len(t)] += signal[:,None]*np.array([.88,1.0])
     with wave.open(str(output),"wb") as wav:
         wav.setparams((2,2,rate,0,"NONE","not compressed"))
@@ -118,7 +138,8 @@ def add_accents(source,output,shots,active):
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--work",type=Path,default=ROOT/"out/ep02_cast_v2")
+    parser.add_argument("--work",type=Path,default=ROOT/"out/ep02_master")
+    parser.add_argument("--frames",type=Path,help="Rendered frames directory; defaults to frames inside the work directory")
     parser.add_argument("--output",type=Path,default=ROOT/"out/episode_02_final.mp4")
     args=parser.parse_args()
     work=args.work.resolve()
@@ -128,7 +149,7 @@ def main():
     count=plan["seconds"]*plan["fps"]
     with tempfile.TemporaryDirectory(dir=work,prefix="ep02_edit_") as tmp:
         tmp=Path(tmp)
-        active=make_frames(work/"frames",tmp,shots,count)
+        active=make_frames(args.frames.resolve() if args.frames else work/"frames",tmp,shots,count)
         add_accents(work/"guide_mix.wav",tmp/"final_mix.wav",shots,active)
         assemble(work,output,tmp,tmp/"final_mix.wav",release=True)
     review=ROOT/"assets/previews/final_ep02"
