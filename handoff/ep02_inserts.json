@@ -1,0 +1,6 @@
+[
+  {"key":"pigeon","file":"ep02_insert_01_pigeon.jpg","first":384,"last":439,"zoom":[1.10,1.31],"focus":[[0.51,0.54],[0.61,0.67]],"sound":"flutter","cue":"Голубя лови. Почта быстрее."},
+  {"key":"billboard","file":"ep02_insert_02_billboard.jpg","first":466,"last":525,"zoom":[1.40,1.64],"focus":[[0.34,0.49],[0.28,0.49]],"sound":"wire","cue":"У гаражей зажали Коляна."},
+  {"key":"vhs_tapes","file":"ep02_insert_03_vhs_tapes.jpg","first":624,"last":686,"zoom":[1.10,1.27],"focus":[[0.48,0.60],[0.62,0.56]],"sound":"case","cue":"Три кассеты должен. С Терминатором."},
+  {"key":"cracked_phone","file":"ep02_insert_04_cracked_phone.jpg","first":1082,"last":1113,"zoom":[1.34,1.16],"focus":[[0.54,0.65],[0.49,0.58]],"sound":"grit","cue":"После падения, перед криком «Вован!»."}
+]

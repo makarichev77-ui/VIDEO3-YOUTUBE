@@ -32,18 +32,18 @@ def angular_box(draw, width, height, cut, fill, offset=(0, 0)):
 
 
 @cache
-def opening_title():
+def opening_title(episode="01", name="Не включать"):
     width,height=850,430
     layer=Image.new("RGBA",(width,height))
     draw=ImageDraw.Draw(layer)
     angular_box(draw,244,54,10,LIME,offset=(2,4))
-    draw.text((124,31),"СЕРИЯ 01",font=typeface(35),fill=GRAPHITE,anchor="mm")
+    draw.text((124,31),f"СЕРИЯ {episode}",font=typeface(35),fill=GRAPHITE,anchor="mm")
     draw.text((2,108),"ЭХО",font=typeface(175),fill=PAPER,anchor="lt",
               stroke_width=2,stroke_fill=(*GRAPHITE,202))
     draw.text((5,270),"СПАЛЬНЫХ РАЙОНОВ",font=typeface(65),fill=PAPER,anchor="lt",
               stroke_width=1,stroke_fill=(*GRAPHITE,185))
     draw.line(((5,364),(63,364)),fill=LIME,width=5)
-    draw.text((80,363),"«Не включать»",font=typeface(38),fill=PAPER,anchor="lm")
+    draw.text((80,363),f"«{name}»",font=typeface(38),fill=PAPER,anchor="lm")
     return layer
 
 
@@ -58,13 +58,13 @@ def opening_shade():
     return tile.resize((1080,1920),Image.Resampling.BICUBIC)
 
 
-def composite_opening(canvas, frame):
+def composite_opening(canvas, frame, episode="01", name="Не включать"):
     remaining=OPENING_FRAMES-5-frame
     opacity=min(1.,remaining/OPENING_FADE)
     if opacity<=0:
         return
     shade=opening_shade()
-    title=opening_title()
+    title=opening_title(episode,name)
     if opacity<1:
         shade=shade.copy()
         title=title.copy()
