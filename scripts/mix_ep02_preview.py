@@ -107,7 +107,9 @@ def main():
             edges=np.diff(np.r_[False,quiet,False].astype(int))
             keep=np.ones(len(spoken),dtype=bool)
             for left,right in zip(np.flatnonzero(edges==1),np.flatnonzero(edges==-1)):
-                if right-left>=22:keep[(left+7)*hop:(right-7)*hop]=False
+                retain=round(line.get("pause_hold_ms",140)/10)
+                if right-left>=max(22,retain+3):
+                    keep[(left+retain//2)*hop:(right-(retain-retain//2))*hop]=False
             spoken=spoken[keep]
         tempo=max(1.,len(spoken)/(RATE*width))
         if tempo>1.26:raise ValueError(f"Retake or extend cue {i}, tempo {tempo:.2f}")
@@ -119,6 +121,7 @@ def main():
         spoken *= .48 / max(.05, np.max(np.abs(spoken)))
         fade = min(320, len(spoken)//2)
         spoken[-fade:] *= np.linspace(1, 0, fade)
+        spoken*=10**(line.get("mix_gain_db",0)/20)
         place(voice, spoken, start, 1)
         actual_end = min(plan["seconds"], start+len(spoken)/RATE+.18)
         following=min((cue["start"] for cue in plan["dialogue"] if cue["start"]>start),default=plan["seconds"])
@@ -179,7 +182,7 @@ Style: Guide,Arial,49,&H00FFFAEF,&H00FFFFFF,&H00211913,&H90151412,-1,0,0,0,100,1
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     next_title=plan["next_episode"]
-    events.append(f"Dialogue: 1,{stamp(53.42)},{stamp(plan['seconds'])},Guide,,0,0,0,,"
+    events.append(f"Dialogue: 1,{stamp(53.84)},{stamp(plan['seconds'])},Guide,,0,0,0,,"
                   +r"{\an8\pos(540,235)\fad(180,0)\fs39}СЕРИЯ 03\N"
                   +r"{\fs58}"+next_title)
     (work/"guide.ass").write_text(header+"\n".join(events)+"\n", encoding="utf-8")

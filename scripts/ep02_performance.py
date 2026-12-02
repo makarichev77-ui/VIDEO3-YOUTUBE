@@ -104,6 +104,13 @@ def perform(stage,people):
             p=f*.032+i
             actor.head.rotation_euler=(.050*sin(p*.73)+(.14*beat(f,1125,1175,1240,1315) if i==3 else 0),
                 .035*sin(p*.56),.13*sin(p*.48))
+            if i==0:
+                # The admission lands with his gaze on the ground. He looks
+                # back to his father as the second thought arrives.
+                shame=beat(f,1357,1390,1453,1493)
+                pride=beat(f,1491,1525,1603,1630)
+                actor.head.rotation_euler.x+=.165*shame-.048*pride
+                actor.head.rotation_euler.z-=.105*shame
             if i==3:
                 support=beat(f,1110,1172,1300,1340)
                 actor.head.rotation_euler.x-=.20*support

@@ -152,16 +152,22 @@
       "text": "Колян, ты цел? Ну и ладно."
     },
     {
-      "start": 45.5,
-      "end": 49.05,
+      "start": 45.15,
+      "end": 49.47,
       "speaker": "sanka",
-      "text": "Я с ним вчера из-за кроссовок поругался."
+      "text": "Блин… Я ж вчера с ним из-за кроссовок поругался.",
+      "direction": "Native Russian, the same young adult male. Close, dry, intimate. You have just seen your father at your own age stand up for his friend. You admit to your best friend what you did yesterday. A quiet, almost swallowed «Блин», a short caught breath, then say the rest in one unhurried conversational thought. On «из-за кроссовок» you realise how petty it sounds. Let the voice fall at the end. Sincere shame, no comedy, no crying. About four seconds.",
+      "pause_hold_ms": 240,
+      "mix_gain_db": -1.7
     },
     {
-      "start": 50.1,
-      "end": 53.35,
+      "start": 49.87,
+      "end": 53.73,
       "speaker": "sanka",
-      "text": "А он в моём возрасте вот так за друзей вставал."
+      "text": "А он в мои годы… вот так за друзей вставал.",
+      "direction": "Native Russian, same young adult male continuing his confession to his friend at low volume. You are still embarrassed but suddenly proud of your dad. Say «А он в мои годы» softly, leave a small thinking pause, then the voice warms and steadies on «за друзей». A gentle touch on «вот так» as if pointing at what you saw. Let «вставал» land quietly. Personal discovery, not a speech. Dry conversational take, around three and a half seconds.",
+      "pause_hold_ms": 390,
+      "mix_gain_db": -0.9
     },
     {
       "start": 33.05,

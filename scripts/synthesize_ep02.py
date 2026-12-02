@@ -9,7 +9,9 @@ ROOT=Path(__file__).resolve().parents[1]
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--pilot-fallback',action='store_true',help='Use the second TTS model used in episode one')
-    fallback=parser.parse_args().pilot_fallback
+    parser.add_argument('--retake',type=int,choices=range(15),nargs='+',help='Re-record only the selected zero-based cues')
+    args=parser.parse_args()
+    fallback=args.pilot_fallback
     pilot=json.loads((ROOT/'audio/episode_01_dialogue.json').read_text('utf-8'))
     plan=json.loads((ROOT/'handoff/ep02_workprint.json').read_text('utf-8'))
     cast={**pilot['cast'],'sanka':pilot['cast']['seryoga'],
@@ -20,18 +22,22 @@ def main():
     for i,cue in enumerate(plan['dialogue']):
         name=f'line_{i:02}'
         path=dest/(name+'.wav')
-        if path.exists():continue
+        if args.retake is not None and i not in args.retake:continue
+        if path.exists() and args.retake is None:continue
+        voice=cast[cue['speaker']].copy()
+        if 'direction' in cue:
+            voice['style']=cue['direction']
         line={'id':name,'text':cue['text']}
         try:
             if fallback:
-                audio,duration=record_pcm('gemini-3.1-flash-tts-preview',line,cast[cue['speaker']],key)
+                audio,duration=record_pcm('gemini-3.1-flash-tts-preview',line,voice,key)
             else:
-                audio,duration=record(pilot['model'],line,cast[cue['speaker']],key)
+                audio,duration=record(pilot['model'],line,voice,key)
         except RuntimeError as err:
             if fallback:raise
             fallback='per day' in str(err).lower()
             print(f'{name}: primary model unavailable: {err}',flush=True)
-            audio,duration=record_pcm('gemini-3.1-flash-tts-preview',line,cast[cue['speaker']],key)
+            audio,duration=record_pcm('gemini-3.1-flash-tts-preview',line,voice,key)
         temp=path.with_suffix('.tmp')
         temp.write_bytes(audio)
         temp.replace(path)
