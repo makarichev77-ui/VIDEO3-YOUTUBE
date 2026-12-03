@@ -49,31 +49,38 @@ def narration(i, duration):
 def sound():
     mix = np.zeros(PLAN["seconds"] * RATE)
     captions = []
-    lips = {}
+    lips = {speaker: np.zeros((TOTAL, 2)) for speaker in {line[2] for line in PLAN["dialogue"]}}
     for i, (start,end,speaker,text) in enumerate(PLAN["dialogue"]):
         take = narration(i,end-start)
         place(mix,take,start,1)
-        keys = lips.setdefault(speaker,[])
-        frame = round(start*FPS)+1
-        keys.append([frame-1,0,0])
         stride = RATE//FPS
-        for offset in range(0,len(take),stride):
-            strength = min(1.,6.15*float(np.sqrt(np.mean(take[offset:offset+stride]**2))))
-            keys.append([frame+offset//stride,strength,.27*strength])
-        keys.append([keys[-1][0]+1,0,0])
+        offset = round(start*RATE)
+        first = offset//stride
+        last = min(TOTAL,(offset+len(take)+stride-1)//stride)
+        local=np.zeros((last-first)*stride)
+        at=offset-first*stride
+        local[at:at+len(take)]=take
+        chunks=local.reshape(-1,stride)
+        energy=np.sqrt(np.mean(chunks**2,axis=1))
+        smooth=np.convolve(np.pad(energy,1),(0.22,0.56,0.22),mode="valid")
+        shape=np.where(energy>.010,np.clip(.10+6.6*smooth,.16,1.),0.)
+        lips[speaker][first:last,0]=shape
+        lips[speaker][first:last,1]=.25*shape
         captions.append((start,min(end,start+len(take)/RATE+.22),guide_text(text)))
     # Short physical accents. Keep the sustained background silent under the speech.
     for effect,when,level,maximum in (
         ("sfx_garage_clank.wav",.12,.022,.28),
         ("sfx_window_jar.wav",7.01,.018,.16),
-        ("sfx_cassette_pencil.wav",49.07,.037,.27)):
+        ("sfx_garage_clank.wav",36.62,.022,.16),
+        ("sfx_cassette_pencil.wav",51.70,.037,.25)):
         wavelet=decode(ROOT/"audio/sfx"/effect,"highpass=f=165,lowpass=f=6600")[:round(RATE*maximum)].copy()
         wavelet*=np.hanning(len(wavelet))/max(.05,np.max(abs(wavelet)))
         place(mix,wavelet,when,level)
     with wave.open(str(WORK/"mix.wav"),"wb") as stream:
         stream.setparams((1,2,RATE,0,"NONE","not compressed"))
         stream.writeframes((np.clip(mix,-.97,.97)*32767).astype("<i2").tobytes())
-    (WORK/"mouth.json").write_text(json.dumps(lips),"utf8")
+    (WORK/"mouth.json").write_text(json.dumps({role: [[frame,round(a,4),round(b,4)]
+        for frame,(a,b) in enumerate(values,1)] for role,values in lips.items()}),"utf8")
     header="""[Script Info]
 ScriptType: v4.00+
 PlayResX: 540
@@ -101,7 +108,7 @@ def assemble():
         raise FileNotFoundError("Render the full frame sequence before assembling.")
     temp=WORK/"encode.mp4"
     color=("curves=master='0/.012 .23/.192 .56/.578 1/.98':red='0/.004 .40/.36 .80/.83 1/1':"
-           "blue='0/.029 .36/.39 .77/.74 1/.96',eq=saturation=1.04,"
+           "blue='0/.029 .36/.39 .77/.74 1/.96',eq=saturation=1.08,"
            "noise=alls=4:allf=t+u,vignette=PI/9,ass=subs.ass")
     with subprocess.Popen(["ffmpeg","-v","error","-y","-f","image2pipe","-c:v","mjpeg",
                            "-framerate",str(FPS),"-i","pipe:0","-i","mix.wav","-vf",color,
@@ -169,6 +176,11 @@ def review():
             "repeated_frames":repeats,"black_frames":black,"audio":"AAC 48 kHz mono","integrated_lufs":lufs,
             "true_peak_dbtp":peak,"voice_cues":len(correlation),"min_audio_correlation":round(min(correlation),4),
             "photo_cutaways":stills,"sha256":digest}
+    lip_report=WORK/"lips_check.json"
+    if lip_report.is_file():
+        lip_sync=json.loads(lip_report.read_text("utf8"))
+        if lip_sync["frames_checked"]==TOTAL:
+            result["blender_lip_sync"]=lip_sync
     (ROOT/"handoff/ep04_master_review.json").write_text(json.dumps(result,indent=2)+"\n","utf8")
 
 

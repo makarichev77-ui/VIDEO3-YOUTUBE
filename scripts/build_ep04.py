@@ -16,6 +16,7 @@ from ep02_performance import beat, ramp
 from ep02_rig import Performer
 from ep03_costumes import winter_costume
 from ep03_queue import dress_queue
+from ep04_detail import hoodie
 from ep04_school import carousel, classroom, courtyard, school
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -26,25 +27,28 @@ TOTAL=PLAN["fps"]*PLAN["seconds"]
 # Every path has a separate location and point of interest, both in world space.
 SHOTS=[
     (1,"Карусель во дворе",31,(2.82,-4.40,1.30),(.80,.0,.94),(2.28,-3.39,1.43),(.79,.04,1.13)),
-    (114,"Димон у парапета",44,(-2.20,-3.70,1.52),(-1.88,-.80,1.52),(-2.36,-3.16,1.53),(-1.88,-.80,1.55)),
+    (79,"Кассета у Саньки",48,(-.03,-2.80,1.48),(-.86,-.87,1.54),(-.06,-2.63,1.55),(-.87,-.86,1.55)),
+    (148,"Димон у парапета",44,(-2.20,-3.70,1.52),(-1.88,-.80,1.52),(-2.36,-3.16,1.53),(-1.88,-.80,1.55)),
     (202,"Меловая крошка",55,(-.59,-2.69,1.21),(-.28,-1.91,.73),(-.48,-2.54,1.17),(-.27,-1.91,.73)),
     (274,"Санька замечает школу",51,(-.01,-2.66,1.52),(-.85,-.87,1.56),(-.02,-2.30,1.58),(-.85,-.87,1.59)),
     (405,"Фасад и свет в окне",37,(-3.30,-1.04,1.84),(-1.46,5.48,2.14),(-2.67,.20,2.13),(-1.58,5.46,2.15)),
     (470,"Вован над чертежом",45,(24.73,-.60,1.52),(25.12,.52,1.47),(24.53,-.42,1.55),(25.11,.58,1.51)),
     (632,"Чертёж и карандаш",50,(25.39,1.11,1.50),(25.09,1.66,.794),(25.30,1.21,1.43),(25.12,1.62,.80)),
-    (749,"Димон видит карандаш",44,(-2.56,-3.29,1.50),(-1.76,-.81,1.55),(-2.65,-3.03,1.53),(-1.77,-.81,1.56)),
-    (805,"Тёплый кинескоп",48,(25.47,1.08,1.50),(25.81,3.30,1.39),(25.52,1.64,1.47),(25.80,3.30,1.36)),
+    (750,"Димон предлагает взять карандаш",44,(-2.56,-3.29,1.50),(-1.76,-.81,1.55),(-2.65,-3.03,1.53),(-1.77,-.81,1.56)),
+    (783,"Санька просит не высовываться",53,(-.14,-2.63,1.58),(-.87,-.86,1.55),(-.21,-2.35,1.59),(-.86,-.85,1.54)),
+    (831,"Тёплый кинескоп",48,(25.47,1.08,1.50),(25.81,3.30,1.39),(25.52,1.64,1.47),(25.80,3.30,1.36)),
     (934,"Санька одёргивает друга",55,(-.07,-2.63,1.60),(-.85,-.85,1.59),(-.12,-2.37,1.54),(-.82,-.84,1.61)),
-    (988,"Вован собирается выйти",40,(24.23,-.52,1.61),(25.13,.53,1.39),(24.34,-.40,1.64),(25.17,.54,1.42)),
-    (1115,"Приоткрытая дверь кабинета",37,(29.22,.31,1.60),(30.18,2.91,1.70),(29.50,.65,1.61),(30.21,2.92,1.68)),
-    (1190,"Минута у двери",40,(-2.71,-3.40,1.49),(-1.50,-.81,1.38),(-2.43,-3.20,1.52),(-1.39,-.81,1.45)),
-    (1303,"Камера поднимается над крышей",26,(-11,-9,4.3),(-1.4,4.8,2.9),(-10.2,-6.8,9.3),(-.9,5.9,3.35)),
-    (1482,"Санька и кассета",52,(-.14,-2.61,1.53),(-.92,-.9,1.45),(-.22,-2.27,1.49),(-.89,-.88,1.39)),
-    (1530,"Лента в кармане",60,(-.57,-1.80,1.25),(-.77,-1.02,1.06),(-.59,-1.62,1.20),(-.77,-1.03,1.06)),
+    (990,"Вован собирается выйти",33,(24.88,-.80,1.56),(25.31,.62,1.49),(24.84,-.61,1.59),(25.49,.73,1.49)),
+    (1115,"Приоткрытая дверь кабинета",42,(45.68,.64,1.52),(44.97,2.82,1.42),(45.51,.84,1.55),(44.99,2.85,1.41)),
+    (1165,"Димон говорит тихо",49,(-2.42,-3.16,1.50),(-1.89,-.75,1.56),(-2.31,-2.90,1.54),(-1.86,-.75,1.56)),
+    (1281,"Санька решается",53,(-.23,-2.75,1.49),(-.84,-.86,1.54),(-.34,-2.29,1.53),(-.86,-.86,1.58)),
+    (1388,"Камера поднимается над крышей",26,(-11,-9,4.3),(-1.4,4.8,2.9),(-10.2,-6.8,9.3),(-.9,5.9,3.35)),
+    (1471,"Димон замечает движение",39,(-2.42,-3.28,1.59),(-1.45,-.80,1.39),(-2.20,-3.05,1.55),(-1.37,-.82,1.41)),
+    (1548,"Лента в кармане худи",58,(-.64,-1.73,1.24),(-.88,-1.06,1.00),(-.65,-1.62,1.19),(-.89,-1.07,1.024)),
 ]
 
 
-def add_cast(s):
+def add_cast(s,font):
     mouths=json.loads((WORK/"mouth.json").read_text("utf8"))
     def speech(head,role):
         role={"seryoga":"sanka"}.get(role,role)
@@ -64,45 +68,25 @@ def add_cast(s):
         winter_costume(s,rig,i)
         dress_queue(s,rig,i)
         actors.append(rig)
-    jacket=actors[0].head.parent
-    cassette=s.pivot("Кассета / верх кармана",(.112,-.157,1.055),jacket)
-    plastic=material("Кассета Вована / корпус","554744")
-    tape=material("Синяя изолента","2265a8")
-    s.box((0,0,0),(.125,.043,.051),plastic,parent=cassette)
-    s.box((-.039,-.021,.001),(.027,.006,.054),tape,parent=cassette)
-    thread=material("Край кармана у Саньки","a36352",weather=22)
-    pocket=s.box((.112,-.174,1.033),(.151,.022,.031),thread,parent=jacket,name="Устье кармана")
-    cover=pocket.modifiers.new("Закруглённый край кармана","BEVEL")
-    cover.width=.007
-    cover.segments=2
-    for dx in (-.023,.022):
-        s.tube((dx,-.024,.007),(dx,-.028,.007),.011,tape,sides=12,parent=cassette)
-        reel=s.pivot("Бобина у кармана",(dx,-.030,.007),cassette)
-        s.box((.004,0,.002),(.012,.002,.003),plastic,parent=reel)
-        for f in (1,1471,1500,1530,1560):
-            reel.rotation_euler.y=.15*max(f-1471,0)
-            reel.keyframe_insert(data_path="rotation_euler",frame=f)
-    for f,angle in ((1,0),(1452,0),(1468,.05),(1488,-.13),(1504,.12),(1517,-.09),(1538,0),(1552,.07),(1560,-.02)):
-        cassette.rotation_euler.y=angle
-        cassette.keyframe_insert(data_path="rotation_euler",frame=f)
+    hoodie(s,actors[0],font,TOTAL)
     for i,rig in enumerate(actors):
         for f in sorted({1,TOTAL,*range(1,TOTAL+1,7)}):
             t=f*.031+i*1.89
             speaking=sum(beat(f,round(a*30)-5,round(a*30)+9,round(b*30)-10,round(b*30)+7)
                          for a,b,who,_ in PLAN["dialogue"] if who==("sanka","dimon","vovan")[i])
             notice=beat(f,300,340,399,458) if i==0 else 0
-            react=beat(f,1450,1488,1531,1562) if i==0 else 0
-            leave=ramp(f,1073,1118) if i==2 else 0
+            react=beat(f,1495,1526,1582,1624) if i==0 else 0
+            leave=ramp(f,1074,1136) if i==2 else 0
             glance=beat(f,1070,1086,1121,1134) if i==2 else 0
             lean=.025+.044*speaking
-            rig.torso(Vector((.017*sin(t*.71)+.24*leave,.012*cos(t*.57)+.043*leave,.906+.009*cos(t*.82)+.012*sin(pi*leave))),
+            rig.torso(Vector((.017*sin(t*.71)+.42*leave,.012*cos(t*.57)+.043*leave,.906+.009*cos(t*.82)+.012*sin(pi*leave))),
                       lean,.038*sin(t*.72),.064*sin(t*.45),f)
             rig.head.rotation_euler=(.036*cos(t*.51)+.21*notice+.19*react,
                                      .027*sin(t*.59),.075*cos(t*.43)-.48*notice-.57*glance)
             rig.head.keyframe_insert(data_path="rotation_euler",frame=f)
             for sign in (-1,1):
-                step=(ramp(f,1073,1096) if sign==1 else ramp(f,1097,1118)) if i==2 else 0
-                rig.limb(sign,False,Vector((sign*.144+.24*step,sign*.028+.043*step,.094+.047*sin(pi*step))),Vector((sign*.15,-1,0)),Quaternion(),f)
+                step=(ramp(f,1073,1101) if sign==1 else ramp(f,1102,1136)) if i==2 else 0
+                rig.limb(sign,False,Vector((sign*.144+.42*step,sign*.028+.043*step,.094+.047*sin(pi*step))),Vector((sign*.15,-1,0)),Quaternion(),f)
                 rest=Vector((sign*.293,-.118,.915+.021*sin(t*.7)))
                 angle=.05 if i==2 else .20
                 if sign==1:
@@ -129,7 +113,7 @@ def main():
     scene.eevee.taa_render_samples=12
     scene.world=bpy.data.worlds.new("Синие сумерки")
     scene.world.use_nodes=True
-    scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.105,.171,.29,1)
+    scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.102,.153,.245,1)
     scene.world.node_tree.nodes["Background"].inputs[1].default_value=.58
     scene.view_settings.view_transform="AgX"
     scene.render.resolution_x=1080
@@ -149,8 +133,9 @@ def main():
     classroom(s,font)
     s.light("Отсвет сумерек","AREA",(-3,-8,7),(-1,0,1.4),"b5caff",500,7)
     s.light("Последнее солнце","SUN",(-1,3,7),(-3,-3,1),"a9c8f7",1.14,.11)
+    s.light("Контровой свет на лицах","AREA",(-2.2,.96,2.95),(-1.5,-.9,1.24),"ffbb80",76,1.64)
     s.light("Свет первого этажа","AREA",(-1.80,5.24,2.15),(-1.35,1.0,.2),"ffd398",124,2.9)
-    add_cast(s)
+    add_cast(s,font)
     for i,(first,label,lens,eye,aim,end_eye,end_aim) in enumerate(SHOTS):
         last=SHOTS[i+1][0]-1 if i+1<len(SHOTS) else TOTAL
         poses=[]
@@ -159,7 +144,14 @@ def main():
             ease=.65*t+.35*t*t*(3-2*t)
             poses.append((f,Vector(eye).lerp(Vector(end_eye),ease),Vector(aim).lerp(Vector(end_aim),ease)))
         cam=s.camera(f"{i+1:02d} · {label}",lens,poses)
-        if i==0: scene.camera=cam
+        if first in (632,831,1115,1548):
+            cam.data.dof.use_dof=True
+            cam.data.dof.aperture_fstop=5.6 if first!=1548 else 4.5
+            for f,at,target in (poses[0],poses[-1]):
+                cam.data.dof.focus_distance=(target-at).length
+                cam.data.dof.keyframe_insert(data_path="focus_distance",frame=f)
+        if i==0:
+            scene.camera=cam
     s.finish()
     scene.frame_set(1)
     editor=scene.sequence_editor_create()

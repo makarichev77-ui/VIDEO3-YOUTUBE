@@ -4,7 +4,8 @@ from pathlib import Path
 from random import Random
 
 import bpy
-from ep01_geometry import material, textured_material
+from ep01_geometry import material
+from ep04_detail import door, glazing, rounded_box
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS = ROOT / "assets/ep04/blender"
@@ -184,21 +185,37 @@ def classroom(s,font):
     cedar=material("Очиненная древесина","c59968")
     graphite=material("Грифель","353132",metal=.13)
     rubber=material("Серый ластик","bfb1a5",weather=16)
-    glass=material("Синий свет окна","6b90b2",glow=.36)
+    ceiling=material("Потолок класса / побелка","b3ae9a",weather=11)
+    beam=material("Потемневший карниз","817d68",weather=25)
+    s.box((x,1.94,3.187),(8.2,5.63,.092),ceiling)
+    s.box((x,3.568,3.10),(8.16,.093,.083),beam)
+    for dx in (-3.81,3.81):
+        s.box((x+dx,1.89,3.105),(.131,3.41,.10),beam)
+    fixture=material("Потолочные плафоны","f8dfa9",glow=.85)
+    for dx in (-1.63,.42,2.44):
+        rounded_box(s,"Потолочный школьный плафон",(x+dx,2.18,3.117),(.69,.164,.042),fixture,.011)
     s.box((x,2,-.061),(8,9,.12),floor)
     for i in range(32):
         s.box((x-4+i*.25,1.91,.001),(.003,8.9,.003),timber)
-    for j in range(4):
-        l=x-4+2*j
-        s.box((l+1,4.49,1.59),(2,.21,3.18),cement)
-        front(s,"Облупившаяся стена",l,l+2,4.381,.02,3.15,plaster)
-    # Thick frame, bevel strips, mullions and deep recess of the TV window.
-    s.box((x+.77,3.69,1.88),(2.12,.122,1.54),glass)
-    for dx in (-1.05,0,1.05):
-        s.box((x+.77+dx,3.57,1.88),(.075,.24,1.61),sill)
-    for z in (1.08,1.99,2.67):
-        s.box((x+.77,3.56,z),(2.23,.29,.085),sill)
-    s.box((x+.77,3.44,1.05),(2.35,.55,.09),cement)
+    # Break the classroom wall into reveals around the window and the exit.
+    for left,right,lo,hi in (
+        (x-4,x-.30,.02,3.15),(x+1.85,x+1.95,.02,3.15),(x+2.94,x+4,.02,3.15),
+        (x-.30,x+1.85,.02,1.08),(x-.30,x+1.85,2.65,3.15),
+        (x+1.95,x+2.94,2.15,3.15)):
+        s.box(((left+right)/2,3.74,(lo+hi)/2),(right-left,.278,hi-lo),cement)
+        front(s,"Облупившаяся стена",left,right,3.596,lo,hi,plaster,
+              ((0,hi/3.15),(.85,hi/3.15),(.85,lo/3.15),(0,lo/3.15)))
+    glazing(s,x+.77,front)
+    classroom_exit=door(s,font,x+2.445,3.55,-.045)
+    for frame,angle in ((1,-.045),(1075,-.045),(1108,-.81),(1165,-.76),(1620,-.76)):
+        classroom_exit.rotation_euler.z=angle
+        classroom_exit.keyframe_insert(data_path="rotation_euler",frame=frame)
+    # A lit return wall closes the view behind the open leaves and joins the ceiling.
+    s.box((x+2.90,4.84,1.57),(2.54,.18,3.14),cement)
+    front(s,"Стена за дверью класса",x+1.63,x+4.17,4.746,.02,3.13,plaster)
+    s.box((x+2.97,4.12,3.083),(2.40,1.48,.15),ceiling)
+    s.box((x+2.51,4.36,1.29),(1.43,.14,2.57),sill)
+    s.light("Полоса света у двери класса","AREA",(x+2.37,3.89,2.10),(x+1.9,1.88,.5),"ffc48a",131,1.17)
     s.box((x+.81,3.41,.671),(1.65,.46,.39),sill)
     for j in range(18):
         s.tube((x+.02+.089*j,3.17,.54),(x+.02+.089*j,3.17,.83),.016,cement)
@@ -233,13 +250,31 @@ def classroom(s,font):
         s.loft("Шестигранный профиль",[(0,0,a,r0,r0),(0,0,b,r1,r1)],mat,sides=6,parent=axis)
     s.text("Клеймо карандаша","КОНСТРУКТОР 2М",font,graphite,(0,0,.0063),.12,size=.008,depth=.00002,parent=pencil)
     crt(s,x+.80)
-    corridor(s,x+5,font,plaster,sill,cement)
+    corridor(s,x+20,font,plaster,sill,cement)
     s.light("Свет от окна класса","AREA",(x+.93,3.25,2.45),(x,.9,1),"b9d1ff",105,2.2)
+    drifting_dust(s,x)
     s.light("Потолочный свет класса","AREA",(x-.35,.65,2.90),(x,1.6,.65),"ffd19b",166,2.2)
+
+
+def drifting_dust(s,x):
+    rng=Random(519)
+    mat=material("Пылинки в оконном свете","fee0b2",glow=.22)
+    group=s.pivot("Движение пылинок в луче",(x,.80,1.52))
+    for k in range(24):
+        at=(rng.uniform(-1.25,1.60),rng.uniform(.24,2.1),rng.uniform(-.41,.84))
+        radius=rng.uniform(.0015,.0039)
+        s.oval(at,(radius,radius,radius),mat,parent=group,sides=6)
+    for f,dx,dz in ((1,0,0),(480,.027,.063),(870,-.013,.16),(1250,.048,.22),(1620,.10,.26)):
+        group.location=(x+dx,.80,1.52+dz)
+        group.keyframe_insert(data_path="location",frame=f)
 
 
 def crt(s,x):
     photo=image_mat("Маска и рекламный свет кинескопа",4,.95)
+    emitter=photo.node_tree.nodes.get("Principled BSDF").inputs["Emission Strength"]
+    for frame,intensity in ((1,.93),(815,.93),(845,.90),(849,1.02),(852,.96),(895,.93),(903,1.05),(911,.93),(1620,.93)):
+        emitter.default_value=intensity
+        emitter.keyframe_insert(data_path="default_value",frame=frame)
     plastic=material("Графитовый кожух кинескопа","33363c",weather=30)
     feet=material("Чёрная резина","202938")
     y,z=3.36,1.36
@@ -278,17 +313,22 @@ def corridor(s,x,font,plaster,sill,cement):
     s.box((x,2.84,.010),(2.30,6.9,.062),cement)
     for z in (.12,2.6):
         s.box((x+.888,.13,z),(.083,5.91,.06),sill)
-    s.box((x,3.05,1.45),(1.98,.12,2.94),sill)
-    glow_strip=material("Свет в проёме класса","ffbd68",glow=1.6)
-    opening=material("Тень внутри кабинета","41474b")
-    s.box((x,2.955,1.08),(1.10,.041,2.16),opening)
-    door=s.pivot("Створка, приоткрытая в коридор",(x-.52,2.92,0))
-    door.rotation_euler.z=-.66
-    s.box((.48,0,1.06),(.96,.052,2.13),cement,parent=door)
-    s.box((.85,-.040,.99),(.103,.027,.037),sill,parent=door)
-    s.box((x+.48,2.922,1.09),(.019,.011,2.12),glow_strip)
-
-    glow=material("Лампа школьного коридора","ffd696",glow=2.1)
-    s.box((x,2.26,2.83),(.78,.28,.05),glow)
-    s.text("Номер кабинета","ЧЕРЧЕНИЕ",font,glow,(x,2.886,2.36),.79,size=.12,wall=True)
-    s.light("Дежурный свет коридора","AREA",(x,2.26,2.75),(x,.6,.35),"ffd79e",108,1.10)
+    for left,right,lo,hi in ((x-1.10,x-.51,.02,2.98),(x+.51,x+1.10,.02,2.98),
+                             (x-.51,x+.51,2.16,2.98)):
+        s.box(((left+right)/2,3.09,(lo+hi)/2),(right-left,.18,hi-lo),cement)
+        front(s,"Передняя стена коридора",left,right,2.99,lo,hi,plaster,
+              ((.05,hi/2.98),(.83,hi/2.98),(.83,lo/2.98),(.05,lo/2.98)))
+    door(s,font,x,2.95,-.94,placard=True)
+    s.box((x,3.86,.015),(1.92,1.63,.042),sill)
+    s.box((x,4.58,1.36),(1.82,.129,2.72),cement)
+    front(s,"Потёртая стена за дверью",x-.91,x+.91,4.509,.02,2.72,plaster)
+    seat=material("Старая лавка у класса","8b6246",weather=30)
+    for z in (.40,.72):
+        rounded_box(s,"Лавка за открытой дверью",(x+.34,4.38,z),(1.16,.26,.055),seat,.008)
+    for dx in (.06,.64):
+        s.box((x+dx,4.36,.196),(.049,.21,.38),sill)
+    s.box((x+.41,4.485,1.31),(.49,.026,.29),sill)
+    glow=material("Молочное стекло светильника","ffd696",glow=1.5)
+    rounded_box(s,"Потолочный школьный светильник",(x,2.30,2.83),(.78,.28,.05),glow,.021)
+    s.light("Свет в классной комнате","AREA",(x+.31,3.63,2.35),(x,2.57,.86),"ffc382",201,1.01)
+    s.light("Дежурный свет коридора","AREA",(x-.34,1.32,2.45),(x,2.94,1.35),"d0def0",92,1.37)

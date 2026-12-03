@@ -24,7 +24,7 @@ def main():
         if args.cues and i not in args.cues or not args.cues and output.exists():
             continue
         actor = dict(cast[speaker])
-        actor["style"] += " Natural spoken Russian, close and unhurried. Speak only the line. In a cold empty school at dusk. Keep it precise, with no background sound."
+        actor["style"] += " " + PLAN.get("directions", {}).get(str(i), "Natural spoken Russian, close and unhurried. Speak only the line. Keep it precise, with no background sound.")
         cue = {"id": str(i), "text": words}
         if not use_preview:
             try:

@@ -1,16 +1,16 @@
 {
-  "duration_seconds": 52,
+  "duration_seconds": 54,
   "fps": 30,
   "width": 1080,
   "height": 1920,
-  "frames": 1560,
+  "frames": 1620,
   "repeated_frames": 0,
   "black_frames": 0,
   "audio": "AAC 48 kHz mono",
-  "integrated_lufs": -17.8,
-  "true_peak_dbtp": -1.8,
+  "integrated_lufs": -18.2,
+  "true_peak_dbtp": -1.4,
   "voice_cues": 10,
-  "min_audio_correlation": 0.9943,
+  "min_audio_correlation": 0.9916,
   "photo_cutaways": {
     "ep04_insert_01_rusty_carousel.jpg": {
       "frame": 39,
@@ -29,9 +29,19 @@
       "score": 0.9972
     },
     "ep04_insert_05_school_roof_plan.jpg": {
-      "frame": 1435,
-      "score": 0.9935
+      "frame": 1444,
+      "score": 0.9934
     }
   },
-  "sha256": "454146eefe7f1477a6c8bba47f7b9fe3de013f03a08610842ae6d0058b64043a"
+  "sha256": "52118a0569928ab09d2958a875892d7361befe9783e15a4ed97508f381f8c960",
+  "blender_lip_sync": {
+    "frames_checked": 1620,
+    "mouth_frames_by_speaker": {
+      "sanka": 446,
+      "dimon": 292,
+      "vovan": 165
+    },
+    "unexpected_mouth_movements": 0,
+    "overlapping_speakers": 0
+  }
 }
