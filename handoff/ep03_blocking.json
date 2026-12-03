@@ -10,7 +10,7 @@
       "from": [
         -6.9,
         -2.95,
-        1.30
+        1.3
       ],
       "look": [
         -4.25,
@@ -30,7 +30,7 @@
     },
     {
       "frame": 133,
-      "action": "Димон ищет доставку",
+      "action": "Димон указывает на окошко",
       "lens": 48,
       "from": [
         -2.63,
@@ -80,27 +80,27 @@
     },
     {
       "frame": 373,
-      "action": "Хлебный ларёк",
-      "lens": 32,
+      "action": "Магнитофон в окошке",
+      "lens": 41,
       "from": [
-        -1.35,
-        -4.85,
-        1.65
+        1.52,
+        -0.65,
+        1.58
       ],
       "look": [
-        -0.11,
-        0.84,
-        2.1
+        0.88,
+        0.75,
+        1.27
       ],
       "to": [
-        -1.04,
-        -4.67,
-        1.78
+        1.42,
+        -0.57,
+        1.54
       ],
       "endLook": [
-        -0.04,
-        0.84,
-        2.1
+        0.88,
+        0.75,
+        1.26
       ]
     },
     {
@@ -130,7 +130,7 @@
     },
     {
       "frame": 571,
-      "action": "Последний батон",
+      "action": "Последняя буханка",
       "lens": 46,
       "from": [
         0.03,
@@ -204,38 +204,54 @@
       ]
     },
     {
-      "frame": 913,
-      "action": "Живот выдаёт Вована",
-      "lens": 35,
-      "from": [
-        -0.04,
-        -2.31,
-        1.19
-      ],
-      "look": [
-        -0.34,
-        -0.03,
-        1.09
-      ],
-      "to": [
-        -0.05,
-        -2.48,
-        1.32
-      ],
-      "endLook": [
-        -0.24,
-        -0.03,
-        1.32
-      ]
-    },
-    {
       "frame": 961,
       "action": "Натька поднимает глаза на брата",
       "lens": 52,
-      "from": [-0.40, -1.60, 1.31],
-      "look": [0.47, -0.07, 1.23],
-      "to": [-0.38, -1.54, 1.32],
-      "endLook": [0.47, -0.07, 1.25]
+      "from": [
+        -0.4,
+        -1.6,
+        1.31
+      ],
+      "look": [
+        0.47,
+        -0.07,
+        1.23
+      ],
+      "to": [
+        -0.38,
+        -1.54,
+        1.32
+      ],
+      "endLook": [
+        0.47,
+        -0.07,
+        1.25
+      ]
+    },
+    {
+      "frame": 1014,
+      "action": "Натька делит буханку поровну",
+      "lens": 48,
+      "from": [
+        0.16,
+        -1.34,
+        1.36
+      ],
+      "look": [
+        0.28,
+        -0.38,
+        1.08
+      ],
+      "to": [
+        0.15,
+        -1.31,
+        1.34
+      ],
+      "endLook": [
+        0.28,
+        -0.38,
+        1.07
+      ]
     },
     {
       "frame": 1051,
@@ -263,117 +279,277 @@
       ]
     },
     {
-      "frame": 1234,
-      "action": "Что осталось в руках отца",
-      "lens": 39,
+      "frame": 1246,
+      "action": "Изолента и голос с плёнки",
+      "lens": 55,
       "from": [
-        -0.25,
-        -2.62,
-        1.66
+        0.66,
+        -0.13,
+        1.38
       ],
       "look": [
-        -0.02,
-        -0.26,
-        1.17
+        0.89,
+        0.74,
+        1.26
       ],
       "to": [
-        -0.25,
-        -2.96,
-        1.69
+        0.72,
+        -0.06,
+        1.36
       ],
       "endLook": [
-        -0.02,
-        -0.17,
-        1.29
+        0.89,
+        0.74,
+        1.26
       ]
     },
     {
-      "frame": 1393,
-      "action": "Окна над ларьком",
-      "lens": 29,
+      "frame": 1450,
+      "action": "Димон ищет взгляд Саньки",
+      "lens": 31,
       "from": [
-        -0.9,
-        -4.7,
-        2
+        -2.85,
+        -3.96,
+        1.71
       ],
       "look": [
-        -0.18,
-        0.3,
-        1.42
+        -2.5,
+        -0.35,
+        1.51
       ],
       "to": [
-        -3.75,
-        -9.6,
-        8
+        -2.72,
+        -3.74,
+        1.68
       ],
       "endLook": [
-        0.15,
-        5.9,
-        4.2
+        -2.48,
+        -0.35,
+        1.54
+      ]
+    },
+    {
+      "frame": 1556,
+      "action": "Ответ Саньки",
+      "lens": 55,
+      "from": [
+        -1.6,
+        -2.14,
+        1.63
+      ],
+      "look": [
+        -1.93,
+        -0.42,
+        1.62
+      ],
+      "to": [
+        -1.62,
+        -2.1,
+        1.63
+      ],
+      "endLook": [
+        -1.93,
+        -0.42,
+        1.62
       ]
     }
   ],
   "dialogue": [
     {
-      "start": 1,
-      "end": 3.8,
+      "start": 0.12,
+      "end": 3.98,
       "speaker": "neighbor",
-      "text": "За хлебом? За мной будете."
+      "text": "Вовка! Ты за хлеб кассету оставил?",
+      "direction": "Across the queue, startled concern. Let the question land."
     },
     {
-      "start": 4.65,
-      "end": 8.62,
+      "start": 4.2,
+      "end": 8.35,
       "speaker": "dimon",
-      "text": "Сань, а доставку тут заказать можно?"
+      "text": "Кассету? Сань, глянь на окошко.",
+      "direction": "A friend quietly elbowing another friend, curious, not announcing."
     },
     {
-      "start": 9.05,
-      "end": 12.25,
+      "start": 8.95,
+      "end": 12.95,
       "speaker": "sanka",
-      "text": "Можно. Вот руками и доставишь."
+      "text": "Синяя изолента… У бати такая же.",
+      "direction": "Recognizes something, under his breath, with a small hesitation."
     },
     {
-      "start": 15.8,
-      "end": 18.86,
+      "start": 13.1,
+      "end": 17.55,
       "speaker": "vovan",
-      "text": "Нать, держи. Только за пазуху, пока тёплый."
+      "text": "Тёть Зин, до пятницы. И не стирайте там ничего, ладно?",
+      "direction": "Trying to sound grown up while asking for a favour; embarrassed at the end."
     },
     {
-      "start": 23,
-      "end": 25.55,
+      "start": 18.5,
+      "end": 22.3,
+      "speaker": "vovan",
+      "text": "Наташ, выбирай. С какой стороны вкуснее?",
+      "direction": "A small smile to distract his little sister, easy and tender."
+    },
+    {
+      "start": 22.85,
+      "end": 26.05,
       "speaker": "natka",
-      "text": "Вов, а ты чего себе не взял?"
+      "text": "А ты что будешь, серединку нюхать?",
+      "direction": "Quick affectionate teasing; younger sister sees through her brother."
     },
     {
       "start": 26.35,
-      "end": 29.8,
+      "end": 30.5,
       "speaker": "vovan",
-      "text": "Я в школе ел. Две тарелки."
+      "text": "Мне этот край. Видишь? Где корки больше.",
+      "direction": "Points to the smallest piece, trying to sound casually picky."
     },
     {
-      "start": 33,
-      "end": 34.8,
+      "start": 31.64,
+      "end": 35.88,
       "speaker": "natka",
-      "text": "Две, говоришь?"
+      "text": "Ну конечно. Это ж мой любимый. Пополам!",
+      "direction": "Half offended, half laughing, firm on the last word."
     },
     {
-      "start": 35.65,
-      "end": 40.5,
+      "start": 36.01,
+      "end": 42.45,
       "speaker": "sanka",
-      "text": "А я вчера батин суп в раковину вылил."
+      "text": "Дим, я сам эту изоленту намотал. Уже после того, как батя её порвал.",
+      "direction": "Slow dawning recognition. Talk to the guy beside you, no dramatic narration."
     },
     {
-      "start": 42,
-      "end": 46.25,
-      "speaker": "sanka",
-      "text": "Он ещё спросил, добавки мне налить?"
+      "start": 42.7,
+      "end": 47.55,
+      "speaker": "tape",
+      "text": "Димон. Если услышишь мой голос… не переворачивай кассету.",
+      "direction": "Same Sanka, recorded alone. Measured urgent warning to one close friend, never shout."
     },
     {
-      "start": 49.45,
-      "end": 53.35,
+      "start": 49,
+      "end": 51.25,
+      "speaker": "dimon",
+      "text": "Сань… Ты это сейчас сказал?",
+      "direction": "A stunned intimate question, soft."
+    },
+    {
+      "start": 52,
+      "end": 54.85,
       "speaker": "sanka",
-      "text": "Домой вернусь — сам ему сварю."
+      "text": "Я рот не открывал.",
+      "direction": "Shaken, quiet and very plain."
     }
   ],
-  "rumble_seconds": 31.1
+  "photo_cuts": [
+    {
+      "photo": "Weathered_kiosk_in_winter_twilight_ecbb74e5_2K.jpg",
+      "frames": [
+        1,
+        68
+      ],
+      "start_view": [
+        1.025,
+        0.5,
+        0.506
+      ],
+      "end_view": [
+        1.115,
+        0.523,
+        0.54
+      ],
+      "blend_frames": [
+        0,
+        6
+      ],
+      "action": "1999. Общий план «Лакомки», вопрос Зины переходит на очередь."
+    },
+    {
+      "photo": "Tea_box_and_steaming_tea_74b83158_2K.jpg",
+      "frames": [
+        507,
+        562
+      ],
+      "start_view": [
+        1.11,
+        0.47,
+        0.544
+      ],
+      "end_view": [
+        1.03,
+        0.49,
+        0.513
+      ],
+      "blend_frames": [
+        5,
+        4
+      ],
+      "action": "Стакан горячего чая у ларька. Пауза между просьбой Вована и его обращением к Натьке."
+    },
+    {
+      "photo": "Holding_rye_bread_in_mittens_b69ad04d_2K.jpg",
+      "frames": [
+        827,
+        905
+      ],
+      "start_view": [
+        1.055,
+        0.5,
+        0.518
+      ],
+      "end_view": [
+        1.188,
+        0.532,
+        0.552
+      ],
+      "blend_frames": [
+        4,
+        6
+      ],
+      "action": "«Где корки больше». Деталь тёмной корки перед решением Натьки."
+    },
+    {
+      "photo": "Pink_thermal_backpack_in_snow_b6f9fafb_2K.jpg",
+      "frames": [
+        1147,
+        1192
+      ],
+      "start_view": [
+        1.07,
+        0.473,
+        0.522
+      ],
+      "end_view": [
+        1.13,
+        0.513,
+        0.551
+      ],
+      "blend_frames": [
+        3,
+        0
+      ],
+      "action": "Воспоминание Саньки. Сумка доставки в знакомом дворе в 2026-м."
+    },
+    {
+      "photo": "Sushi_box_on_wooden_windowsill_a5687a28_2K.jpg",
+      "frames": [
+        1193,
+        1246
+      ],
+      "start_view": [
+        1.17,
+        0.54,
+        0.56
+      ],
+      "end_view": [
+        1.075,
+        0.524,
+        0.536
+      ],
+      "blend_frames": [
+        0,
+        4
+      ],
+      "action": "То же воспоминание, уже у окна дома. Возврат к кассете в ларьке."
+    }
+  ]
 }

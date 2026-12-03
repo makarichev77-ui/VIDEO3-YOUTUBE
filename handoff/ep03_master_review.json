@@ -1,0 +1,39 @@
+{
+  "file": "episode_03_final.mp4",
+  "sha256": "d80336499467cea472533a9b1072484b78446d0cf33b6684f0cdd3172308dc56",
+  "size_bytes": 63041011,
+  "width": 1080,
+  "height": 1920,
+  "fps": 30,
+  "frames": 1650,
+  "duration_seconds": 55,
+  "adjacent_identical_decoded_frames_135x240": 0,
+  "black_frames": 0,
+  "audio": "AAC 48 kHz mono",
+  "integrated_lufs": -17.2,
+  "true_peak_dbtp": -1.2,
+  "speech_cues_checked": 12,
+  "lowest_zero_lag_audio_correlation": 0.9844,
+  "photo_cutaways": {
+    "Weathered_kiosk_in_winter_twilight_ecbb74e5_2K.jpg": {
+      "frame": 34,
+      "picture_correlation": 0.9917
+    },
+    "Tea_box_and_steaming_tea_74b83158_2K.jpg": {
+      "frame": 534,
+      "picture_correlation": 0.9942
+    },
+    "Holding_rye_bread_in_mittens_b69ad04d_2K.jpg": {
+      "frame": 866,
+      "picture_correlation": 0.9927
+    },
+    "Pink_thermal_backpack_in_snow_b6f9fafb_2K.jpg": {
+      "frame": 1169,
+      "picture_correlation": 0.9954
+    },
+    "Sushi_box_on_wooden_windowsill_a5687a28_2K.jpg": {
+      "frame": 1219,
+      "picture_correlation": 0.994
+    }
+  }
+}

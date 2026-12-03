@@ -15,7 +15,9 @@ from ep01_geometry import Set, material
 from ep02_performance import ramp, beat
 from ep02_rig import Performer
 from ep03_kiosk import winter
+from ep03_bread import share_offset
 from ep03_costumes import winter_costume
+from ep03_queue import dress_queue
 
 ROOT=Path(__file__).resolve().parents[1]
 PLAN=json.loads((ROOT/"handoff/ep03_blocking.json").read_text("utf8"))
@@ -27,6 +29,8 @@ CAST=[
     ("Натька","natka",(.49,-.05,0),-.95,.77,("dfad92","ae7969","614235","aa4145","e1a593","514d5c")),
     ("Тётя Зина","neighbor",(-4.05,.08,0),.85,.94,("cd9d86","aa7768","71605b","5c606d","c5b5a2","524c4a")),
     ("Покупатель","extra",(-5.0,.38,0),1.02,1.04,("bc947b","976c62","52443c","556057","989284","47454c")),
+    ("Почтальон","extra",(-5.84,.18,0),1.28,.97,("d0ab90","996655","553425","465c7a","b09274","484952")),
+    ("Дворник","extra",(-6.47,.73,0),1.17,1.02,("c4977b","cf9a79","504744","8b6140","63594b","4c545a")),
 ]
 
 
@@ -48,14 +52,17 @@ def cast(s):
     styles=ep01_faces.STYLES
     styles["Натька"]=replace(styles["Санька"],actor="natka",jaw=.89,mouth=.90,blinks=(311,701,989,1441))
     styles["Покупатель"]=replace(styles["Молодой Вован"],actor="extra",blinks=(122,386,809,1202))
+    for extra in ("Почтальон","Дворник"):
+        styles[extra]=replace(styles["Покупатель"],blinks=(93,293,831,1210))
     actors=[]
     for i,(name,role,pos,yaw,scale,colors) in enumerate(CAST):
         if i in (0,1,2,4):
             styles[name]=replace(styles[name],blinks=tuple(110+i*34+k*283 for k in range(6)))
-        actor=Performer(s,name,pos,yaw,colors,hat=i in (3,5))
+        actor=Performer(s,name,pos,yaw,colors,hat=i in (3,5,6,7))
         actor.obj.scale=(scale,)*3
         actors.append(actor)
         winter_costume(s,actor,i)
+        dress_queue(s,actor,i)
         if i==3:
             neck=actor.head.parent
             wool=material("Натькин горчичный шарф","d79e59")
@@ -78,12 +85,21 @@ def action(actors, bread):
             flinch=beat(f,932,948,970,1009) if i==2 else 0
             remember=beat(f,1062,1107,1363,1429) if i==0 else 0
             hip=Vector((.013*sin(phase*.37),.008*sin(phase*.43),.908+.005*cos(phase)))
+            waiting=i in (0,1,4,5,6,7)
+            step_start=33+11*i
+            first=ramp(f,step_start,step_start+21) if waiting else 0
+            second=ramp(f,step_start+22,step_start+45) if waiting else 0
+            hip.y-=.079*(first+second)
+            hip.z+=.013*sin(tau*.5*first)+.009*sin(tau*.5*second)
             actor.torso(hip,.028+.055*offer+.07*receive+.075*flinch,
                         .022*cos(phase*.56),.037*sin(phase*.52),f)
             actor.head.rotation_euler=(.035*sin(phase*.47)+.14*offer+.17*remember+.10*flinch,
                 .026*cos(phase*.59),.075*sin(phase*.35)-.24*beat(f,801,848,885,934)*(i==2))
+            if waiting:
+                actor.head.rotation_euler.z+=.32*beat(f,12+i*4,50+i*3,87+i*4,153+i*3)
+                actor.head.rotation_euler.y+=.072*sin(phase*.26+i)
             if i==3:
-                # Read the gift first. After the rumble, look back up at him,
+                # Follow the loaf first, then meet her brother's eyes,
                 # holding eye contact long enough for the short answer.
                 actor.head.rotation_euler.x+=.23*beat(f,520,568,656,710)
                 actor.head.rotation_euler.x-=.10*beat(f,698,738,789,826)
@@ -94,7 +110,8 @@ def action(actors, bread):
                 actor.head.rotation_euler.x+=.088*beat(f,895,924,978,1018)
             actor.head.keyframe_insert(data_path="rotation_euler",frame=f)
             for side in (-1,1):
-                actor.limb(side,False,Vector((side*.15,side*.039,.094)),Vector((side*.16,-1,0)),Quaternion(),f)
+                step=first if side==1 else second
+                actor.limb(side,False,Vector((side*.15,side*.039-.158*step,.094+.049*sin(tau*.5*step))),Vector((side*.16,-1,0)),Quaternion(),f)
                 rest=Vector((side*(.29+.012*sin(phase)), -.105+.016*cos(phase*.63),.92+.018*sin(phase*.7)))
                 if i==2 and side==-1:
                     rest.z=1.055
@@ -115,7 +132,7 @@ def action(actors, bread):
                     hand=Quaternion((1,0,0),-.29*offer)
                 if i==3:
                     # Place each hand on a different side of the bread, then lift.
-                    world=position+Vector((side*.081,-side*.120,.070))
+                    world=position+share_offset(side,f)+Vector((side*.081,-side*.120,.070))
                     local=actor.yaw.inverted()@(world-Vector(origin))/scale
                     target=rest.lerp(local,receive)
                     target.z+=.28*sin(tau*.5*receive)
@@ -162,6 +179,19 @@ def turnaround(actors):
     bpy.data.scenes.remove(studio)
 
 
+def camera_track(shot,end):
+    start=shot["frame"]
+    eye0,eye1=Vector(shot["from"]),Vector(shot["to"])
+    aim0,aim1=Vector(shot["look"]),Vector(shot["endLook"])
+    poses=[]
+    for f in sorted({*range(start,end,5),end}):
+        t=(f-start)/(end-start)
+        # Carry momentum through the cut; continuously solve the line of sight.
+        u=.64*t+.36*t*t*(3-2*t)
+        poses.append((f,eye0.lerp(eye1,u),aim0.lerp(aim1,u)))
+    return poses
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--font",type=Path,required=True)
@@ -174,20 +204,33 @@ def main():
     scene=bpy.context.scene
     scene.name="03 · Очередь за хлебом"
     scene.render.engine="BLENDER_EEVEE_NEXT" if bpy.app.version<(5,0,0) else "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples=12
-    scene.world=bpy.data.worlds.new("Морозное утро")
+    scene.eevee.taa_render_samples=16
+    scene.world=bpy.data.worlds.new("Зимние сумерки")
     scene.world.use_nodes=True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.24,.32,.44,1)
     scene.world.node_tree.nodes["Background"].inputs[1].default_value=.65
+    sky=scene.world.node_tree
+    tex=sky.nodes.new("ShaderNodeTexCoord")
+    axis=sky.nodes.new("ShaderNodeSeparateXYZ")
+    sky.links.new(tex.outputs["Generated"],axis.inputs[0])
+    altitude=sky.nodes.new("ShaderNodeMath")
+    altitude.operation="ABSOLUTE"
+    sky.links.new(axis.outputs["Z"],altitude.inputs[0])
+    colors=sky.nodes.new("ShaderNodeValToRGB")
+    colors.color_ramp.elements[0].color=(.24,.35,.50,1)
+    colors.color_ramp.elements[1].color=(.082,.16,.29,1)
+    colors.color_ramp.elements.new(.29).color=(.19,.29,.45,1)
+    sky.links.new(altitude.outputs[0],colors.inputs[0])
+    sky.links.new(colors.outputs[0],sky.nodes["Background"].inputs[0])
     scene.view_settings.view_transform="AgX"
     scene.render.resolution_x=1080
     scene.render.resolution_y=1920
-    scene.render.resolution_percentage=50
+    scene.render.resolution_percentage=100
     scene.render.fps=30
     scene.frame_start=1
     scene.frame_end=1650
     scene.render.image_settings.file_format="JPEG"
-    scene.render.image_settings.quality=91
+    scene.render.image_settings.quality=95
     font=bpy.data.fonts.load(str(args.font.resolve()))
     s=Set(scene,"Зима 1999 / очередь")
     bread=winter(s,font)
@@ -196,8 +239,7 @@ def main():
     shots=PLAN["shots"]
     for i,shot in enumerate(shots):
         end=shots[i+1]["frame"]-1 if i+1<len(shots) else 1650
-        cam=s.camera(f'{i+1:02d} · {shot["action"]}',shot["lens"],
-                     [(shot["frame"],shot["from"],shot["look"]),(end,shot["to"],shot["endLook"])])
+        cam=s.camera(f'{i+1:02d} · {shot["action"]}',shot["lens"], camera_track(shot,end))
         if shot["frame"] in (133,571,685,781,961,1051):
             focus=s.pivot("Фокус · "+shot["action"],shot["look"])
             focus.keyframe_insert(data_path="location",frame=shot["frame"])
@@ -210,14 +252,14 @@ def main():
             scene.camera=cam
     s.finish()
     scene.frame_set(1)
-    (WORK/"frames").mkdir(exist_ok=True,parents=True)
+    (WORK/"release_frames").mkdir(exist_ok=True,parents=True)
     asset=ROOT/"assets/ep03/episode_03.blend"
     asset.parent.mkdir(exist_ok=True,parents=True)
     editor=scene.sequence_editor_create()
     strips=editor.strips if hasattr(editor,"strips") else editor.sequences
-    strips.new_sound("Черновая речь и атмосфера",str(WORK/"guide.wav"),1,1)
+    strips.new_sound("Диалог / кассетная запись",str(WORK/"guide.wav"),1,1)
     scene.render.use_sequencer=False
-    scene.render.filepath="//../../out/ep03_base/frames/f_"
+    scene.render.filepath="//../../out/ep03_base/release_frames/f_"
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(asset),compress=True,relative_remap=False)
     if args.turns:
@@ -231,8 +273,8 @@ def main():
             scene.render.filepath=str(out/f"{index+1:02d}.jpg")
             bpy.ops.render.render(write_still=True)
     if args.render:
-        scene.render.filepath=str(WORK/"frames/f_")
-        scene.frame_step=2
+        scene.render.filepath=str(WORK/"release_frames/f_")
+        scene.frame_step=1
         bpy.ops.render.render(animation=True)
 
 

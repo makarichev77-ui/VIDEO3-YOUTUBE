@@ -26,7 +26,7 @@ def contact(name,paths,labels,cols,width,height):
     sheet.save(out/name,quality=92)
 
 
-names=["Санька","Димон","Вован","Натька","Тётя Зина","Покупатель"]
+names=["Санька","Димон","Вован","Натька","Тётя Зина","Покупатель","Почтальон","Дворник"]
 angles=["анфас","+90°","спина","−90°"]
 contact("cast.jpg",sorted((src/"turns").glob("actor*.png")),
         [f"{n} · {a}" for n in names for a in angles],4,180,212)

@@ -1,24 +1,24 @@
 """Winter bread kiosk, serving ledge and staggered blocks of flats."""
 from math import sin, cos
 from random import Random
-from ep01_geometry import material
+from ep01_geometry import material, textured_material
+from ep03_street import tape_deck, apartments, lane
+from ep03_bread import split_loaf
+from ep03_reference_props import rye_loaf, shop_skin
 
 
 def winter(s, font):
     rng = Random(31)
-    snow = material("Наст", "c0cccf", weather=4)
+    snow = material("Наст", "bbcbdc", weather=4)
     ice = material("Утоптанная тропа","90969b",weather=9)
     teal = material("Эмаль ларька","476263",weather=6)
     trim = material("Оконная рама","34514e")
-    enamel = material("Вывеска","254447")
     amber = material("Медовые буквы","ffdc94",glow=.55)
     wood = material("Столешница","997050",weather=4)
     back = material("Доска за прилавком","bd8b5e")
-    shadow = material("Сумрак в киоске","685851")
     glass = material("Стекло в сумерках","485467")
     flour = material("Бумага","e6cca2")
     crust = material("Хрустящая корочка","c98542",weather=6)
-    cuts = material("Мука в надрезах","eac18a")
     s.box((0,3,-.17),(90,110,.34),snow)
     s.oval((-1.9,-.08,.005),(5.4,1.08,.016),ice,sides=36)
     for i in range(63):
@@ -38,52 +38,45 @@ def winter(s, font):
     for z in (1.16,1.67):
         s.box((0,1.28,z),(2.78,.40,.047),back)
         for j in range(6):
-            s.oval((-1.11+j*.44,1.27,z+.11),(.181,.105,.086),crust,sides=14)
-    s.box((0,1.31,2.63),(3.88,1.20,.41),enamel)
-    s.text("Световые буквы","Л А К О М К А",font,amber,(0,.692,2.65),3.14,size=.36,wall=True)
-    s.box((0,1.87,2.88),(4.13,2.60,.14),snow)
+            x=-1.11+j*.44
+            if (j+round(z*4))%3==0:
+                s.loft("Формовой ржаной",[(x,1.27,z+h,rx,ry) for h,rx,ry in
+                       ((.022,.123,.078),(.090,.14,.088),(.14,.125,.082),(.157,.09,.062))],wood,sides=8)
+            else:
+                s.oval((x,1.27,z+.094),(.175,.105,.080),crust,sides=24)
+            if j in (0,3,5):
+                s.box((x,1.066,z-.003),(.19,.012,.070),flour)
+                s.text("Цена",("2-40","3-10","1-85")[j%3],font,trim,(x,1.057,z-.002),.164,size=.048,wall=True)
+    s.box((0,1.91,2.72),(3.86,2.44,.78),teal)
     s.box((0,1.02,1.01),(3.06,.87,.10),wood)
-    for x in (-1.73,1.72):
-        s.box((x,.787,1.61),(.28,.019,.37),flour)
-        s.text("Ценник","ХЛЕБ",font,enamel,(x,.769,1.65),.23,size=.065,wall=True)
     # Low packing table. Its top is the exact support plane for the hero loaf.
     s.box((0,-.415,.881),(1.13,.35,.044),wood)
     for x in (-.50,.50):
         for y in (-.54,-.29):
             s.box((x,y,.44),(.045,.045,.88),trim)
     s.box((0,.82,2.246),(2.65,.083,.045),amber)
-    lead=s.pivot("Последний батон / общая траектория",(0,0,0))
-    shell=s.loft("Низ и корочка",[(0,0,z,rx,ry) for z,rx,ry in
-           ((-.065,.114,.058),(-.054,.155,.072),(-.022,.171,.081),(.010,.168,.083),(.037,.155,.077),(.058,.132,.065),(.072,.091,.045))],
-           crust,sides=24,parent=lead)
-    # Conform each score to the actual triangulated crust, including the near side
-    # that the camera sees when Natka lifts it. The slit tapers at both ends.
-    from math import pi
-    from mathutils.bvhtree import BVHTree
-    from mathutils import Vector
-    surface=BVHTree.FromPolygons([v.co.copy() for v in shell.data.vertices],
-                                 [p.vertices[:] for p in shell.data.polygons])
-    toast=material("Подпечённый край надреза","a35e32")
-    for poly in shell.data.polygons:
-        poly.use_smooth=True
-    for cx in (-.082,0,.082):
-        for width,offset,mat in ((.013,.0007,toast),(.008,.0016,cuts)):
-            vertices=[]
-            for j in range(19):
-                t=j/18
-                y=-.058+.101*t
-                x=cx+(t-.5)*.045
-                for sign in (-1,1):
-                    edge=x+sign*width*(.015+.985*sin(pi*t)**.68)
-                    point,normal,_,_=surface.ray_cast(Vector((edge,y,.16)),Vector((0,0,-1)))
-                    vertices.append(point+offset*normal)
-            faces=[(j,j+1,j+3,j+2) for j in range(0,len(vertices)-2,2)]
-            s.mesh("Запечённый надрез",vertices,faces,mat,lead)
-    wall=[material("Панель "+str(i),c) for i,c in enumerate(("928686","738089","697888"))]
+    shop_skin(s)
+    tape_deck(s,font)
+    lane(s)
+    lead=s.pivot("Ржаная буханка / общая траектория",(0,0,0))
+    rye_loaf(s,lead)
+    split_loaf(s,lead)
+    wall=[material("Панель "+str(i),c,weather=3) for i,c in enumerate(("ae9480","a3a99f","808c90"))]
+    # Tiled in metres: individual brick courses keep a consistent size on the
+    # front, projecting balconies and side elevations.
+    brick=textured_material("Кирпич / соседняя пятиэтажка","assets/nanobanana/ep01/khrushchevka_brick.png",
+                            "a28c78",scale=(.54,.54,.54))
+    nodes=brick.node_tree.nodes
+    coords=next((n for n in nodes if n.type=="TEX_COORD"),None)
+    if coords:
+        mapping=next(n for n in nodes if n.type=="MAPPING")
+        brick.node_tree.links.new(coords.outputs["Object"],mapping.inputs["Vector"])
+    wall[0]=brick
     lamp=material("Кухни", "ffd6a2",glow=1.2)
     sill=material("Переплёты","4d5961")
     for i,(cx,y,width,h) in enumerate(((-7.8,8,11,7.6),(5,11,13,11.3),(-17,15,8,11),(14,20,10,14))):
         s.box((cx,y,h/2),(width,3.8,h),wall[i%3])
+        apartments(s,cx,y,width,h,i,snow,wall[i%3],font)
         s.box((cx,y,h+.03),(width+.16,3.94,.09),snow)
         for floor in range(int(h/1.82)):
             for bay in range(int(width/1.55)):
@@ -102,7 +95,7 @@ def winter(s, font):
             base=(x+.05,y,1.55+j*.21)
             tip=(x+cos(a)*(1.12-j*.05),y+sin(a)*.78,2.61+j*.19)
             s.tube(base,tip,.052,bark,end_radius=.012)
-    s.light("Мягкое небо","AREA",(-3,-5,6),(0,0,1),"d9e7ff",550,6)
-    s.light("Лампа в окошке","AREA",(.2,.62,2.32),(0,-.65,1.10),"ffbd78",190,1.45)
-    s.light("Низкое зимнее солнце","SUN",(-6,4,7),(0,0,0),"ffe1bc",2,.23)
+    s.light("Мягкое небо","AREA",(-3,-5,6),(0,0,1),"b6ceff",310,6)
+    s.light("Лампа в окошке","AREA",(.2,.62,2.32),(0,-.65,1.10),"ffc37e",190,1.6)
+    s.light("Низкое зимнее солнце","SUN",(-6,4,7),(0,0,0),"a9c5ec",1.24,.18)
     return lead

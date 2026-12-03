@@ -1,4 +1,4 @@
-"""Make offline scratch sound, timing captions, and the episode-three animatic."""
+"""Mix the recorded voices, derive mouth cues and encode episode three."""
 import argparse
 import json
 import subprocess
@@ -6,7 +6,8 @@ import wave
 from pathlib import Path
 
 import numpy as np
-from mix_ep02_preview import RATE, decode, guide_text, place, stamp, synthesize
+from ep03_photo_edit import Cutaways
+from mix_ep02_preview import RATE, decode, guide_text, place, stamp
 
 ROOT = Path(__file__).resolve().parents[1]
 PLAN = json.loads((ROOT / "handoff/ep03_blocking.json").read_text("utf8"))
@@ -15,40 +16,44 @@ WORK = ROOT / "out/ep03_base"
 
 def sound():
     cues = PLAN["dialogue"]
-    takes = ROOT / "assets/ep03/guide_takes"
-    if not all((takes/f"line_{i:02}.wav").is_file() for i in range(len(cues))):
-        takes = WORK/"takes"
-        synthesize([{**c, "speaker": "neighbor" if c["speaker"] == "natka" else c["speaker"]}
-                    for c in cues], takes)
-    rng = np.random.default_rng(1999)
-    n = RATE * PLAN["seconds"]
-    wind = np.interp(np.arange(n), np.arange(0, n, 80), rng.normal(0, .009, (n+79)//80))
-    mix = wind * (.7 + .28*np.sin(np.arange(n)/RATE * .64))
-    # Pull the courtyard down for the beat where Vovan's stomach answers.
-    clock = np.arange(n) / RATE
-    hush = np.interp(clock, [0,29.8,30.50,32.15,32.80,55], [1,1,.20,.20,1,1])
-    mix *= hush
-    # Drag across the packing table, catch, then cloth as the loaf comes in.
-    for start,length,level,smoothing in ((18.31,.48,.031,18),(19.03,.70,.025,23),
-                                         (20.36,.51,.027,16),(21.64,.26,.019,11),
-                                         (23.44,.52,.021,34)):
-        t=np.arange(round(length*RATE))/RATE
-        grain=np.convolve(rng.normal(size=len(t)),np.ones(smoothing)/smoothing,"same")
-        envelope=np.sin(np.pi*t/length)**2*(.64+.36*np.cos(2*np.pi*t*5.2))
-        place(mix,grain*envelope/max(.1,np.max(abs(grain))),start,level)
+    takes = ROOT / "assets/ep03/voices"
+    mix = np.zeros(RATE * PLAN["seconds"])
+    # The mechanical key at the counter is the only accent under the warning.
+    click = decode(ROOT/"audio/sfx/sfx_cassette_pencil.wav")[:round(.085*RATE)].copy()
+    click *= np.hanning(len(click)) * .030 / max(.05, np.max(abs(click)))
+    place(mix,click,42.46,1)
     lips = {}
     captions = []
     for i, cue in enumerate(cues):
         start, end = cue["start"], cue["end"]
         take = takes / f"line_{i:02}.wav"
-        raw = decode(take)
-        active = np.flatnonzero(abs(raw) > .005)
+        filters = "highpass=f=65"
+        if cue["speaker"]=="tape":
+            filters += ",highpass=f=155,lowpass=f=4600"
+        raw=decode(take,filters)
+        active=np.flatnonzero(abs(raw)>.006)
         if not len(active):
             raise ValueError(f"Silent take {i}")
-        trim = f"atrim=start_sample={max(0,active[0]-960)}:end_sample={active[-1]+2400}"
-        factor = max(1, (active[-1]-active[0]+3360)/(RATE*(end-start)))
-        speech = decode(take, f"{trim},atempo={factor:.5f}").copy()
-        speech *= .46 / max(.06, abs(speech).max())
+        speech=raw[max(0,active[0]-960):active[-1]+1440].copy()
+        if len(speech)>round((end-start)*RATE):
+            # Shorten only genuine silent pauses; preserve consonants, pitch and speed.
+            hop=480
+            blocks=speech[:len(speech)//hop*hop].reshape(-1,hop)
+            quiet=np.sqrt((blocks**2).mean(axis=1))<.003
+            edges=np.diff(np.r_[False,quiet,False].astype(int))
+            keep=np.ones(len(speech),dtype=bool)
+            for left,right in zip(np.flatnonzero(edges==1),np.flatnonzero(edges==-1)):
+                if right-left>43:
+                    keep[(left+16)*hop:(right-16)*hop]=False
+            speech=speech[keep]
+        if len(speech)>RATE*(end-start+.02):
+            raise ValueError(f"Give cue {i} more space: {len(speech)/RATE:.2f} seconds")
+        speech[:240]*=np.linspace(0,1,240)
+        speech[-480:]*=np.linspace(1,0,480)
+        frames=speech[:len(speech)//960*960].reshape(-1,960)
+        rms=np.sqrt((frames**2).mean(axis=1))
+        level=np.median(rms[rms>max(.004,rms.max()*.12)])
+        speech*=min(.103/max(.005,level),.83/max(.01,abs(speech).max()))
         place(mix, speech, start, 1)
         keys = lips.setdefault(cue["speaker"], [])
         first = round(start*30)+1
@@ -59,9 +64,6 @@ def sound():
             keys.append([first+offset//1600,round(loud,3),round(.24*loud,3)])
         keys.append([keys[-1][0]+1,0,0])
         captions.append((start, min(end, start+len(speech)/RATE+.36), guide_text(cue["text"])))
-    t = np.arange(round(1.16*RATE))/RATE
-    rumble = (.074*np.sin(2*np.pi*(82*t-11*t*t))+.032*np.sin(2*np.pi*(135*t-16*t*t)))
-    place(mix, rumble*(np.sin(np.pi*t/t[-1])**2)*(.6+.4*np.cos(t*14)), PLAN["rumble_seconds"], 1)
     with wave.open(str(WORK/"guide.wav"),"wb") as w:
         w.setparams((1,2,RATE,0,"NONE","not compressed"))
         w.writeframes((np.clip(mix,-.97,.97)*32767).astype("<i2").tobytes())
@@ -78,31 +80,36 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [f"Dialogue: 0,{stamp(a)},{stamp(b)},Line,,0,0,0,,{s}" for a,b,s in captions]
     lines.append(r"Dialogue: 1,0:00:00.10,0:00:03.70,Line,,0,0,0,,{\an7\pos(30,53)\fad(160,280)\fs16\c&HAADEFA&}ЭХО СПАЛЬНЫХ РАЙОНОВ  /  03\N{\fs30\c&HF0F7FF&}Очередь за хлебом")
+    lines.append(r"Dialogue: 1,0:00:38.20,0:00:41.53,Line,,0,0,0,,{\an7\pos(29,60)\fad(90,100)\fs17\c&HEFF5ED&}2026  /  ВОСПОМИНАНИЕ САНЬКИ")
     (WORK/"guide.ass").write_text(header+"\n".join(lines)+"\n", encoding="utf8")
 
 
 def assemble():
-    # The scene runs at 30 fps. Every other exposure is rendered for the animatic.
-    frames = [WORK/"frames"/f"f_{i:04}.jpg" for i in range(1,1651,2)]
+    # Render and encode each numbered exposure exactly once.
+    frames = [WORK/"release_frames"/f"f_{i:04}.jpg" for i in range(1,1651)]
     if not all(p.is_file() for p in frames):
         raise ValueError("Incomplete animatic render")
-    destination = ROOT / "out/episode_03_base.mp4"
+    cutaways = Cutaways(ROOT / "assets/ep03/inserts", PLAN["photo_cuts"])
+    destination = ROOT / "out/episode_03_final.mp4"
     temp = WORK/"encode.mp4"
+    finish = ("curves=master='0/0.015 .22/.16 .53/.54 .82/.86 1/.98':"
+              "red='0/.012 .30/.29 .74/.78 1/.99':blue='0/.044 .28/.30 .75/.72 1/.95',"
+              "eq=saturation=1.09,vignette=PI/8,ass=guide.ass")
     proc = subprocess.Popen(["ffmpeg","-v","error","-y","-f","image2pipe","-c:v","mjpeg",
-        "-framerate","15","-i","pipe:0","-i","guide.wav","-vf","ass=guide.ass,fps=30",
-        "-c:v","libx264","-preset","fast","-crf","20","-pix_fmt","yuv420p","-c:a","aac",
-        "-af","loudnorm=I=-16:TP=-1.5:LRA=10","-ar","48000","-b:a","128k","-movflags","+faststart",
+        "-framerate","30","-i","pipe:0","-i","guide.wav","-vf",finish,
+        "-c:v","libx264","-preset","fast","-crf","19","-pix_fmt","yuv420p","-c:a","aac",
+        "-af","volume=1.49,alimiter=limit=0.76:level=0:latency=1","-ar","48000","-b:a","192k","-movflags","+faststart",
         str(temp)],cwd=WORK,stdin=subprocess.PIPE)
     try:
-        for path in frames:
-            proc.stdin.write(path.read_bytes())
+        for frame, path in enumerate(frames, start=1):
+            proc.stdin.write(cutaways.exposure(frame, path))
     finally:
         proc.stdin.close()
         if proc.wait():
-            raise RuntimeError("Animatic encoding failed")
+            raise RuntimeError("Episode encoding failed")
     streams=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(temp)]))["streams"]
     v,a=streams
-    assert (v["width"],v["height"],v["avg_frame_rate"],int(v["nb_frames"]))==(540,960,"30/1",1650)
+    assert (v["width"],v["height"],v["avg_frame_rate"],int(v["nb_frames"]))==(1080,1920,"30/1",1650)
     assert a["codec_name"]=="aac" and all(abs(float(s["duration"])-55)<.001 for s in streams)
     temp.replace(destination)
 
