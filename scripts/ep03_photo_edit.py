@@ -44,3 +44,19 @@ class Cutaways:
         data = io.BytesIO()
         img.save(data, format="JPEG", quality=96, subsampling=0)
         return data.getvalue()
+
+
+def repair_exposure(cut, frame, plates):
+    """Match Sanka's words to the blue tape on the recorder at the kiosk."""
+    first,last=cut["frames"]
+    phase=(frame-first)/(last-first)
+    ease=phase*phase*(3-2*phase)
+    start,end=cut["zoom"]
+    scale=1/(start+(end-start)*ease)
+    with Image.open(plates[cut["source_first"]-1+frame-first]) as original:
+        x,y=[dim*(1-scale)*anchor for dim,anchor in zip(original.size,cut["anchor"])]
+        tight=original.transform(SIZE,Image.Transform.AFFINE,(scale,0,x,0,scale,y),
+                                 resample=Image.Resampling.BICUBIC)
+        output=io.BytesIO()
+        tight.save(output,format="JPEG",quality=96,subsampling=0)
+        return output.getvalue()

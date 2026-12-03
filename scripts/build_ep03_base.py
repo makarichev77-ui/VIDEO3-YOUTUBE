@@ -192,11 +192,43 @@ def camera_track(shot,end):
     return poses
 
 
+def prologue_camera(stage):
+    # Sanka speaks off screen while we discover young Vovan at the counter.
+    length=PLAN["prologue"]["seconds"]*PLAN["fps"]-PLAN["prologue"]["cassette_frames"]
+    shot=dict(frame=1, **{"from":(.12,-2.49,1.32),"look":(-.30,-.08,1.36),
+                          "to":(.45,-1.37,1.59),"endLook":(-.49,-.05,1.57)})
+    cam=stage.camera("Пролог · отец Саньки",44,camera_track(shot,length))
+    marker=next(m for m in stage.scene.timeline_markers if m.camera==cam)
+    stage.scene.timeline_markers.remove(marker)
+    return cam,length
+
+
+def render_opening(scene,cam,length):
+    marker=next(m for m in scene.timeline_markers if m.frame==1)
+    first_camera=marker.camera
+    end,path=scene.frame_end,scene.render.filepath
+    try:
+        marker.camera=cam
+        scene.camera=cam
+        scene.frame_end=length
+        out=WORK/"hook_frames"
+        out.mkdir(exist_ok=True)
+        scene.render.filepath=str(out/"f_")
+        bpy.ops.render.render(animation=True)
+    finally:
+        marker.camera=first_camera
+        scene.camera=first_camera
+        scene.frame_end=end
+        scene.render.filepath=path
+        scene.frame_set(1)
+
+
 def main():
     parser=argparse.ArgumentParser()
     parser.add_argument("--font",type=Path,required=True)
     parser.add_argument("--turns",action="store_true")
     parser.add_argument("--review",action="store_true")
+    parser.add_argument("--hook",action="store_true")
     parser.add_argument("--render",action="store_true")
     args=parser.parse_args(sys.argv[sys.argv.index("--")+1:])
     bpy.ops.wm.read_factory_settings(use_empty=True)
@@ -250,6 +282,7 @@ def main():
             cam.data.dof.aperture_fstop=4.8
         if i==0:
             scene.camera=cam
+    opening_camera,opening_length=prologue_camera(s)
     s.finish()
     scene.frame_set(1)
     (WORK/"release_frames").mkdir(exist_ok=True,parents=True)
@@ -262,6 +295,8 @@ def main():
     scene.render.filepath="//../../out/ep03_base/release_frames/f_"
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(asset),compress=True,relative_remap=False)
+    if args.render or args.hook:
+        render_opening(scene,opening_camera,opening_length)
     if args.turns:
         turnaround(actors)
     if args.review:
