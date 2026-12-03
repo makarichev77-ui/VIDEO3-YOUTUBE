@@ -18,11 +18,15 @@ def tape_deck(s,font):
         s.box((x-.20+j*.017,y-.063,z+.281),(.002,.003,.012 if j%4 else .022),ivory)
     s.box((x+.057,y-.067,z+.275),(.006,.004,.040),blue)
     s.box((x-.058,y-.058,z+.15),(.237,.017,.155),body)
-    s.box((x-.058,y-.070,z+.156),(.209,.008,.127),ivory)
-    s.box((x-.136,y-.077,z+.155),(.029,.006,.132),blue)
+    label=s.pivot("Кассета в деке до возврата",(0,0,0))
+    label.keyframe_insert(data_path="location",frame=1650)
+    label.location.z=-3
+    label.keyframe_insert(data_path="location",frame=1651)
+    s.box((x-.058,y-.070,z+.156),(.209,.008,.127),ivory,parent=label)
+    s.box((x-.136,y-.077,z+.155),(.029,.006,.132),blue,parent=label)
     for xx in (x-.087,x-.026):
-        s.tube((xx,y-.077,z+.159),(xx,y-.080,z+.159),.017,black,sides=20)
-        s.tube((xx,y-.081,z+.159),(xx,y-.083,z+.159),.007,silver,sides=9)
+        s.tube((xx,y-.077,z+.159),(xx,y-.080,z+.159),.017,black,sides=20,parent=label)
+        s.tube((xx,y-.081,z+.159),(xx,y-.083,z+.159),.007,silver,sides=9,parent=label)
         reel=s.pivot("Кассета / ход катушки",(xx,y-.083,z+.159))
         marker=s.box((.008,-.002,0),(.012,.002,.0035),ivory,parent=reel,name="Отблеск на бобине")
         for frame,value in ((1,True),(1278,False),(1450,True)):
@@ -36,7 +40,7 @@ def tape_deck(s,font):
     for frame,value in ((1,True),(1277,False),(1450,True)):
         lamp.hide_render=value
         lamp.keyframe_insert(data_path="hide_render",frame=frame)
-    s.text("Сторона Б","Б",font,body,(x+.017,y-.078,z+.188),.043,size=.032,wall=True)
+    s.text("Сторона Б","Б",font,body,(x+.017,y-.078,z+.188),.043,size=.032,wall=True,parent=label)
     for j in range(12):
         s.box((x+.167,y-.058,z+.082+j*.012),(.087,.007,.004),black)
     for j in range(5):

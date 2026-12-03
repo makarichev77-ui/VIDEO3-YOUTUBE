@@ -14,6 +14,7 @@ import ep01_faces
 from ep01_geometry import Set, material
 from ep02_performance import ramp, beat
 from ep02_rig import Performer
+from ep03_coda import counter_insert, school_insert
 from ep03_kiosk import winter
 from ep03_bread import share_offset
 from ep03_costumes import winter_costume
@@ -21,6 +22,7 @@ from ep03_queue import dress_queue
 
 ROOT=Path(__file__).resolve().parents[1]
 PLAN=json.loads((ROOT/"handoff/ep03_blocking.json").read_text("utf8"))
+LAST=PLAN["fps"]*PLAN["seconds"]
 WORK=ROOT/"out/ep03_base"
 CAST=[
     ("Санька","seryoga",(-1.93,-.42,0),.55,1,("d3a479","9b5943","2e2622","944937","c48666","373d49")),
@@ -73,7 +75,7 @@ def cast(s):
 
 
 def action(actors, bread):
-    for f in sorted({1,1650,*range(1,1651,8),*range(531,761,3)}):
+    for f in sorted({1,1650,LAST,*range(1,LAST+1,8),*range(531,761,3)}):
         position=loaf(f)
         bread.location=position
         bread.keyframe_insert(data_path="location",frame=f)
@@ -98,6 +100,9 @@ def action(actors, bread):
             if waiting:
                 actor.head.rotation_euler.z+=.32*beat(f,12+i*4,50+i*3,87+i*4,153+i*3)
                 actor.head.rotation_euler.y+=.072*sin(phase*.26+i)
+            if i==0:
+                actor.head.rotation_euler.x+=.18*beat(f,1881,1910,1952,1980)
+                actor.head.rotation_euler.z-=.20*beat(f,1956,1991,2050,2090)
             if i==3:
                 # Follow the loaf first, then meet her brother's eyes,
                 # holding eye contact long enough for the short answer.
@@ -260,17 +265,19 @@ def main():
     scene.render.resolution_percentage=100
     scene.render.fps=30
     scene.frame_start=1
-    scene.frame_end=1650
+    scene.frame_end=LAST
     scene.render.image_settings.file_format="JPEG"
     scene.render.image_settings.quality=95
     font=bpy.data.fonts.load(str(args.font.resolve()))
     s=Set(scene,"Зима 1999 / очередь")
     bread=winter(s,font)
+    counter_insert(s,font)
+    school_insert(s,font)
     actors=cast(s)
     action(actors,bread)
     shots=PLAN["shots"]
     for i,shot in enumerate(shots):
-        end=shots[i+1]["frame"]-1 if i+1<len(shots) else 1650
+        end=shots[i+1]["frame"]-1 if i+1<len(shots) else LAST
         cam=s.camera(f'{i+1:02d} · {shot["action"]}',shot["lens"], camera_track(shot,end))
         if shot["frame"] in (133,571,685,781,961,1051):
             focus=s.pivot("Фокус · "+shot["action"],shot["look"])
@@ -303,7 +310,7 @@ def main():
         out=WORK/"shots"
         out.mkdir(exist_ok=True)
         for index,shot in enumerate(shots):
-            end=shots[index+1]["frame"]-1 if index+1<len(shots) else 1650
+            end=shots[index+1]["frame"]-1 if index+1<len(shots) else LAST
             scene.frame_set((shot["frame"]+end)//2)
             scene.render.filepath=str(out/f"{index+1:02d}.jpg")
             bpy.ops.render.render(write_still=True)

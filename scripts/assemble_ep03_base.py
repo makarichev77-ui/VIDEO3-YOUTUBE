@@ -18,10 +18,20 @@ def sound():
     cues = PLAN["dialogue"]
     takes = ROOT / "assets/ep03/voices"
     mix = np.zeros(RATE * PLAN["seconds"])
-    # The mechanical key at the counter is the only accent under the warning.
+    # Production accents sit below the dialogue.
     click = decode(ROOT/"audio/sfx/sfx_cassette_pencil.wav")[:round(.085*RATE)].copy()
     click *= np.hanning(len(click)) * .030 / max(.05, np.max(abs(click)))
     place(mix,click,42.89,1)
+    # Two strikes of the same school bell, with a natural metallic decay.
+    t=np.arange(round(2.45*RATE))/RATE
+    bell=np.zeros_like(t)
+    for hz,level,decay in ((764,.8,2.7),(1208,.34,3.8),(1872,.22,4.7),(2671,.13,6.2),(3099,.07,7.3)):
+        bell+=level*np.sin(2*np.pi*hz*t)*np.exp(-decay*t)
+    bell*=np.minimum(1,t/.004)*np.minimum(1,(t[-1]-t)/.12)
+    at=PLAN["next_episode"]["school_bell"]
+    place(mix,bell,at,.040)
+    place(mix,bell,at+.41,.026)
+    place(mix,click,68.42,.4)
     lips = {}
     captions = []
     intro = PLAN["prologue"]
@@ -100,12 +110,16 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
         lines.append(f"Dialogue: 0,{stamp(a+.03)},{stamp(b-.03)},Line,,0,0,0,,{guide_text(caption)}")
         style=r"{\an7\pos(30,53)\fad(70,50)\fs22\c&HAADEFA&}"
         lines.append(f"Dialogue: 1,{stamp(a+.01)},{stamp(b-.02)},Line,,0,0,0,,{style}{year}")
+    next_ep=PLAN["next_episode"]
+    card=r"{\an8\pos(270,78)\fad(320,0)\fs17\bord1.4\c&HAADEFA&}"
+    card+=f'ДАЛЬШЕ   /   СЕРИЯ {next_ep["number"]}'+r"\N{\fs30\c&HF0F7FF&}"+next_ep["title"]
+    lines.append(f'Dialogue: 1,{stamp(lead+next_ep["title_start"])},{stamp(lead+PLAN["seconds"])},Line,,0,0,0,,{card}')
     (WORK/"guide.ass").write_text(header+"\n".join(lines)+"\n", encoding="utf8")
 
 
 def assemble():
     # Render and encode each numbered exposure exactly once.
-    frames = [WORK/"release_frames"/f"f_{i:04}.jpg" for i in range(1,1651)]
+    frames = [WORK/"release_frames"/f"f_{i:04}.jpg" for i in range(1,PLAN["fps"]*PLAN["seconds"]+1)]
     if not all(p.is_file() for p in frames):
         raise ValueError("Incomplete animatic render")
     cutaways = Cutaways(ROOT / "assets/ep03/inserts", PLAN["photo_cuts"])

@@ -37,11 +37,13 @@ def review_cutaways(images):
         score = float(np.corrcoef(test[48:172, 8:-8].ravel(), pixels.ravel())[0, 1])
         assert score > .93, (cut["photo"], frame, score)
         matches[cut["photo"]] = {"frame": offset+frame, "picture_correlation": round(score, 4)}
-    # The ten pictures are taken from the encoded deliverable, including the transitions back to 3D.
+    # These pictures are taken from the encoded deliverable, including the transitions back to 3D.
     checks = [(34,"Ларёк"), (491,"Витрина в 3D"), (534,"Чай"), (863,"Корка"),
               (1038,"Разлом в 3D"), (320,"Двор, 2026"), (358,"Дома, 2026"), (1592,"Финал")]
     checks = [(22,"Кассета, 2026"),(116,"Отец, 1999")]+[(f+offset,label) for f,label in checks]
-    sheet = Image.new("RGB",(5*216,2*416),(29,34,41))
+    checks.extend([(1878,"Возврат залога"),(2230,"Серия 4")])
+    checks.sort()
+    sheet = Image.new("RGB",(4*216,3*416),(29,34,41))
     pen = ImageDraw.Draw(sheet)
     try:
         font = ImageFont.truetype("arial.ttf", 15)
@@ -51,7 +53,7 @@ def review_cutaways(images):
         still = subprocess.check_output(["ffmpeg","-v","error","-ss",f"{(frame-1)/30:.7f}",
                                         "-i",str(CUT),"-frames:v","1","-vf","scale=216:384",
                                         "-c:v","png","-f","image2pipe","-"])
-        x,y = i%5*216, i//5*416
+        x,y = i%4*216, i//4*416
         with Image.open(io.BytesIO(still)) as pic:
             sheet.paste(pic,(x,y))
         pen.text((x+8,y+391), f"{(frame-1)/30:05.2f}   {label}",font=font,fill="#f7e5d0")
@@ -100,7 +102,7 @@ def main():
         digest = hashlib.file_digest(f, "sha256").hexdigest()
     result = {"file": CUT.name, "sha256": digest, "size_bytes": CUT.stat().st_size,
               "width": video["width"], "height": video["height"], "fps": fps, "frames": frames,
-              "duration_seconds": seconds, "opening_seconds": PLAN["prologue"]["seconds"], "adjacent_identical_decoded_frames_135x240": repeats,
+              "duration_seconds": seconds, "opening_seconds": PLAN["prologue"]["seconds"], "new_ending_seconds": 15, "adjacent_identical_decoded_frames_135x240": repeats,
               "black_frames": black, "audio": "AAC 48 kHz mono", "integrated_lufs": lufs,
               "true_peak_dbtp": peak, "speech_cues_checked": len(scores),
               "lowest_zero_lag_audio_correlation": round(min(scores), 4),

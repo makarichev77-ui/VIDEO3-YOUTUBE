@@ -1,7 +1,7 @@
 {
   "title": "Очередь за хлебом",
   "fps": 30,
-  "seconds": 55,
+  "seconds": 70,
   "shots": [
     {
       "frame": 1,
@@ -352,6 +352,106 @@
         -0.42,
         1.62
       ]
+    },
+    {
+      "frame": 1651,
+      "action": "Зина возвращает залог",
+      "lens": 45,
+      "from": [
+        1.1,
+        0.1,
+        1.52
+      ],
+      "look": [
+        0.78,
+        0.65,
+        1.085
+      ],
+      "to": [
+        0.94,
+        0.18,
+        1.49
+      ],
+      "endLook": [
+        0.7,
+        0.65,
+        1.08
+      ]
+    },
+    {
+      "frame": 1795,
+      "action": "Димон ждёт возвращения",
+      "lens": 43,
+      "from": [
+        -2.08,
+        -2.62,
+        1.57
+      ],
+      "look": [
+        -2.98,
+        -0.25,
+        1.56
+      ],
+      "to": [
+        -2.14,
+        -2.4,
+        1.61
+      ],
+      "endLook": [
+        -2.97,
+        -0.25,
+        1.6
+      ]
+    },
+    {
+      "frame": 1880,
+      "action": "Санька ищет карандаш",
+      "lens": 49,
+      "from": [
+        -1.42,
+        -2.13,
+        1.66
+      ],
+      "look": [
+        -1.93,
+        -0.42,
+        1.59
+      ],
+      "to": [
+        -1.49,
+        -1.96,
+        1.63
+      ],
+      "endLook": [
+        -1.93,
+        -0.42,
+        1.57
+      ]
+    },
+    {
+      "frame": 2003,
+      "action": "Звонок в школе",
+      "lens": 43,
+      "from": [
+        14.14,
+        -9.11,
+        1.39
+      ],
+      "look": [
+        14.09,
+        -8.6,
+        0.888
+      ],
+      "to": [
+        14.095,
+        -8.948,
+        1.205
+      ],
+      "endLook": [
+        14.085,
+        -8.612,
+        0.889
+      ]
     }
   ],
   "dialogue": [
@@ -438,6 +538,27 @@
       "speaker": "sanka",
       "text": "Это с кассеты. Моим голосом.",
       "direction": "Recognise your voice from the cassette. Intimate, shaken, no whispering."
+    },
+    {
+      "speaker": "neighbor",
+      "start": 55.17,
+      "end": 59.72,
+      "text": "Вовке скажи: хлеб от меня. Держи его кассету.",
+      "direction": "The same older neighbour, quietly deciding to pay for the bread herself. Matter-of-fact and warm. About 3.8 seconds."
+    },
+    {
+      "speaker": "dimon",
+      "start": 59.92,
+      "end": 62.36,
+      "text": "Теперь домой? Крути обратно!",
+      "direction": "Same young man. A little rush of relief on 'домой', a smile on the second thought. Two seconds."
+    },
+    {
+      "speaker": "sanka",
+      "start": 62.67,
+      "end": 66.89,
+      "text": "Чем, Дим? Я её гранёным карандашом крутил.",
+      "direction": "Answer your friend gently. A short thoughtful pause after the question. Realise the pencil is missing. About three seconds."
     }
   ],
   "photo_cuts": [
@@ -577,5 +698,11 @@
       0.46,
       0.57
     ]
+  },
+  "next_episode": {
+    "number": 4,
+    "title": "Поиски карандаша",
+    "school_bell": 66.78,
+    "title_start": 67.68
   }
 }
