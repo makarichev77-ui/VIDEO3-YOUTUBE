@@ -1,0 +1,37 @@
+{
+  "duration_seconds": 52,
+  "fps": 30,
+  "width": 1080,
+  "height": 1920,
+  "frames": 1560,
+  "repeated_frames": 0,
+  "black_frames": 0,
+  "audio": "AAC 48 kHz mono",
+  "integrated_lufs": -17.8,
+  "true_peak_dbtp": -1.8,
+  "voice_cues": 10,
+  "min_audio_correlation": 0.9943,
+  "photo_cutaways": {
+    "ep04_insert_01_rusty_carousel.jpg": {
+      "frame": 39,
+      "score": 0.994
+    },
+    "ep04_insert_02_chewed_chalk.jpg": {
+      "frame": 238,
+      "score": 0.9963
+    },
+    "ep04_insert_03_sacred_pencil.jpg": {
+      "frame": 713,
+      "score": 0.9944
+    },
+    "ep04_insert_04_tv_commercial.jpg": {
+      "frame": 895,
+      "score": 0.9972
+    },
+    "ep04_insert_05_school_roof_plan.jpg": {
+      "frame": 1435,
+      "score": 0.9935
+    }
+  },
+  "sha256": "454146eefe7f1477a6c8bba47f7b9fe3de013f03a08610842ae6d0058b64043a"
+}
