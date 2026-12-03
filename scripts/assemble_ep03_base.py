@@ -24,6 +24,18 @@ def sound():
     n = RATE * PLAN["seconds"]
     wind = np.interp(np.arange(n), np.arange(0, n, 80), rng.normal(0, .009, (n+79)//80))
     mix = wind * (.7 + .28*np.sin(np.arange(n)/RATE * .64))
+    # Pull the courtyard down for the beat where Vovan's stomach answers.
+    clock = np.arange(n) / RATE
+    hush = np.interp(clock, [0,29.8,30.50,32.15,32.80,55], [1,1,.20,.20,1,1])
+    mix *= hush
+    # Drag across the packing table, catch, then cloth as the loaf comes in.
+    for start,length,level,smoothing in ((18.31,.48,.031,18),(19.03,.70,.025,23),
+                                         (20.36,.51,.027,16),(21.64,.26,.019,11),
+                                         (23.44,.52,.021,34)):
+        t=np.arange(round(length*RATE))/RATE
+        grain=np.convolve(rng.normal(size=len(t)),np.ones(smoothing)/smoothing,"same")
+        envelope=np.sin(np.pi*t/length)**2*(.64+.36*np.cos(2*np.pi*t*5.2))
+        place(mix,grain*envelope/max(.1,np.max(abs(grain))),start,level)
     lips = {}
     captions = []
     for i, cue in enumerate(cues):
@@ -65,6 +77,7 @@ Style: Line,Arial,27,&H00F0F7FF,&H00FFFFFF,&H00251E18,&H80251E18,-1,0,0,0,100,10
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = [f"Dialogue: 0,{stamp(a)},{stamp(b)},Line,,0,0,0,,{s}" for a,b,s in captions]
+    lines.append(r"Dialogue: 1,0:00:00.10,0:00:03.70,Line,,0,0,0,,{\an7\pos(30,53)\fad(160,280)\fs16\c&HAADEFA&}ЭХО СПАЛЬНЫХ РАЙОНОВ  /  03\N{\fs30\c&HF0F7FF&}Очередь за хлебом")
     (WORK/"guide.ass").write_text(header+"\n".join(lines)+"\n", encoding="utf8")
 
 

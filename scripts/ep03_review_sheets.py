@@ -31,4 +31,4 @@ angles=["анфас","+90°","спина","−90°"]
 contact("cast.jpg",sorted((src/"turns").glob("actor*.png")),
         [f"{n} · {a}" for n in names for a in angles],4,180,212)
 shots=sorted((src/"shots").glob("*.jpg"))
-contact("boards.jpg",shots,[f"План {p.stem}" for p in shots],6,168,299)
+contact("boards.jpg",shots,[f"План {p.stem}" for p in shots],5,168,299)

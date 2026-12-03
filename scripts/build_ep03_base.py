@@ -15,6 +15,7 @@ from ep01_geometry import Set, material
 from ep02_performance import ramp, beat
 from ep02_rig import Performer
 from ep03_kiosk import winter
+from ep03_costumes import winter_costume
 
 ROOT=Path(__file__).resolve().parents[1]
 PLAN=json.loads((ROOT/"handoff/ep03_blocking.json").read_text("utf8"))
@@ -54,6 +55,7 @@ def cast(s):
         actor=Performer(s,name,pos,yaw,colors,hat=i in (3,5))
         actor.obj.scale=(scale,)*3
         actors.append(actor)
+        winter_costume(s,actor,i)
         if i==3:
             neck=actor.head.parent
             wool=material("Натькин горчичный шарф","d79e59")
@@ -80,6 +82,16 @@ def action(actors, bread):
                         .022*cos(phase*.56),.037*sin(phase*.52),f)
             actor.head.rotation_euler=(.035*sin(phase*.47)+.14*offer+.17*remember+.10*flinch,
                 .026*cos(phase*.59),.075*sin(phase*.35)-.24*beat(f,801,848,885,934)*(i==2))
+            if i==3:
+                # Read the gift first. After the rumble, look back up at him,
+                # holding eye contact long enough for the short answer.
+                actor.head.rotation_euler.x+=.23*beat(f,520,568,656,710)
+                actor.head.rotation_euler.x-=.10*beat(f,698,738,789,826)
+                actor.head.rotation_euler.z-=.33*beat(f,930,958,1045,1080)
+                actor.head.rotation_euler.x-=.19*beat(f,934,965,1044,1080)
+                actor.head.rotation_euler.y+=.072*beat(f,939,970,1041,1092)
+            if i==2:
+                actor.head.rotation_euler.x+=.088*beat(f,895,924,978,1018)
             actor.head.keyframe_insert(data_path="rotation_euler",frame=f)
             for side in (-1,1):
                 actor.limb(side,False,Vector((side*.15,side*.039,.094)),Vector((side*.16,-1,0)),Quaternion(),f)
@@ -162,7 +174,7 @@ def main():
     scene=bpy.context.scene
     scene.name="03 · Очередь за хлебом"
     scene.render.engine="BLENDER_EEVEE_NEXT" if bpy.app.version<(5,0,0) else "BLENDER_EEVEE"
-    scene.eevee.taa_render_samples=4
+    scene.eevee.taa_render_samples=12
     scene.world=bpy.data.worlds.new("Морозное утро")
     scene.world.use_nodes=True
     scene.world.node_tree.nodes["Background"].inputs[0].default_value=(.24,.32,.44,1)
@@ -186,6 +198,14 @@ def main():
         end=shots[i+1]["frame"]-1 if i+1<len(shots) else 1650
         cam=s.camera(f'{i+1:02d} · {shot["action"]}',shot["lens"],
                      [(shot["frame"],shot["from"],shot["look"]),(end,shot["to"],shot["endLook"])])
+        if shot["frame"] in (133,571,685,781,961,1051):
+            focus=s.pivot("Фокус · "+shot["action"],shot["look"])
+            focus.keyframe_insert(data_path="location",frame=shot["frame"])
+            focus.location=shot["endLook"]
+            focus.keyframe_insert(data_path="location",frame=end)
+            cam.data.dof.use_dof=True
+            cam.data.dof.focus_object=focus
+            cam.data.dof.aperture_fstop=4.8
         if i==0:
             scene.camera=cam
     s.finish()

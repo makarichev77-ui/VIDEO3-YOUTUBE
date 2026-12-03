@@ -30,7 +30,7 @@ def winter(s, font):
     for x in (-1.68,1.68):
         s.box((x,1.20,1.65),(.46,.79,1.36),teal)
     s.box((0,1.38,2.41),(3.82,1.10,.28),teal)
-    s.box((0,1.56,1.67),(2.89,.12,1.27),shadow)
+    s.box((0,1.56,1.67),(2.89,.12,1.27),back)
     for x in (-1.4,0,1.4):
         s.box((x,.818,1.67),(.055,.085,1.29),trim)
     for z in (1.04,1.66,2.30):
@@ -51,12 +51,34 @@ def winter(s, font):
     for x in (-.50,.50):
         for y in (-.54,-.29):
             s.box((x,y,.44),(.045,.045,.88),trim)
+    s.box((0,.82,2.246),(2.65,.083,.045),amber)
     lead=s.pivot("Последний батон / общая траектория",(0,0,0))
-    s.loft("Низ и корочка",[(0,0,z,rx,ry) for z,rx,ry in
+    shell=s.loft("Низ и корочка",[(0,0,z,rx,ry) for z,rx,ry in
            ((-.065,.114,.058),(-.054,.155,.072),(-.022,.171,.081),(.010,.168,.083),(.037,.155,.077),(.058,.132,.065),(.072,.091,.045))],
            crust,sides=24,parent=lead)
-    for x in (-.066,0,.066):
-        s.tube((x-.016,-.030,.068),(x+.016,.025,.071),.004,cuts,sides=7,parent=lead)
+    # Conform each score to the actual triangulated crust, including the near side
+    # that the camera sees when Natka lifts it. The slit tapers at both ends.
+    from math import pi
+    from mathutils.bvhtree import BVHTree
+    from mathutils import Vector
+    surface=BVHTree.FromPolygons([v.co.copy() for v in shell.data.vertices],
+                                 [p.vertices[:] for p in shell.data.polygons])
+    toast=material("Подпечённый край надреза","a35e32")
+    for poly in shell.data.polygons:
+        poly.use_smooth=True
+    for cx in (-.082,0,.082):
+        for width,offset,mat in ((.013,.0007,toast),(.008,.0016,cuts)):
+            vertices=[]
+            for j in range(19):
+                t=j/18
+                y=-.058+.101*t
+                x=cx+(t-.5)*.045
+                for sign in (-1,1):
+                    edge=x+sign*width*(.015+.985*sin(pi*t)**.68)
+                    point,normal,_,_=surface.ray_cast(Vector((edge,y,.16)),Vector((0,0,-1)))
+                    vertices.append(point+offset*normal)
+            faces=[(j,j+1,j+3,j+2) for j in range(0,len(vertices)-2,2)]
+            s.mesh("Запечённый надрез",vertices,faces,mat,lead)
     wall=[material("Панель "+str(i),c) for i,c in enumerate(("928686","738089","697888"))]
     lamp=material("Кухни", "ffd6a2",glow=1.2)
     sill=material("Переплёты","4d5961")
@@ -81,6 +103,6 @@ def winter(s, font):
             tip=(x+cos(a)*(1.12-j*.05),y+sin(a)*.78,2.61+j*.19)
             s.tube(base,tip,.052,bark,end_radius=.012)
     s.light("Мягкое небо","AREA",(-3,-5,6),(0,0,1),"d9e7ff",550,6)
-    s.light("Лампа в окошке","AREA",(.2,.62,2.32),(0,-.65,1.10),"ffc285",100,1.8)
+    s.light("Лампа в окошке","AREA",(.2,.62,2.32),(0,-.65,1.10),"ffbd78",190,1.45)
     s.light("Низкое зимнее солнце","SUN",(-6,4,7),(0,0,0),"ffe1bc",2,.23)
     return lead
