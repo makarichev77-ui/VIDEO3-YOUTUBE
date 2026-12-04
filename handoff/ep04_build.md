@@ -18,6 +18,14 @@
 
 Для черновика записаны десять реплик в Google AI с голосами Iapetus, Puck и Orus. Пять реплик в середине и конце записаны заново для тихой вылазки. Движение губ и нижней челюсти связано с энергией речи конкретного героя. Проверка формы рта выполнена на всех 1620 кадрах.
 
+## Постановка сцены с Вованом
+
+На словах «И батя там» ребята поворачиваются к одному окну. Следующий план снят через их плечи. За настоящим переплётом видны сам Вован, рабочая лампа и его стол. Внутри учительница сидит за раскрытым журналом. Когда Вован просит оставить чертёж в покое, она поднимает взгляд и кивает. Он поворачивается к выходу, подходит к ручке и толкает дверь в коридор. Табличка «Класс» находится на обороте той же створки.
+
+У Вована сине-графитовый спортивный костюм с кокеткой, молнией, контрастными лампасами на рукавах и брюках. Полосы лежат на деформируемой ткани. Ориентирами для кроя послужили фотографии винтажной олимпийки с рукавом реглан и коллекция спортивных курток девяностых. [Олимпийка из коллекции Phoenix Menswear](https://phoenixmenswear.com.au/products/1990s-vintage-adidas-track-top-light-jacket-blue-white-sz-s-ooak) · [Архив спортивных костюмов adidas](https://company.adidas.com/en/magazine/innovation/the-history-of-the-tracksuit-from-athletes-to-athleisure)
+
+[Взгляды, реакция учительницы и выход в готовом монтаже](../assets/previews/ep04/classroom_continuity.jpg)
+
 ## Воспроизведение
 
 ```powershell
@@ -25,6 +33,7 @@ py -3.12 scripts/assemble_ep04.py sound
 blender-launcher.exe -b --factory-startup --python-exit-code 1 --python scripts/build_ep04.py -- --font C:/Windows/Fonts/arialbd.ttf --review
 blender-launcher.exe -b assets/ep04/episode_04.blend -s 1 -e 1620 -j 1 -a
 blender-launcher.exe -b assets/ep04/episode_04.blend --python-exit-code 1 --python scripts/check_ep04_lips.py
+blender-launcher.exe -b assets/ep04/episode_04.blend --python-exit-code 1 --python scripts/check_ep04_staging.py
 py -3.12 scripts/assemble_ep04.py assemble
 py -3.12 scripts/assemble_ep04.py review
 ```

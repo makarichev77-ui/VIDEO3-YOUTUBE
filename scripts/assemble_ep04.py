@@ -9,7 +9,7 @@ import wave
 from pathlib import Path
 
 import numpy as np
-from PIL import Image
+from PIL import Image, ImageDraw, ImageFont
 from ep03_photo_edit import Cutaways
 from mix_ep02_preview import RATE, decode, guide_text, place, stamp
 
@@ -47,6 +47,7 @@ def narration(i, duration):
 
 
 def sound():
+    WORK.mkdir(parents=True,exist_ok=True)
     mix = np.zeros(PLAN["seconds"] * RATE)
     captions = []
     lips = {speaker: np.zeros((TOTAL, 2)) for speaker in {line[2] for line in PLAN["dialogue"]}}
@@ -71,11 +72,18 @@ def sound():
     for effect,when,level,maximum in (
         ("sfx_garage_clank.wav",.12,.022,.28),
         ("sfx_window_jar.wav",7.01,.018,.16),
-        ("sfx_garage_clank.wav",36.62,.022,.16),
+        ("sfx_garage_clank.wav",(1091-1)/FPS,.018,.13),
         ("sfx_cassette_pencil.wav",51.70,.037,.25)):
         wavelet=decode(ROOT/"audio/sfx"/effect,"highpass=f=165,lowpass=f=6600")[:round(RATE*maximum)].copy()
         wavelet*=np.hanning(len(wavelet))/max(.05,np.max(abs(wavelet)))
         place(mix,wavelet,when,level)
+    rng=np.random.default_rng(404)
+    for i,frame in enumerate((1049,1061,1074,1088,1099,1111,1122,1134,1147)):
+        t=np.arange(round(.138*RATE))/RATE
+        grain=np.convolve(rng.normal(0,1,len(t)),np.full(18,1/18),mode="same")
+        sole=.36*np.sin(2*np.pi*(79+5*(i%2))*t)*np.exp(-40*t)+grain*np.exp(-30*t)
+        place(mix,sole*np.minimum(1,t/.005)*np.minimum(1,(.138-t)/.020),
+              (frame-1)/FPS,.068*(1-.38*max(0,(i-5)/3)))
     with wave.open(str(WORK/"mix.wav"),"wb") as stream:
         stream.setparams((1,2,RATE,0,"NONE","not compressed"))
         stream.writeframes((np.clip(mix,-.97,.97)*32767).astype("<i2").tobytes())
@@ -124,7 +132,50 @@ def assemble():
     temp.replace(MASTER)
 
 
+def review_boards():
+    try:
+        font=ImageFont.truetype("arial.ttf",17)
+    except OSError:
+        font=ImageFont.truetype("DejaVuSans.ttf",17)
+    def board(name,items,columns):
+        width,height=226,402
+        result=Image.new("RGB",(columns*width,((len(items)+columns-1)//columns)*(height+31)),"#202633")
+        draw=ImageDraw.Draw(result)
+        for i,(still,label) in enumerate(items):
+            left=(i%columns)*width
+            top=(i//columns)*(height+31)
+            with Image.open(still) as photo:
+                result.paste(photo.convert("RGB").resize((width,height),Image.Resampling.LANCZOS),(left,top))
+            draw.text((left+7,top+height+5),label,font=font,fill="#f3dec7")
+        result.save(PREVIEWS/name,quality=92)
+
+    shots=[(44,"01_carousel","Карусель"),(444,"02_school","Вован в окне"),
+           (661,"03_drafting_desk","Чертёж и карандаш"),(843,"04_crt","Телевизор в классе"),
+           (1157,"05_corridor","Дверь из коридора"),(1584,"06_cassette","Кассета"),
+           (1127,"07_vovan_exit","Шаг через порог"),(1322,"08_sanka_whisper","Санька решается")]
+    plates=[]
+    for frame,slug,label in shots:
+        path=PREVIEWS/f"blender_{slug}.jpg"
+        with Image.open(WORK/"frames"/f"f_{frame:04}.jpg") as raw:
+            raw.resize((432,768),Image.Resampling.LANCZOS).save(path,quality=94)
+        plates.append((path,label))
+    board("blender_review.jpg",plates,4)
+    titles=("Карусель","Мелки","Карандаш","ЭЛТ в окне","Вид с крыши")
+    board("inserts_review.jpg",[(PREVIEWS/(Path(c["photo"]).stem+".jpg"),t)
+                                 for c,t in zip(cuts(),titles,strict=True)],5)
+    beats=[(385,"Взгляд из двора"),(449,"Отец у окна"),(529,"За чертежом"),(1008,"Разговор с учительницей"),
+           (1034,"Ответный взгляд"),(1067,"Разворот к двери"),(1094,"Ладонь на ручке"),(1128,"Выход в коридор")]
+    images=[]
+    for frame,label in beats:
+        path=WORK/f"continuity_{frame}.jpg"
+        subprocess.run(["ffmpeg","-v","error","-y","-ss",f"{(frame-1)/FPS:.8f}","-i",str(MASTER),
+                        "-frames:v","1","-vf","scale=432:768",str(path)],check=True)
+        images.append((path,label))
+    board("classroom_continuity.jpg",images,4)
+
+
 def review():
+    PREVIEWS.mkdir(parents=True,exist_ok=True)
     report=json.loads(subprocess.check_output(["ffprobe","-v","error","-show_streams","-of","json",str(MASTER)]))
     v,a=report["streams"]
     assert (v["codec_name"],v["width"],v["height"],v["avg_frame_rate"],int(v["nb_frames"]))==("h264",1080,1920,"30/1",TOTAL)
@@ -170,6 +221,7 @@ def review():
             score=float(np.corrcoef(ref.ravel(),actual.ravel())[0,1])
             assert score>.91, (name,score)
         stills[name]={"frame":frame,"score":round(score,4)}
+    review_boards()
     with MASTER.open("rb") as f:
         digest=hashlib.file_digest(f,"sha256").hexdigest()
     result={"duration_seconds":PLAN["seconds"],"fps":FPS,"width":1080,"height":1920,"frames":TOTAL,
@@ -181,6 +233,8 @@ def review():
         lip_sync=json.loads(lip_report.read_text("utf8"))
         if lip_sync["frames_checked"]==TOTAL:
             result["blender_lip_sync"]=lip_sync
+    staging=WORK/"staging_check.json"
+    if staging.exists():result["staging"]=json.loads(staging.read_text("utf8"))
     (ROOT/"handoff/ep04_master_review.json").write_text(json.dumps(result,indent=2)+"\n","utf8")
 
 

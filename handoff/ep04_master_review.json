@@ -33,7 +33,7 @@
       "score": 0.9934
     }
   },
-  "sha256": "52118a0569928ab09d2958a875892d7361befe9783e15a4ed97508f381f8c960",
+  "sha256": "00b21eaf1810561a6f11d9bd69c6606d7d96fb84502a826eb51d9c161ade6646",
   "blender_lip_sync": {
     "frames_checked": 1620,
     "mouth_frames_by_speaker": {
@@ -42,6 +42,20 @@
       "vovan": 165
     },
     "unexpected_mouth_movements": 0,
-    "overlapping_speakers": 0
+    "overlapping_speakers": 0,
+    "silent_teacher_frames": 1620
+  },
+  "staging": {
+    "minimum_window_gaze_cosine": 0.9956,
+    "desk_clearance_cm": [
+      0.4,
+      0.65
+    ],
+    "handle_contact_frames": [
+      1090,
+      1102
+    ],
+    "maximum_handle_contact_cm": 0.0,
+    "maximum_exit_foot_target_error_cm": 0.0
   }
 }

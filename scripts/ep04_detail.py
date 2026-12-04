@@ -88,7 +88,7 @@ def rounded_box(s,name,at,size,mat,radius,parent=None):
     return piece
 
 
-def door(s,font,x,y,opening,placard=False):
+def door(s,font,x,y,opening,placard=False,reverse_plate=False):
     surround=material("Косяк / тёмная морилка","493a33",weather=19)
     wood=material("Лакированный шпон","876047",weather=31)
     panel=material("Шпонированные филёнки","6e4a36",weather=26)
@@ -113,6 +113,16 @@ def door(s,font,x,y,opening,placard=False):
     s.tube((.779,-.044,1.032),(.779,-.079,1.032),.012,brass,parent=hinge)
     s.tube((.779,-.078,1.032),(.693,-.080,1.034),.010,brass,parent=hinge)
     s.tube((.777,-.048,.968),(.777,-.052,.968),.006,bolts,parent=hinge)
+    if reverse_plate:
+        back=s.pivot("Коридорная сторона полотна",(.88,0,0),hinge)
+        back.rotation_euler.z=pi
+        for z,h in ((.46,.60),(1.49,.78)):
+            rounded_box(s,"Филёнка снаружи",(.44,-.030,z),(.68,.021,h+.082),panel,.014,back)
+        rounded_box(s,"Планка ручки снаружи",(.102,-.043,1.0),(.049,.016,.119),brass,.009,back)
+        s.tube((.104,-.041,1.032),(.104,-.081,1.032),.012,brass,parent=back)
+        s.tube((.104,-.081,1.032),(.193,-.081,1.032),.010,brass,parent=back)
+        rounded_box(s,"Коридорная эмалевая табличка",(.44,-.046,1.59),(.249,.012,.084),enamel,.008,back)
+        s.text("Название на двери","Класс",font,bolts,(.44,-.055,1.592),.167,size=.047,depth=.0004,parent=back,wall=True)
     if placard:
         rounded_box(s,"Табличка на створке",(.438,-.054,1.68),(.236,.008,.086),enamel,.008,hinge)
         s.text("Класс","Класс",font,bolts,(.438,-.059,1.679),.168,size=.047,depth=.0004,parent=hinge,wall=True)
@@ -145,7 +155,7 @@ def glazing(s,x,front):
     reflection.node_tree.links.new(fresnel.outputs["Fresnel"],opacity.inputs[0])
     reflection.node_tree.links.new(opacity.outputs[0],reflection.node_tree.nodes["Principled BSDF"].inputs["Alpha"])
     front(s,"Вид из кабинета",-1.62+x,1.61+x,4.76,.81,2.91,distant,((.04,.92),(.96,.92),(.96,.53),(.04,.53)))
-    for dx in (-.84,.88,1.11):
+    for dx in (-.89,.33,.60):
         for i in range(5):
             z=1.44+.18*i
             s.tube((x+dx,4.35,z-.13),(x+dx-.21*cos(i*1.35),4.25,z+.178),.013-i*.0015,branch,end_radius=.003)

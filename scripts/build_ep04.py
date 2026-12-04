@@ -1,5 +1,6 @@
 """Build the packed, editable Blender scene for Поиски карандаша."""
 import argparse
+from dataclasses import replace
 import json
 from math import cos, sin, pi
 from pathlib import Path
@@ -17,6 +18,8 @@ from ep02_rig import Performer
 from ep03_costumes import winter_costume
 from ep03_queue import dress_queue
 from ep04_detail import hoodie
+from ep04_blocking import boys_look, father, seated, turning_foot
+from ep04_cast import age_details, fit_shoulders, groom, teacher, tracksuit
 from ep04_school import carousel, classroom, courtyard, school
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -31,15 +34,21 @@ SHOTS=[
     (148,"Димон у парапета",44,(-2.20,-3.70,1.52),(-1.88,-.80,1.52),(-2.36,-3.16,1.53),(-1.88,-.80,1.55)),
     (202,"Меловая крошка",55,(-.59,-2.69,1.21),(-.28,-1.91,.73),(-.48,-2.54,1.17),(-.27,-1.91,.73)),
     (274,"Санька замечает школу",51,(-.01,-2.66,1.52),(-.85,-.87,1.56),(-.02,-2.30,1.58),(-.85,-.87,1.59)),
-    (405,"Фасад и свет в окне",37,(-3.30,-1.04,1.84),(-1.46,5.48,2.14),(-2.67,.20,2.13),(-1.58,5.46,2.15)),
-    (470,"Вован над чертежом",45,(24.73,-.60,1.52),(25.12,.52,1.47),(24.53,-.42,1.55),(25.11,.58,1.51)),
+    (322,"Димон следует за взглядом Саньки",31,(.63,-2.36,1.62),(-1.38,-.76,1.54),(.56,-2.40,1.62),(-1.38,-.69,1.55)),
+    (368,"Через плечо во двор школы",24,(-1.68,-2.16,1.69),(-1.09,2.40,1.57),(-1.57,-1.97,1.70),(-.78,3.65,1.67)),
+    (405,"Отец работает за стеклом",44,(-1.03,1.34,1.57),(-.25,5.87,1.60),(-.57,3.58,1.71),(-.16,5.91,1.55)),
+    (470,"Вован над чертежом",45,(24.14,.39,1.61),(25.04,2.29,1.42),(24.18,.68,1.64),(25.05,2.31,1.49)),
     (632,"Чертёж и карандаш",50,(25.39,1.11,1.50),(25.09,1.66,.794),(25.30,1.21,1.43),(25.12,1.62,.80)),
     (750,"Димон предлагает взять карандаш",44,(-2.56,-3.29,1.50),(-1.76,-.81,1.55),(-2.65,-3.03,1.53),(-1.77,-.81,1.56)),
     (783,"Санька просит не высовываться",53,(-.14,-2.63,1.58),(-.87,-.86,1.55),(-.21,-2.35,1.59),(-.86,-.85,1.54)),
     (831,"Тёплый кинескоп",48,(25.47,1.08,1.50),(25.81,3.30,1.39),(25.52,1.64,1.47),(25.80,3.30,1.36)),
     (934,"Санька одёргивает друга",55,(-.07,-2.63,1.60),(-.85,-.85,1.59),(-.12,-2.37,1.54),(-.82,-.84,1.61)),
-    (990,"Вован собирается выйти",33,(24.88,-.80,1.56),(25.31,.62,1.49),(24.84,-.61,1.59),(25.49,.73,1.49)),
-    (1115,"Приоткрытая дверь кабинета",42,(45.68,.64,1.52),(44.97,2.82,1.42),(45.51,.84,1.55),(44.99,2.85,1.41)),
+    (990,"Я на минуту / обращение к учительнице",30,(26.57,-.39,1.49),(27.54,1.96,1.27),(26.53,-.22,1.48),(27.53,1.96,1.28)),
+    (1021,"Учительница поднимает глаза от журнала",48,(26.74,.47,1.35),(28.00,1.76,1.14),(26.86,.55,1.37),(28.00,1.76,1.14)),
+    (1045,"Вован разворачивается и идёт к двери",33,(26.24,.47,1.59),(27.02,2.34,1.28),(26.65,1.00,1.54),(27.46,3.01,1.24)),
+    (1084,"Ладонь нажимает ручку",48,(28.45,2.68,1.40),(27.66,3.43,1.11),(28.55,2.77,1.37),(27.63,3.56,1.09)),
+    (1104,"Со спины / шаг через порог",32,(26.68,.67,1.39),(27.48,3.50,1.14),(26.81,1.02,1.45),(27.47,3.94,1.24)),
+    (1148,"Приоткрытая дверь кабинета",25,(26.27,4.59,1.52),(27.20,3.86,1.39),(26.30,4.59,1.53),(27.19,3.87,1.42)),
     (1165,"Димон говорит тихо",49,(-2.42,-3.16,1.50),(-1.89,-.75,1.56),(-2.31,-2.90,1.54),(-1.86,-.75,1.56)),
     (1281,"Санька решается",53,(-.23,-2.75,1.49),(-.84,-.86,1.54),(-.34,-2.29,1.53),(-.86,-.86,1.58)),
     (1388,"Камера поднимается над крышей",26,(-11,-9,4.3),(-1.4,4.8,2.9),(-10.2,-6.8,9.3),(-.9,5.9,3.35)),
@@ -60,33 +69,49 @@ def add_cast(s,font):
     skins=[
         ("Санька",(-.86,-.87,0),-.20,("d3a479","9b5943","2e2622","944937","c48666","373d49")),
         ("Димон",(-1.90,-.73,0),.37,("dfab88","b27667","3d2c29","494c79","918296","343440")),
-        ("Молодой Вован",(25.11,.53,0),-.30,("de9d77","ac634d","362922","1d6266","c4d8be","273644")),
+        ("Молодой Вован",(25.08,2.38,0),-.15,("de9d77","ac634d","362922","356381","25394e","203651")),
     ]
     actors=[]
     for i,(name,at,yaw,colors) in enumerate(skins):
         rig=Performer(s,name,at,yaw,colors)
-        winter_costume(s,rig,i)
-        dress_queue(s,rig,i)
+        fit_shoulders(rig)
+        if i==2:
+            tracksuit(rig)
+            groom(s,rig)
+        else:
+            winter_costume(s,rig,i)
+            if i==1:dress_queue(s,rig,i)
+            else:groom(s,rig)
         actors.append(rig)
+    ep01_faces.STYLES["Учительница"]=replace(ep01_faces.STYLES["Тётя Зина"],actor="teacher",jaw=.947,
+                                             blinks=(352,654,1003,1085,1362))
+    tutor=Performer(s,"Учительница",(28.08,1.78,0),-1.70,
+                    ("c89e85","a77768","8e8982","754e50","725956","51434a"))
+    fit_shoulders(tutor)
+    teacher(s,tutor)
+    age_details(s,tutor)
+    for f in sorted({1,TOTAL,*range(1,TOTAL+1,5)}):seated(tutor,f)
     hoodie(s,actors[0],font,TOTAL)
     for i,rig in enumerate(actors):
-        for f in sorted({1,TOTAL,*range(1,TOTAL+1,7)}):
+        if i==2:
+            for f in sorted({1,TOTAL,469,470,*range(1,TOTAL+1,4),*range(1034,1155)}):father(rig,f)
+            continue
+        for f in sorted({1,TOTAL,*range(1,TOTAL+1,5)}):
+            turn,lead=boys_look(rig,i,f)
             t=f*.031+i*1.89
             speaking=sum(beat(f,round(a*30)-5,round(a*30)+9,round(b*30)-10,round(b*30)+7)
                          for a,b,who,_ in PLAN["dialogue"] if who==("sanka","dimon","vovan")[i])
-            notice=beat(f,300,340,399,458) if i==0 else 0
+            notice=turn
             react=beat(f,1495,1526,1582,1624) if i==0 else 0
-            leave=ramp(f,1074,1136) if i==2 else 0
-            glance=beat(f,1070,1086,1121,1134) if i==2 else 0
             lean=.025+.044*speaking
-            rig.torso(Vector((.017*sin(t*.71)+.42*leave,.012*cos(t*.57)+.043*leave,.906+.009*cos(t*.82)+.012*sin(pi*leave))),
-                      lean,.038*sin(t*.72),.064*sin(t*.45),f)
-            rig.head.rotation_euler=(.036*cos(t*.51)+.21*notice+.19*react,
-                                     .027*sin(t*.59),.075*cos(t*.43)-.48*notice-.57*glance)
+            rig.torso(Vector((.017*sin(t*.71),.012*cos(t*.57),.906+.009*cos(t*.82))),
+                      lean,.038*sin(t*.72),.064*sin(t*.45)+.18*lead,f)
+            rig.head.rotation_euler=(.036*cos(t*.51)-.036*notice+.19*react,
+                                     .027*sin(t*.59),.075*cos(t*.43)*(1-turn)+.65*lead)
             rig.head.keyframe_insert(data_path="rotation_euler",frame=f)
             for sign in (-1,1):
-                step=(ramp(f,1073,1101) if sign==1 else ramp(f,1102,1136)) if i==2 else 0
-                rig.limb(sign,False,Vector((sign*.144+.42*step,sign*.028+.043*step,.094+.047*sin(pi*step))),Vector((sign*.15,-1,0)),Quaternion(),f)
+                ankle,sole=turning_foot(rig,i,sign,f,turn)
+                rig.limb(sign,False,ankle,Vector((sign*.15,-1,0)),sole,f)
                 rest=Vector((sign*.293,-.118,.915+.021*sin(t*.7)))
                 angle=.05 if i==2 else .20
                 if sign==1:
@@ -144,7 +169,7 @@ def main():
             ease=.65*t+.35*t*t*(3-2*t)
             poses.append((f,Vector(eye).lerp(Vector(end_eye),ease),Vector(aim).lerp(Vector(end_aim),ease)))
         cam=s.camera(f"{i+1:02d} · {label}",lens,poses)
-        if first in (632,831,1115,1548):
+        if first in (632,831,1021,1084,1148,1548):
             cam.data.dof.use_dof=True
             cam.data.dof.aperture_fstop=5.6 if first!=1548 else 4.5
             for f,at,target in (poses[0],poses[-1]):

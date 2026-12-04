@@ -5,6 +5,7 @@ from random import Random
 
 import bpy
 from ep01_geometry import material
+from ep04_blocking import door_angle
 from ep04_detail import door, glazing, rounded_box
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -78,8 +79,21 @@ def school(s,font):
     warm=material("Тёплый свет кабинетов", "ffaa57",glow=1.8)
     dark=material("Неосвещённое стекло", "324958",metal=.37)
     wall=image_mat("Фронтальная проекция кирпичного фасада",2,.22)
-    s.box((0,8.35,3.8),(13.8,5.80,7.60),brick)
-    front(s,"Фотопроекция по лицевой кладке",-6.74,6.74,5.441,.26,7.47,wall)
+    # Cut the actual facade and its photo projection around one inhabited bay.
+    left,right=-1.60,.935
+    low,high=.875,2.38
+    for x1,x2,z1,z2 in ((-6.90,left,0,7.60),(right,6.90,0,7.60),
+                         (left,right,0,low),(left,right,high,7.60)):
+        s.box(((x1+x2)/2,5.60,(z1+z2)/2),(x2-x1,.30,z2-z1),brick)
+        l,r=max(-6.74,x1),min(6.74,x2)
+        b,t=max(.26,z1),min(7.47,z2)
+        uv=lambda xx,zz: ((xx+6.74)/13.48,(zz-.26)/7.21)
+        front(s,"Фотопроекция по лицевой кладке",l,r,5.441,b,t,wall,
+              (uv(l,t),uv(r,t),uv(r,b),uv(l,b)))
+    for xx in (-6.77,6.77):
+        s.box((xx,8.35,3.8),(.24,5.8,7.6),brick)
+    s.box((0,11.10,3.8),(13.8,.22,7.6),brick)
+    occupied_window(s,left,right,low,high)
     s.box((0,8.30,7.64),(14.04,5.97,.18),zinc)
     s.box((0,5.40,.17),(13.88,.27,.34),stone)
     s.box((0,5.36,5.00),(13.67,.17,.090),stone)
@@ -205,22 +219,39 @@ def classroom(s,font):
         s.box(((left+right)/2,3.74,(lo+hi)/2),(right-left,.278,hi-lo),cement)
         front(s,"Облупившаяся стена",left,right,3.596,lo,hi,plaster,
               ((0,hi/3.15),(.85,hi/3.15),(.85,lo/3.15),(0,lo/3.15)))
+    # Full side return behind the seated teacher; a board, chalk tray and pinned sheets.
+    green=material("Эмаль школьной доски","3c5851",weather=19)
+    chalk=material("Геометрия белым мелом","c4cbb6")
+    s.box((29.07,1.38,1.56),(.16,4.55,3.16),cement)
+    patch(s,"Штукатурка у учительницы",[(28.981,-.88,3.14),(28.981,3.62,3.14),
+           (28.981,3.62,.02),(28.981,-.88,.02)],plaster,((0,1),(1,1),(1,0),(0,0)))
+    rounded_box(s,"Доска учительницы / обвязка",(28.93,2.12,1.57),(.096,2.40,1.04),timber,.015)
+    s.box((28.871,2.12,1.57),(.029,2.33,.965),green)
+    rounded_box(s,"Полка для мела",(28.839,2.12,1.052),(.118,2.38,.037),timber,.009)
+    for offset in (0,.81):
+        points=[(1.13+offset,1.34),(1.72+offset,1.34),(1.35+offset,1.85),(1.13+offset,1.34)]
+        for a,b in zip(points,points[1:]):
+            s.tube((28.854,*a),(28.854,*b),.0032,chalk,sides=6)
+        s.tube((28.854,1.35+offset,1.34),(28.854,1.35+offset,1.85),.0021,chalk)
+    for j in range(3):
+        s.box((28.838,1.35+.15*j,1.079),(.015,.062,.015),chalk)
     glazing(s,x+.77,front)
-    classroom_exit=door(s,font,x+2.445,3.55,-.045)
-    for frame,angle in ((1,-.045),(1075,-.045),(1108,-.81),(1165,-.76),(1620,-.76)):
-        classroom_exit.rotation_euler.z=angle
+    classroom_exit=door(s,font,x+2.445,3.55,0.,reverse_plate=True)
+    for frame in [1,*range(1088,1123),1620]:
+        classroom_exit.rotation_euler.z=door_angle(frame)
         classroom_exit.keyframe_insert(data_path="rotation_euler",frame=frame)
     # A lit return wall closes the view behind the open leaves and joins the ceiling.
     s.box((x+2.90,4.84,1.57),(2.54,.18,3.14),cement)
     front(s,"Стена за дверью класса",x+1.63,x+4.17,4.746,.02,3.13,plaster)
     s.box((x+2.97,4.12,3.083),(2.40,1.48,.15),ceiling)
-    s.box((x+2.51,4.36,1.29),(1.43,.14,2.57),sill)
+    s.box((x+3.46,4.71,1.38),(.48,.06,.52),sill)
+    s.light("Плафон над порогом","AREA",(26.65,4.46,2.44),(27.19,3.99,1.47),"ffd6a4",32,.68)
     s.light("Полоса света у двери класса","AREA",(x+2.37,3.89,2.10),(x+1.9,1.88,.5),"ffc48a",131,1.17)
     s.box((x+.81,3.41,.671),(1.65,.46,.39),sill)
     for j in range(18):
         s.tube((x+.02+.089*j,3.17,.54),(x+.02+.089*j,3.17,.83),.016,cement)
     for y in (1.2,2.48):
-        for dx in (-1.52,1.36):
+        for dx in (-2.77,-1.47):
             xx=x+dx
             s.box((xx,y,.728),(1.22,.65,.072),timber)
             for off in (-.48,.48):
@@ -249,9 +280,12 @@ def classroom(s,font):
                           (-.078,.090,.0062,.0062,yellow),(.090,.094,.0062,.0057,yellow)):
         s.loft("Шестигранный профиль",[(0,0,a,r0,r0),(0,0,b,r1,r1)],mat,sides=6,parent=axis)
     s.text("Клеймо карандаша","КОНСТРУКТОР 2М",font,graphite,(0,0,.0063),.12,size=.008,depth=.00002,parent=pencil)
+    s.light("Мягкий свет на руке у ручки","AREA",(28.24,2.82,1.96),(27.68,3.45,1.04),"ffddb2",34,.72)
+    teacher_station(s,timber,metal,paper)
     crt(s,x+.80)
     corridor(s,x+20,font,plaster,sill,cement)
     s.light("Свет от окна класса","AREA",(x+.93,3.25,2.45),(x,.9,1),"b9d1ff",105,2.2)
+    s.light("Тёплый рисунок на учительнице","AREA",(27.1,-.38,2.23),(27.85,1.68,1.15),"ffe4c1",105,1.45)
     drifting_dust(s,x)
     s.light("Потолочный свет класса","AREA",(x-.35,.65,2.90),(x,1.6,.65),"ffd19b",166,2.2)
 
@@ -332,3 +366,55 @@ def corridor(s,x,font,plaster,sill,cement):
     rounded_box(s,"Потолочный школьный светильник",(x,2.30,2.83),(.78,.28,.05),glow,.021)
     s.light("Свет в классной комнате","AREA",(x+.31,3.63,2.35),(x,2.57,.86),"ffc382",201,1.01)
     s.light("Дежурный свет коридора","AREA",(x-.34,1.32,2.45),(x,2.94,1.35),"d0def0",92,1.37)
+
+
+def occupied_window(s,left,right,low,high):
+    wood=material("Наружный переплёт / старая эмаль","9e947d",weather=30)
+    amber=material("Охра класса под лампой","ae9876",weather=18)
+    green=material("Школьная доска за Вованом","364a43",weather=23)
+    paper=material("Лист у классной доски","cdc1a5")
+    timber=material("Дубовая кромка парты","886b4c",weather=27)
+    lamp=material("Абажур / латунь","d2ad71",metal=.34)
+    glass=material("Дворовое стекло / слабый холодный блик","8798a4",metal=.25)
+    glass.node_tree.nodes["Principled BSDF"].inputs["Alpha"].default_value=.045
+    for xx in (left+.035,right-.035,left+.71):
+        rounded_box(s,"Старая наружная рама",(xx,5.47,(high+low)/2),(.065,.13,high-low),wood,.008)
+    for z in (low+.035,high-.035,high-.28):
+        rounded_box(s,"Горизонтальный фальц",((left+right)/2,5.47,z),(right-left,.13,.057),wood,.007)
+    front(s,"Стекло перед работающим Вованом",left,right,5.49,low,high,glass)
+    s.box((-.25,7.60,1.6),(4.1,.10,3.2),amber)
+    s.box((-.81,7.50,1.69),(1.62,.061,.92),timber)
+    s.box((-.81,7.462,1.69),(1.55,.020,.86),green)
+    for xx in (.42,.73):
+        s.box((xx,7.53,1.66),(.26,.021,.38),paper,yaw=.014)
+    rounded_box(s,"Стол за окном",(-.07,5.72,.967),(1.64,.45,.055),timber,.009)
+    s.box((-.075,5.70,.999),(.44,.32,.007),paper,yaw=.14)
+    s.tube((.49,5.83,1.00),(.49,5.83,1.35),.014,lamp)
+    s.tube((.49,5.83,1.35),(.31,5.75,1.49),.013,lamp)
+    s.loft("Абажур настольной лампы",[(.30,5.75,1.41,.087,.078),(.30,5.75,1.50,.037,.033)],lamp,sides=20)
+    s.light("Лампа у чертежа","AREA",(.36,5.63,1.64),(-.13,6.02,1.58),"ffd092",37,.65)
+    s.light("Свет кабинета за стеклом","AREA",(-.58,6.42,2.56),(-.12,6.1,1.4),"ffe3b2",80,1.0)
+
+
+def teacher_station(s,wood,metal,paper):
+    chair=s.pivot("Стул у учительского стола",(28.08,1.78,0))
+    chair.rotation_euler.z=-1.70
+    seat=material("Стул / гнутоклеёная фанера","996847",weather=27)
+    rounded_box(s,"Сиденье",(0,.032,.442),(.44,.43,.048),seat,.024,chair)
+    rounded_box(s,"Спинка",(0,.211,.824),(.428,.048,.29),seat,.027,chair)
+    for side in (-1,1):
+        for y in (-.148,.188):
+            s.tube((side*.171,y,.02),(side*.171,y,.436 if y<0 else .927),.018,metal,parent=chair)
+    table=s.pivot("Место учительницы",(28.08,1.78,0))
+    table.rotation_euler.z=-1.70
+    rounded_box(s,"Стол с журналом",(0,-.565,.732),(.99,.50,.060),wood,.024,table)
+    for side in (-1,1):
+        for yy in (-.364,-.766):
+            s.box((side*.407,yy,.35),(.043,.047,.70),metal,parent=table)
+    cover=material("Переплёт журнала","723f39")
+    ink=material("Чернила","676b62")
+    rounded_box(s,"Учительский журнал",(.06,-.568,.775),(.38,.28,.022),cover,.009,table)
+    for side in (-1,1):
+        s.box((.06+side*.09,-.568,.790),(.177,.26,.007),paper,parent=table)
+        for k in range(7):
+            s.box((.06+side*.093,-.655+.024*k,.794),(.139,.0015,.0006),ink,parent=table)

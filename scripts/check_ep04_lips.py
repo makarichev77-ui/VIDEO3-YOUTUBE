@@ -20,6 +20,8 @@ assert scene.frame_end == frame_total
 for frame in range(1,frame_total+1):
     scene.frame_set(frame)
     depsgraph = bpy.context.evaluated_depsgraph_get()
+    tutor=bpy.data.objects["Учительница face"].data.shape_keys.evaluated_get(depsgraph)
+    assert all(abs(p.value)<1e-5 for p in list(tutor.key_blocks)[1:3]),frame
     on_screen_audio = []
     for role, mouth in mouths.items():
         evaluated = mouth.evaluated_get(depsgraph)
@@ -34,5 +36,5 @@ for frame in range(1,frame_total+1):
 
 assert all(count>0 for count in active.values()), active
 report = {"frames_checked":frame_total, "mouth_frames_by_speaker":active,
-          "unexpected_mouth_movements":0, "overlapping_speakers":0}
+          "unexpected_mouth_movements":0, "overlapping_speakers":0, "silent_teacher_frames":frame_total}
 (WORK / "lips_check.json").write_text(json.dumps(report,indent=2)+"\n","utf8")
