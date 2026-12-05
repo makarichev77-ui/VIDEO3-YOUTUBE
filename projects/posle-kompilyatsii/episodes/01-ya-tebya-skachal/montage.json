@@ -1,0 +1,28 @@
+{
+  "fps": 30,
+  "frames": 1042,
+  "audio": "Google AI, existing AAC mix copied without re-encoding",
+  "inserts": [
+    {
+      "start_frame": 195,
+      "end_frame_exclusive": 222,
+      "source_id": "3a9e3780",
+      "source_in_seconds": 0.71,
+      "caption_frames": 27
+    },
+    {
+      "start_frame": 785,
+      "end_frame_exclusive": 804,
+      "source_id": "df77ee24",
+      "source_in_seconds": 1.05,
+      "caption_frames": 19
+    },
+    {
+      "start_frame": 813,
+      "end_frame_exclusive": 856,
+      "source_id": "4a5af193",
+      "source_in_seconds": 1.51,
+      "caption_frames": 27
+    }
+  ]
+}

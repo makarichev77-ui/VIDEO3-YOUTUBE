@@ -1,0 +1,935 @@
+{
+  "videos": [
+    {
+      "id": "007697b6",
+      "file": "Character_explaining_something_a…_007697b6_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2428719,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/sol/sol-explains-007697b6.mp4",
+      "sha256": "8d2942a6fbafe2467ec14beb0420bf1656f162f745c7d50271f5e39cca6121f2",
+      "group": "sol",
+      "scene": "Sol жестикулирует рядом с Астрой",
+      "edit_note": "Для следующих серий. Рот только под перебивку или новую синхронизацию"
+    },
+    {
+      "id": "0f32424c",
+      "file": "Characters_high-fiving_in_triumph_0f32424c_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2531975,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/sol/sol-astra-high-five-0f32424c.mp4",
+      "sha256": "14e77b2073089401e4711f60d917d869334d75bd9424a24f6229b2b65e7bf918",
+      "group": "sol",
+      "scene": "Sol и Астра дают пять, появляются искры",
+      "edit_note": "Для следующих серий. Проверь контакт в точке удара"
+    },
+    {
+      "id": "739ac894",
+      "file": "Character_leaping_onto_stack_books_739ac894_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2277198,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/sol/sol-leaps-on-books-739ac894.mp4",
+      "sha256": "b1bc3f671f8fd5ef48a2ab720b5b7ca3752c90e49c5bfde6e445462bd6d5febe",
+      "group": "sol",
+      "scene": "Sol прыгает на стопку и наклоняется",
+      "edit_note": "Для следующих серий. Просмотри приземление перед выбором отрезка"
+    },
+    {
+      "id": "93dd2707",
+      "file": "Blue_character_stands_up_confide…_93dd2707_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2339844,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/sol/sol-stands-up-93dd2707.mp4",
+      "sha256": "a7b9aef1dc7493a55beea6f3c20c2663c4c83101f3252bfc80c0977f3d739b8a",
+      "group": "sol",
+      "scene": "Sol встаёт на книгах и принимает уверенную позу",
+      "edit_note": "Позднее появление"
+    },
+    {
+      "id": "44384500",
+      "file": "Camera_panning_across_wooden_desk_44384500_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2377433,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/room/desk-pan-44384500.mp4",
+      "sha256": "4cc3b33b8d419d629f8ac3d04864e4a23036137323e81061857174b54bcc2fd1",
+      "group": "room",
+      "scene": "Камера скользит вдоль рабочего стола",
+      "edit_note": "Общий план. Сохрани световой рисунок сцены"
+    },
+    {
+      "id": "fa50e133",
+      "file": "Man_closing_laptop_at_desk_fa50e133_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 3310451,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-closes-laptop-fa50e133.mp4",
+      "sha256": "ba7f1077a0992f6ec82a19c3cbf25e56c0b32fd9cdc0ef046b889911d44aedeb",
+      "group": "host",
+      "scene": "Ведущий кладёт руки на крышку и опускает её",
+      "edit_note": "Перебивка перед финалом. На крышке виден знак Apple"
+    },
+    {
+      "id": "9c850b0a",
+      "file": "Mint-green_character_peeking_fro…_9c850b0a_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1588127,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-peeks-9c850b0a.mp4",
+      "sha256": "7831bbd174c6dc0938c18cae28652b8c8787768d34b49c4188e2c7d35c1129db",
+      "group": "astra",
+      "scene": "Астра выглядывает из-за крышки",
+      "edit_note": "Раскрытие персонажа или игра в прятки"
+    },
+    {
+      "id": "151ccccc",
+      "file": "Man_displaying_frustration_at_la…_151ccccc_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 3360989,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-frustrated-151ccccc.mp4",
+      "sha256": "f495d63876634594a635bf56bb2674a0630ceb32fe921d990e7ccc15cd5016cd",
+      "group": "host",
+      "scene": "Ведущий прикрывает лицо ладонью",
+      "edit_note": "Немая реакция. Выбирай чистый момент касания"
+    },
+    {
+      "id": "a58ab5bb",
+      "file": "Finger_pressing_laptop_keyboard_key_a58ab5bb_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1454628,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/hands/single-key-press-a58ab5bb.mp4",
+      "sha256": "4b515ad1c34f49137dcb8d24348f2326dd590807a81bff5b916c10fa12a748c2",
+      "group": "hands",
+      "scene": "Указательный палец нажимает клавишу",
+      "edit_note": "Один акцент на подтверждение"
+    },
+    {
+      "id": "03d65370",
+      "file": "Raindrops_falling_on_window_glass_03d65370_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1601558,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/room/rain-by-window-03d65370.mp4",
+      "sha256": "995029ed248533b5e0b241a80c964f753ff43c419926b0e60bf6b3fc2add7006",
+      "group": "room",
+      "scene": "Интерьер и дождь у окна",
+      "edit_note": "Настроение и атмосферная перебивка"
+    },
+    {
+      "id": "5265627a",
+      "file": "Man_working_on_laptop_5265627a_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2450927,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-at-laptop-profile-5265627a.mp4",
+      "sha256": "f681ab74832508bc28bef62c11943520d9cadbefe0788b79c4548ee57204af20",
+      "group": "host",
+      "scene": "Ведущий в профиль наблюдает за экраном",
+      "edit_note": "Немая реакция и смена ракурса"
+    },
+    {
+      "id": "4a5af193",
+      "file": "Character_sitting_on_books_thinking_4a5af193_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 995800,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-thinking-4a5af193.mp4",
+      "sha256": "1d751fc5fd89977d2622acbbb4dd62d2ffe567e24313aa8e67ed0381d8392d13",
+      "group": "astra",
+      "scene": "Астра смотрит вверх, опускает веки и снова смотрит на ведущего",
+      "edit_note": "Пилот. Немая пауза после отключения сети"
+    },
+    {
+      "id": "f1dca605",
+      "file": "Hand_switches_on_brass_lamp_f1dca605_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1696929,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/room/desk-light-and-screen-f1dca605.mp4",
+      "sha256": "47fee0e3959d2027c36f6dafb78c38e5ed88d42760cd195c6eb0671d511c4fda",
+      "group": "room",
+      "scene": "Рука у лампы. Экран ноутбука загорается",
+      "edit_note": "Проверь, читается ли включение лампы. Экран заметнее"
+    },
+    {
+      "id": "9657f400",
+      "file": "Man_talking_with_Astra_9657f400_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1558849,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/dialogue/host-and-astra-ots-9657f400.mp4",
+      "sha256": "02892287a74630263c16bd0720821dc340f95a73d4e50ee412a73d4c6cbe1e43",
+      "group": "dialogue",
+      "scene": "Астра отвечает в плане через плечо ведущего",
+      "edit_note": "Крупный жест. Рот заметен, проверь соответствие реплике"
+    },
+    {
+      "id": "c04383dc",
+      "file": "Hand_lifting_coffee_mug_c04383dc_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2139369,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/hands/lift-coffee-mug-c04383dc.mp4",
+      "sha256": "072717f0dc7970f26059515d5ca02d72a9c1c41971a133249e59213ec9c51d85",
+      "group": "hands",
+      "scene": "Рука берёт, поднимает и возвращает кружку",
+      "edit_note": "Звук ставить в момент касания и возврата"
+    },
+    {
+      "id": "df77ee24",
+      "file": "Hand_clicking_wireless_mouse_df77ee24_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1624816,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/hands/mouse-click-df77ee24.mp4",
+      "sha256": "3713b1c214231e557d924d388e6f435dfbaeec94299dfc73188ac957ea7cce38",
+      "group": "hands",
+      "scene": "Палец над кнопкой мыши движется вниз и вверх",
+      "edit_note": "Пилот. Выключение Wi-Fi"
+    },
+    {
+      "id": "be53376d",
+      "file": "Man_walking_and_sitting_down_be53376d_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2169781,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-enters-and-sits-be53376d.mp4",
+      "sha256": "56b7999d7dee2b41225ff16e89b8a8f27c11feac93b9b4c76616f7964d02d05c",
+      "group": "host",
+      "scene": "Ведущий входит справа и садится за стол",
+      "edit_note": "Начало сцены. Проверь стык со следующим планом"
+    },
+    {
+      "id": "795e2c10",
+      "file": "Mint-green_character_landing_on_…_795e2c10_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1751869,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-lands-near-laptop-795e2c10.mp4",
+      "sha256": "eb8ad39e4bc172a183da2c8967cc4863d8302110b40c3d045ffbbd999a4189ab",
+      "group": "astra",
+      "scene": "Астра появляется за экраном и опускается к столу",
+      "edit_note": "Для появления или комического входа"
+    },
+    {
+      "id": "8882a444",
+      "file": "Camera_pushing_toward_wooden_desk_8882a444_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2078238,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/room/desk-push-in-8882a444.mp4",
+      "sha256": "032b0b6d43a67aab21d026b27fd6994e051c8f09fb0534414f0d58fcebb21ec3",
+      "group": "room",
+      "scene": "Плавный наезд на стол с ноутбуком и паром",
+      "edit_note": "Установочный план"
+    },
+    {
+      "id": "b625bcb9",
+      "file": "Hands_writing_in_notebook_b625bcb9_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1793279,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/hands/pencil-in-notebook-b625bcb9.mp4",
+      "sha256": "bedc160cceeb088b3ddbc45c95a398ac9afc7f3dc09aba556946131681e2d220",
+      "group": "hands",
+      "scene": "Карандаш движется по листу блокнота",
+      "edit_note": "Рабочая перебивка. Не рассчитывай на разборчивый текст"
+    },
+    {
+      "id": "3a9e3780",
+      "file": "Hands_typing_on_laptop_keyboard_3a9e3780_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1671784,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/hands/hands-typing-3a9e3780.mp4",
+      "sha256": "4ba8e92458f9aef77eb1f80e421fcd53ce23213bd96474b34a374ac5c3c988d3",
+      "group": "hands",
+      "scene": "Реальная геометрия пальцев в короткой последовательности набора",
+      "edit_note": "Пилот. Фрагмент во время реплики про поезд"
+    },
+    {
+      "id": "fcb195e6",
+      "file": "Green_character_jumping_off_books_fcb195e6_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1513624,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-jumps-off-books-fcb195e6.mp4",
+      "sha256": "63e37df3fc0bae2564194f284f39abc78e800a9f0bd59237eca09a1fde8f5f0b",
+      "group": "astra",
+      "scene": "Астра отталкивается и уходит вправо",
+      "edit_note": "Выход из кадра"
+    },
+    {
+      "id": "b89157b4",
+      "file": "Mint-green_character_speaks_on_b…_b89157b4_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1209279,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-speaks-on-books-b89157b4.mp4",
+      "sha256": "481b824bac543550d2597eba83b60c7d376f5cd96397008d5ab032c9f9a9ec2a",
+      "group": "astra",
+      "scene": "Астра говорит и жестикулирует на книгах",
+      "edit_note": "Проверяй артикуляцию относительно Google AI реплики"
+    },
+    {
+      "id": "3c83781e",
+      "file": "Sad_character_sitting_on_books_3c83781e_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1146002,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-sad-3c83781e.mp4",
+      "sha256": "3c6291b5d4ea99adedbfbdce38193e54329d2ab764ee85743e565a9e425480f5",
+      "group": "astra",
+      "scene": "Астра опускает глаза и прикладывает руку к лицу",
+      "edit_note": "Пауза, усталость или огорчение"
+    },
+    {
+      "id": "babf26c3",
+      "file": "Character_stands_and_waves_babf26c3_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1468479,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-waves-babf26c3.mp4",
+      "sha256": "44e8dfca6b25aa3af4fbb6010be66f25c74946100c0180a73c75b2ba1240133c",
+      "group": "astra",
+      "scene": "Астра встаёт на книгах и машет",
+      "edit_note": "Вход, приветствие или короткий финал"
+    },
+    {
+      "id": "e6a57b92",
+      "file": "Green_character_bouncing_on_books_e6a57b92_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 1594079,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/astra/astra-bounces-e6a57b92.mp4",
+      "sha256": "20fe128672a5761d81d7e59088279ff50b00c1948dc6cf9af47abdabe2a90e96",
+      "group": "astra",
+      "scene": "Астра подпрыгивает и приземляется с улыбкой",
+      "edit_note": "Радость. В конце заметно меняются глаза"
+    },
+    {
+      "id": "10b2db58",
+      "file": "Man_sighing_in_chair_10b2db58_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2393234,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-sighs-10b2db58.mp4",
+      "sha256": "5e6379082160379ceeeb837093ddcc51933afeef8810e69ab9a2dc09699a5ae9",
+      "group": "host",
+      "scene": "Ведущий прикрывает глаза на выдохе",
+      "edit_note": "Немая реакция после невезения"
+    },
+    {
+      "id": "4a47da96",
+      "file": "Young_man_realizing_something_4a47da96_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2692987,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-realizes-4a47da96.mp4",
+      "sha256": "961f06c32d079d91660a147bb56dbc1dd63bec0435ae0fbcee75b4d488209027",
+      "group": "host",
+      "scene": "Ведущий широко открывает глаза и улыбается",
+      "edit_note": "Реакция открытия. На части дубля рот открыт"
+    },
+    {
+      "id": "d50469a7",
+      "file": "Young_man_listening_attentively_d50469a7_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2680048,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-listens-d50469a7.mp4",
+      "sha256": "12d0cb7b55f786161957d82ff678e64dc3fca402051d77a673caaa99133e8037",
+      "group": "host",
+      "scene": "Ведущий следит взглядом и едва заметно реагирует",
+      "edit_note": "Немая перебивка под реплику Астры"
+    },
+    {
+      "id": "66e782ea",
+      "file": "Young_man_looking_at_laptop_66e782ea_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2549500,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-looks-down-66e782ea.mp4",
+      "sha256": "0d2cf61949de2c0216a63019ef18c70c63dda70dbc12df3070c4d4273661917f",
+      "group": "host",
+      "scene": "Ведущий переводит взгляд на экран и моргает",
+      "edit_note": "Немая перебивка перед вставкой интерфейса"
+    },
+    {
+      "id": "c0edd31d",
+      "file": "Young_man_speaking_behind_laptop_c0edd31d_1080p.mp4",
+      "seconds": 3.92,
+      "bytes": 2731077,
+      "streams": [
+        {
+          "codec_type": "video",
+          "codec_name": "h264",
+          "width": 1080,
+          "height": 1920,
+          "avg_frame_rate": "24/1",
+          "channels": null
+        },
+        {
+          "codec_type": "audio",
+          "codec_name": "aac",
+          "width": null,
+          "height": null,
+          "avg_frame_rate": "0/0",
+          "channels": 2
+        }
+      ],
+      "path": "flow-2026-12-05/host/host-speaks-c0edd31d.mp4",
+      "sha256": "4d1a78412a98ceb93b7bad22393c04c3d4676aefcd75faa4859050ffad7f7a70",
+      "group": "host",
+      "scene": "Ведущий говорит из-за ноутбука",
+      "edit_note": "Универсальный говорящий план. Нужна проверка синхронизации"
+    }
+  ],
+  "photos": [
+    {
+      "file": "Gemini_Generated_Image_gch7g0gch7g0gch7.jpg",
+      "path": "flow-2026-12-05/stills/sol-and-astra-at-desk.jpg",
+      "sha256": "b78dd8faf7a396d051d13a30781ccb399af97ff718e3f22a470d1d0798974ebc",
+      "scene": "Sol и Астра на рабочем столе"
+    },
+    {
+      "file": "Gemini_Generated_Image_nf7id7nf7id7nf7i.jpg",
+      "path": "flow-2026-12-05/stills/host-close-behind-screen.jpg",
+      "sha256": "8925af7c1dfda3a9c1e91c88809c055412d94d773c53cae629af9127cb65d7f2",
+      "scene": "Ведущий крупно за ноутбуком"
+    },
+    {
+      "file": "Gemini_Generated_Image_io3zpzio3zpzio3z.jpg",
+      "path": "flow-2026-12-05/stills/astra-peeks-behind-laptop.jpg",
+      "sha256": "33008545e326ad78fc67a89fb5f0cef4d3c2464b6c2913edcc34636199ad5c14",
+      "scene": "Астра за крышкой ноутбука"
+    },
+    {
+      "file": "Gemini_Generated_Image_hit3lrhit3lrhit3.jpg",
+      "path": "flow-2026-12-05/stills/host-profile-at-desk.jpg",
+      "sha256": "c58ea49dd6d0049bfa47c7450b94d20a02a914b5acef8827ec8b3d9c238bd223",
+      "scene": "Ведущий в профиль у лампы"
+    },
+    {
+      "file": "Gemini_Generated_Image_d61ha2d61ha2d61h.jpg",
+      "path": "flow-2026-12-05/stills/host-and-astra-over-shoulder.jpg",
+      "sha256": "7550a9572de223fe9c04c14d2dc5c551295845781bb58044a364a6403d7d3901",
+      "scene": "Астра в плане через плечо ведущего"
+    }
+  ]
+}
