@@ -1,7 +1,7 @@
 {
   "fps": 30,
-  "frames": 1042,
-  "audio": "Google AI, existing AAC mix copied without re-encoding",
+  "frames": 1072,
+  "audio": "Google AI mix with one second of silence inserted at 27.1 s",
   "inserts": [
     {
       "start_frame": 195,
@@ -19,7 +19,15 @@
     },
     {
       "start_frame": 813,
-      "end_frame_exclusive": 856,
+      "end_frame_exclusive": 843,
+      "source_id": "4a5af193",
+      "source_frame_at_24fps": 59,
+      "mode": "freeze",
+      "caption_frames": 0
+    },
+    {
+      "start_frame": 843,
+      "end_frame_exclusive": 886,
       "source_id": "4a5af193",
       "source_in_seconds": 1.51,
       "caption_frames": 27
