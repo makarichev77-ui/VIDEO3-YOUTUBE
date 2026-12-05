@@ -24,5 +24,20 @@
       "source_in_seconds": 1.51,
       "caption_frames": 27
     }
-  ]
+  ],
+  "picture_master": {
+    "width": 1080,
+    "height": 1920,
+    "codec": "H.264",
+    "color": "BT.709",
+    "crf": 13,
+    "native_host_source": "c0edd31d",
+    "native_astra_source": "babf26c3",
+    "photo_angles": [
+      "nf7id7nf7id7nf7i",
+      "d61ha2d61ha2d61h"
+    ],
+    "computer_graphics": "1080x1920, direct render",
+    "pizza_visual": "Original 318x318 prop crop inside a contact card"
+  }
 }
