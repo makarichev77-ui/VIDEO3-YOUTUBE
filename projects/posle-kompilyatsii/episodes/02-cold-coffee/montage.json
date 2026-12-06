@@ -1,0 +1,118 @@
+{
+  "fps": 24,
+  "frames": 669,
+  "shots": [
+    {
+      "line": 0,
+      "start_frame": 0,
+      "end_frame_exclusive": 46,
+      "asset": "89e9cd00",
+      "source_in": 0.05
+    },
+    {
+      "line": 0,
+      "start_frame": 46,
+      "end_frame_exclusive": 95,
+      "asset": "b625bcb9",
+      "source_in": 0.35
+    },
+    {
+      "line": 1,
+      "start_frame": 95,
+      "end_frame_exclusive": 150,
+      "asset": "astra",
+      "source_in": 0
+    },
+    {
+      "line": 2,
+      "start_frame": 150,
+      "end_frame_exclusive": 209,
+      "asset": "8882a444",
+      "source_in": 0.2
+    },
+    {
+      "line": 3,
+      "start_frame": 209,
+      "end_frame_exclusive": 240,
+      "asset": "astra",
+      "source_in": 0
+    },
+    {
+      "line": 4,
+      "start_frame": 240,
+      "end_frame_exclusive": 266,
+      "asset": "381ab328",
+      "source_in": 0.3
+    },
+    {
+      "line": 4,
+      "start_frame": 266,
+      "end_frame_exclusive": 312,
+      "asset": "442f4199",
+      "source_in": 0.72
+    },
+    {
+      "line": 5,
+      "start_frame": 312,
+      "end_frame_exclusive": 347,
+      "asset": "astra",
+      "source_in": 0
+    },
+    {
+      "line": 6,
+      "start_frame": 347,
+      "end_frame_exclusive": 382,
+      "asset": "442f4199",
+      "source_in": 2.1
+    },
+    {
+      "line": 6,
+      "start_frame": 382,
+      "end_frame_exclusive": 442,
+      "asset": "b912d07e",
+      "source_in": 0.82
+    },
+    {
+      "line": 7,
+      "start_frame": 442,
+      "end_frame_exclusive": 464,
+      "asset": "astra",
+      "source_in": 0
+    },
+    {
+      "line": 7,
+      "start_frame": 464,
+      "end_frame_exclusive": 507,
+      "asset": "0ae49b8f",
+      "source_in": 0.75
+    },
+    {
+      "line": 8,
+      "start_frame": 507,
+      "end_frame_exclusive": 530,
+      "asset": "0ae49b8f",
+      "source_in": 2.83
+    },
+    {
+      "line": 8,
+      "start_frame": 530,
+      "end_frame_exclusive": 571,
+      "asset": "coffee",
+      "source_in": 0
+    },
+    {
+      "line": 9,
+      "start_frame": 571,
+      "end_frame_exclusive": 634,
+      "asset": "astra",
+      "source_in": 0
+    },
+    {
+      "line": 9,
+      "start_frame": 634,
+      "end_frame_exclusive": 669,
+      "asset": "eaa1b65d",
+      "source_in": 1.38
+    }
+  ]
+}

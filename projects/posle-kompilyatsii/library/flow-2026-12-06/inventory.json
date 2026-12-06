@@ -1,0 +1,189 @@
+[
+  {
+    "id": "89e9cd00",
+    "path": "host/scans-screen-89e9cd00.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "0129e54d0ffb4e883e179a0c965aff1c457bf04ed33ba4a4fe40d91ecb6147fe"
+  },
+  {
+    "id": "381ab328",
+    "path": "host/reads-screen-381ab328.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "2c05f538e1ffcaccd54dbc0d5d9ab164d0fc7472ec7e8ced245626a1f51d33a9"
+  },
+  {
+    "id": "0ae49b8f",
+    "path": "host/coffee-at-window-0ae49b8f.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "81bc77e00a09ae90bfcc039bbcce3b73b4e7eca829a63f0954121f33f974a20f"
+  },
+  {
+    "id": "442f4199",
+    "path": "hands/turns-page-442f4199.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "b01f2735e238f99d2b0887d5992e14bbb622d55296546b16da4ff3f17d1f7832"
+  },
+  {
+    "id": "eaa1b65d",
+    "path": "hands/crumples-paper-eaa1b65d.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "bf4e75a33f1fd8d1349ab9f655d89dbc11577713b4ef2e6d0656980f60c6bb80"
+  },
+  {
+    "id": "b912d07e",
+    "path": "astra/falls-asleep-b912d07e.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "4b665b80215b8f2dbc72c9ee576b3bdea476f7e2837dea960c2ace511a0e8285"
+  },
+  {
+    "id": "c345f9cb",
+    "path": "astra/bounces-c345f9cb.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "09f5184e12134705332c2f2213a4f7eeeaa444588179db1cc21808d14098eded"
+  },
+  {
+    "id": "24f3d380",
+    "path": "astra/on-books-24f3d380.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "afbc184a41ae05e18f11bff902755fe12df04d75ed24bcede9cc0403a7a8f36a"
+  },
+  {
+    "id": "b110ebca",
+    "path": "astra/waves-b110ebca.mp4",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "r_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "r_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ],
+    "sha256": "12fadfde4bf8fd07bf066682b52aea6186eeab2ac5967d5800790be845bc80a4"
+  },
+  {
+    "path": "stills/astra-on-keyboard.jpg",
+    "size": [
+      1536,
+      2752
+    ],
+    "sha256": "8c4ed5a1028d9d61b360da3a4a9c8b2b0cd6634174f3a9caad8adb7b95123951"
+  },
+  {
+    "path": "stills/host-holding-coffee.jpg",
+    "size": [
+      1536,
+      2752
+    ],
+    "sha256": "67670917369376f4a33958dc71a515ec07404a8108bb54785b35394196f9c264"
+  }
+]
