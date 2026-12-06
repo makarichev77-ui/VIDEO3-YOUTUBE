@@ -4,7 +4,7 @@
 - [Каталог сцен, персонажей и фотореференсов](library/CATALOG.md)
 - [Мимика ведущего](library/puppet/pose-sheet.jpg) и [20 отдельных поз](library/puppet/mimic)
 - [Исходники для Flow](library/puppet/flow-start-frames) и [24 задания на анимацию](library/puppet/flow-prompts.txt)
-- [Пилот «Я тебя скачал»](episodes/01-ya-tebya-skachal/reel-01-flow.mp4) и [монтаж вставок](episodes/01-ya-tebya-skachal/montage.json)
+- [Пилот «Я тебя скачал» — киноверсия](episodes/01-ya-tebya-skachal/reel-01-cinema.mp4) · [Монтажный лист](episodes/01-ya-tebya-skachal/cinema-cut.json) · [Предыдущая версия](episodes/01-ya-tebya-skachal/reel-01-flow.mp4)
 
 - [Выпуск 2 «Тебе ответ или план?»](episodes/02-cold-coffee/reel-02.mp4) · [Диалог](episodes/02-cold-coffee/dialogue.json)
 
