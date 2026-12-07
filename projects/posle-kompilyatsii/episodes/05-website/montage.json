@@ -1,22 +1,22 @@
 {
   "fps": 60,
-  "frames": 2467,
+  "frames": 2424,
   "cues": [
     0,
     322,
     521,
     797,
-    1047,
-    1265,
-    1389,
-    1552,
-    1660,
-    1838,
-    2081,
-    2239
+    1004,
+    1222,
+    1346,
+    1509,
+    1617,
+    1795,
+    2038,
+    2196
   ],
-  "click": 1582,
-  "status": 1660,
+  "click": 1539,
+  "status": 1617,
   "shots": [
     {
       "cue": 0,
@@ -61,119 +61,119 @@
     {
       "cue": 3,
       "start": 797,
-      "end": 985,
+      "end": 952,
       "asset": "5ef09e44",
       "source_in": 0.25,
       "screen": null
     },
     {
       "cue": 3,
-      "start": 985,
-      "end": 1047,
+      "start": 952,
+      "end": 1004,
       "asset": "451969e0",
       "source_in": 0.7666666666666667,
       "screen": null
     },
     {
       "cue": 4,
-      "start": 1047,
-      "end": 1145,
+      "start": 1004,
+      "end": 1102,
       "asset": "4324c3a1",
       "source_in": 4.65,
       "screen": null
     },
     {
       "cue": 4,
-      "start": 1145,
-      "end": 1265,
+      "start": 1102,
+      "end": 1222,
       "asset": "dbafb68a",
       "source_in": 0.23333333333333334,
       "screen": "subscription"
     },
     {
       "cue": 5,
-      "start": 1265,
-      "end": 1389,
+      "start": 1222,
+      "end": 1346,
       "asset": "5ef09e44",
       "source_in": 1.65,
       "screen": null
     },
     {
       "cue": 6,
-      "start": 1389,
-      "end": 1552,
+      "start": 1346,
+      "end": 1509,
       "asset": "381ab328",
       "source_in": 0.43333333333333335,
       "screen": null
     },
     {
       "cue": 7,
-      "start": 1552,
-      "end": 1582,
+      "start": 1509,
+      "end": 1539,
       "asset": "83400e60",
       "source_in": 0.65,
       "screen": null
     },
     {
       "cue": 7,
-      "start": 1582,
-      "end": 1660,
+      "start": 1539,
+      "end": 1617,
       "asset": "dbafb68a",
       "source_in": 0.5666666666666667,
       "screen": "live"
     },
     {
       "cue": 8,
-      "start": 1660,
-      "end": 1763,
+      "start": 1617,
+      "end": 1720,
       "asset": "dbafb68a",
       "source_in": 0.25,
       "screen": "reserved"
     },
     {
       "cue": 8,
-      "start": 1763,
-      "end": 1838,
+      "start": 1720,
+      "end": 1795,
       "asset": "89e9cd00",
       "source_in": 1.8666666666666667,
       "screen": null
     },
     {
       "cue": 9,
-      "start": 1838,
-      "end": 1994,
+      "start": 1795,
+      "end": 1951,
       "asset": "dbafb68a",
       "source_in": 0.6,
       "screen": "reserved"
     },
     {
       "cue": 9,
-      "start": 1994,
-      "end": 2081,
+      "start": 1951,
+      "end": 2038,
       "asset": "5ef09e44",
       "source_in": 2.15,
       "screen": null
     },
     {
       "cue": 10,
-      "start": 2081,
-      "end": 2239,
+      "start": 2038,
+      "end": 2196,
       "asset": "4324c3a1",
       "source_in": 6.6,
       "screen": null
     },
     {
       "cue": 11,
-      "start": 2239,
-      "end": 2369,
+      "start": 2196,
+      "end": 2326,
       "asset": "5ef09e44",
       "source_in": 1.7333333333333334,
       "screen": null
     },
     {
       "cue": 11,
-      "start": 2369,
-      "end": 2467,
+      "start": 2326,
+      "end": 2424,
       "asset": "451969e0",
       "source_in": 1.4166666666666667,
       "screen": null

@@ -62,7 +62,7 @@ def default_library():
     return Path(os.environ["TEMP"]) / "astra-library60/repo/projects/posle-kompilyatsii/library"
 
 
-def take(index, hold, episode):
+def take(index, hold, episode, pause_trims):
     samples, rate = sf.read(episode / "audio" / f"{index:02}.wav")
     if samples.ndim != 1 or rate != RATE or not np.isfinite(samples).all():
         raise ValueError(f"Invalid dialogue format for line {index}")
@@ -73,6 +73,12 @@ def take(index, hold, episode):
     start = max(0, voice[0] * 240 - round(.07 * RATE))
     end = min(len(samples), (voice[-1] + 1) * 240 + round(.075 * RATE))
     samples = samples[start:end].copy()
+    for left, right in reversed(pause_trims):
+        a = round(left * RATE) - start
+        b = round(right * RATE) - start
+        if not 0 < a < b < len(samples):
+            raise ValueError(f"Pause trim outside take {index}")
+        samples = np.concatenate((samples[:a], samples[b:]))
     fade = np.linspace(0, 1, 120)
     samples[:120] *= fade
     samples[-120:] *= fade[::-1]
@@ -103,7 +109,7 @@ def make_screen(state, chair):
         mask = Image.new("L", photo.size)
         ImageDraw.Draw(mask).rounded_rectangle((0, 0, 341, 407), 23, fill=255)
         paper.paste(photo, (43, 122), mask)
-        draw.text((429, 126), "ДЕРЕВЯННЫЙ СТУЛ", font=font(40), fill="#282d29")
+        draw.text((429, 126), "СТУЛ С ОБИВКОЙ", font=font(42), fill="#282d29")
         draw.text((428, 199), "1 500 ₽", font=font(79), fill="#242c27")
         draw.text((436, 321), "Самовывоз сегодня", font=font(38, False), fill="#4a554c")
         draw.rounded_rectangle((426, 409, 955, 524), 27,
@@ -158,7 +164,8 @@ def soundtrack(takes, starts, live, reserve):
     rng = np.random.default_rng(16)
     room = sosfilt(butter(2, [100, 780], btype="bandpass", fs=RATE, output="sos"),
                   rng.normal(0, .00145, len(voice)))
-    mix = np.stack((voice + room, voice + room), axis=1)
+    reflection = np.pad(voice, (568, 0))[:len(voice)] * .038
+    mix = np.stack((voice + room + reflection, voice + room + reflection), axis=1)
 
     def pluck(frame, gain, note, pan=.0, decay=15):
         start = frame * BLOCK
@@ -185,15 +192,15 @@ def soundtrack(takes, starts, live, reserve):
     click = sosfilt(butter(2, [650, 3100], btype="bandpass", fs=RATE, output="sos"),
                     rng.normal(0, 1, len(t)))
     start = live * BLOCK
-    mix[start:start+length] += (.068 * click * np.minimum(1, t * 850) * np.exp(-t * 95))[:, None]
-    pluck(reserve, .025, 76, .12, 18)
-    pluck(reserve + 6, .018, 81, .10, 21)
+    mix[start:start+length] += (.094 * click * np.minimum(1, t * 850) * np.exp(-t * 95))[:, None]
+    pluck(reserve, .032, 76, .12, 18)
+    pluck(reserve + 6, .022, 81, .10, 21)
     return mix
 
 
 def render(library, output, *, episode=HERE, coverage=COVERAGE, captions=CAPTIONS,
            screens=None, click_state="live", click_offset=0, status_state="reserved",
-           title="Один стул. Целый стартап."):
+           title="Один стул. Целый стартап.", pause_trims=None):
     global SCREENS
     cues = json.loads((episode / "dialogue.json").read_text(encoding="utf-8"))
     if not len(cues) == len(coverage) == len(captions):
@@ -220,7 +227,9 @@ def render(library, output, *, episode=HERE, coverage=COVERAGE, captions=CAPTION
                    ("proposal", "account", "subscription", "live", "reserved")}
     SCREENS = screens
     overlay.cache_clear()
-    takes = [take(i, cue[3], episode) for i, cue in enumerate(cues)]
+    if pause_trims is None:
+        pause_trims = {3: ((1.05, 1.20), (2.31, 2.88))} if episode == HERE else {}
+    takes = [take(i, cue[3], episode, pause_trims.get(i, ())) for i, cue in enumerate(cues)]
     starts = np.cumsum([0] + [len(audio) // BLOCK for audio, _ in takes]).tolist()
     shots = []
     for cue, sequence in enumerate(coverage):

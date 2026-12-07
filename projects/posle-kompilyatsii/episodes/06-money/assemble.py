@@ -29,7 +29,7 @@ COVERAGE = [
     ((0, "dbafb68a", .34, "visits"),),
     ((0, "381ab328", .72, None), (.70, "451969e0", .22, None)),
     ((0, "dbafb68a", .53, "visits"), (.38, "df77ee24", .61, None),
-     (.60, "dbafb68a", .21, "cancel"), (.83, "dbafb68a", 1.34, "confirmed")),
+     (.60, "dbafb68a", .21, "cancel"), (.89, "dbafb68a", 1.65, "confirmed")),
     ((0, "dbafb68a", 2.19, "confirmed"), (.43, "89e9cd00", .96, None)),
     ((0, "5ef09e44", 1.21, None), (.65, "451969e0", 1.57, None)),
 ]
@@ -67,7 +67,7 @@ def screen(state):
     state_text = {
         "gym": ("Продление включено", "Оплата раз в месяц", "Управлять подпиской"),
         "visits": ("Посещения за месяц", "0 посещений", "Отменить продление"),
-        "cancel": ("Отключить продление?", "Абонемент действует до конца месяца", "Подтвердить"),
+        "cancel": ("Отключить продление?", "Доступ до конца месяца", "Подтвердить"),
         "confirmed": ("Продление отменено", "Следующего списания не будет", "Готово"),
     }
     heading, detail, action = state_text[state]
@@ -93,4 +93,4 @@ if __name__ == "__main__":
                ("chat", "target", "gym", "visits", "cancel", "confirmed")}
     shared["render"](args.library, args.output, episode=HERE, coverage=COVERAGE,
                      captions=CAPTIONS, screens=screens, click_state="cancel", click_offset=-.07,
-                     status_state="confirmed", title="Астра, заработай мне денег")
+                     status_state="confirmed", title="3 000 ₽ без работы?")
