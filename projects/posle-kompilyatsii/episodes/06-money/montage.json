@@ -1,0 +1,164 @@
+{
+  "fps": 60,
+  "frames": 2053,
+  "cues": [
+    0,
+    213,
+    318,
+    593,
+    777,
+    979,
+    1127,
+    1307,
+    1605,
+    1761
+  ],
+  "click": 1482,
+  "status": 1554,
+  "shots": [
+    {
+      "cue": 0,
+      "start": 0,
+      "end": 115,
+      "asset": "7e2d3c03",
+      "source_in": 2.4,
+      "screen": null
+    },
+    {
+      "cue": 0,
+      "start": 115,
+      "end": 213,
+      "asset": "dbafb68a",
+      "source_in": 0.2833333333333333,
+      "screen": "chat"
+    },
+    {
+      "cue": 1,
+      "start": 213,
+      "end": 318,
+      "asset": "5ef09e44",
+      "source_in": 0.3333333333333333,
+      "screen": null
+    },
+    {
+      "cue": 2,
+      "start": 318,
+      "end": 500,
+      "asset": "89e9cd00",
+      "source_in": 0.4166666666666667,
+      "screen": null
+    },
+    {
+      "cue": 2,
+      "start": 500,
+      "end": 593,
+      "asset": "dbafb68a",
+      "source_in": 0.4166666666666667,
+      "screen": "target"
+    },
+    {
+      "cue": 3,
+      "start": 593,
+      "end": 777,
+      "asset": "dbafb68a",
+      "source_in": 0.5166666666666667,
+      "screen": "gym"
+    },
+    {
+      "cue": 4,
+      "start": 777,
+      "end": 979,
+      "asset": "4324c3a1",
+      "source_in": 5.2,
+      "screen": null
+    },
+    {
+      "cue": 5,
+      "start": 979,
+      "end": 1127,
+      "asset": "dbafb68a",
+      "source_in": 0.3333333333333333,
+      "screen": "visits"
+    },
+    {
+      "cue": 6,
+      "start": 1127,
+      "end": 1253,
+      "asset": "381ab328",
+      "source_in": 0.7166666666666667,
+      "screen": null
+    },
+    {
+      "cue": 6,
+      "start": 1253,
+      "end": 1307,
+      "asset": "451969e0",
+      "source_in": 0.21666666666666667,
+      "screen": null
+    },
+    {
+      "cue": 7,
+      "start": 1307,
+      "end": 1420,
+      "asset": "dbafb68a",
+      "source_in": 0.5333333333333333,
+      "screen": "visits"
+    },
+    {
+      "cue": 7,
+      "start": 1420,
+      "end": 1486,
+      "asset": "df77ee24",
+      "source_in": 0.6166666666666667,
+      "screen": null
+    },
+    {
+      "cue": 7,
+      "start": 1486,
+      "end": 1554,
+      "asset": "dbafb68a",
+      "source_in": 0.21666666666666667,
+      "screen": "cancel"
+    },
+    {
+      "cue": 7,
+      "start": 1554,
+      "end": 1605,
+      "asset": "dbafb68a",
+      "source_in": 1.3333333333333333,
+      "screen": "confirmed"
+    },
+    {
+      "cue": 8,
+      "start": 1605,
+      "end": 1672,
+      "asset": "dbafb68a",
+      "source_in": 2.183333333333333,
+      "screen": "confirmed"
+    },
+    {
+      "cue": 8,
+      "start": 1672,
+      "end": 1761,
+      "asset": "89e9cd00",
+      "source_in": 0.9666666666666667,
+      "screen": null
+    },
+    {
+      "cue": 9,
+      "start": 1761,
+      "end": 1951,
+      "asset": "5ef09e44",
+      "source_in": 0.7333333333333333,
+      "screen": null
+    },
+    {
+      "cue": 9,
+      "start": 1951,
+      "end": 2053,
+      "asset": "451969e0",
+      "source_in": 1.5666666666666667,
+      "screen": null
+    }
+  ]
+}

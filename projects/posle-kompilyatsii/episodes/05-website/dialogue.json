@@ -1,0 +1,14 @@
+[
+  ["host", "Астра, давай сделаем сайт. Мне надо продать один стул.", "Start right away, casual and genuinely excited. Emphasize оди́н стул as if that makes this a tiny job.", 0.30],
+  ["gpt", "Фото, цена и кнопка «Забрать».", "Breezy, practical. Three quick items, small lift on the last one.", 0.30],
+  ["host", "Погоди. А личный кабинет? Чтобы человек видел все свои стулья.", "A quick Погоди. Then persuasive, as if making a genuinely smart point.", 0.38],
+  ["gpt", "У него будет один. Твой.", "A little warmth on один, then a short pause. Dry, quiet Твой.", 0.52],
+  ["host", "Тогда подписка! Каждый месяц новый стул.", "A spark of inspiration on подписка and a confident pitch. No shouting.", 0.28],
+  ["gpt", "А остальные стулья где?", "Plain curiosity, with the slightest skeptical lift.", 0.42],
+  ["host", "Это второй этап.", "A brief embarrassed pause before speaking, then deliver like a serious founder.", 0.55],
+  ["gpt", "Я пока выложила первый.", "Calm, tiny smile on первый.", 0.30],
+  ["host", "Подожди. Кто-то уже нажал «Забрать»?", "Genuine surprise, a little quicker on the question.", 0.45],
+  ["gpt", "Миша. Будет через десять минут.", "Pleasant, matter-of-fact. A small beat after Миша.", 0.50],
+  ["host", "Круто. А приложение сделаем?", "Warm relief, then a sudden eager spark on приложение.", 0.44],
+  ["gpt", "Сначала найди второй стул.", "Affectionately dry, as if asking him to do one simple thing. Land стул, then silence.", 1.65]
+]

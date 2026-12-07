@@ -1,0 +1,12 @@
+[
+  ["host", "Астра, заработай мне денег. Только чтобы я ничего не делал.", "Wanting to sound businesslike, then casually adding the condition. Light, spontaneous.", 0.27],
+  ["gpt", "А сколько тебя устроит?", "Matter-of-fact and genuinely curious, a very slight smile.", 0.22],
+  ["host", "Хотя бы три тысячи. В месяц.", "A tiny pause before в месяц. Said with the modesty of a very reasonable request.", 0.32],
+  ["gpt", "У тебя зал стоит три тысячи в месяц.", "As if discovering a clue. Stress on зал. Conversational, quick.", 0.32],
+  ["host", "Погоди. Ты хочешь, чтобы я пошёл в зал?", "Quick alarm, a hint of offense, like he heard the worst possible plan.", 0.29],
+  ["gpt", "Я хочу узнать, когда ты там был.", "Warmly, carefully, as if she already suspects the answer.", 0.37],
+  ["host", "На прошлой неделе. В приложении.", "Start assured. A little pause before в приложении, more quietly.", 0.60],
+  ["gpt", "Вот кнопка. Отмени продление — и три тысячи останутся у тебя.", "Keep the first sentence short, then practical and warm, give the amount a tiny lift.", 0.40],
+  ["host", "А спортом я тогда как буду заниматься?", "Surprised by his own objection. Ask sincerely and a bit anxiously.", 0.31],
+  ["gpt", "Так же, как сейчас. Только бесплатно.", "First line neutral and affectionate. A clean beat, dry and quiet on бесплатно.", 1.65]
+]
