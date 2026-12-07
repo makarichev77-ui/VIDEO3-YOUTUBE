@@ -1,0 +1,72 @@
+{
+  "fps": 60,
+  "frames": 1249,
+  "voice_starts": [
+    0,
+    147,
+    239,
+    506,
+    599,
+    737,
+    826,
+    1066
+  ],
+  "shots": [
+    {
+      "start": 0,
+      "end": 270,
+      "asset": "83400e60",
+      "source_in": 0.4,
+      "overlay": ""
+    },
+    {
+      "start": 270,
+      "end": 506,
+      "asset": "7e2d3c03",
+      "source_in": 0.1,
+      "overlay": ""
+    },
+    {
+      "start": 506,
+      "end": 669,
+      "asset": "dbafb68a",
+      "source_in": 0.2,
+      "overlay": "suggestion"
+    },
+    {
+      "start": 669,
+      "end": 759,
+      "asset": "451969e0",
+      "source_in": 0.78,
+      "overlay": ""
+    },
+    {
+      "start": 759,
+      "end": 888,
+      "asset": "57239c14",
+      "source_in": 1.6,
+      "overlay": ""
+    },
+    {
+      "start": 888,
+      "end": 1066,
+      "asset": "dbafb68a",
+      "source_in": 0.63,
+      "overlay": "draft"
+    },
+    {
+      "start": 1066,
+      "end": 1187,
+      "asset": "5ef09e44",
+      "source_in": 1.07,
+      "overlay": "slow"
+    },
+    {
+      "start": 1187,
+      "end": 1249,
+      "asset": "451969e0",
+      "source_in": 2.45,
+      "overlay": ""
+    }
+  ]
+}
