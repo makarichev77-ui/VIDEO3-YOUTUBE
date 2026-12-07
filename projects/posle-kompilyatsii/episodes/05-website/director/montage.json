@@ -1,0 +1,94 @@
+{
+  "fps": 60,
+  "duration": 55.367,
+  "cue_starts": [
+    0.0,
+    5.183,
+    8.367,
+    14.4,
+    18.967,
+    22.267,
+    25.867,
+    27.9,
+    30.517,
+    32.45,
+    35.383,
+    39.267,
+    42.7,
+    46.617,
+    49.167,
+    52.217
+  ],
+  "screen_states": {
+    "brief": 0.0,
+    "price": 11.383,
+    "account": 16.45,
+    "subscription": 23.817,
+    "live": 31.283,
+    "reserved": 32.683,
+    "arrival": 53.417
+  },
+  "shots": [
+    {
+      "start": 0.0,
+      "end": 5.183,
+      "view": "host"
+    },
+    {
+      "start": 5.183,
+      "end": 9.667,
+      "view": "shoulder"
+    },
+    {
+      "start": 9.667,
+      "end": 12.717,
+      "view": "chair"
+    },
+    {
+      "start": 12.717,
+      "end": 18.967,
+      "view": "host"
+    },
+    {
+      "start": 18.967,
+      "end": 23.917,
+      "view": "astra"
+    },
+    {
+      "start": 23.917,
+      "end": 30.517,
+      "view": "host"
+    },
+    {
+      "start": 30.517,
+      "end": 35.383,
+      "view": "display"
+    },
+    {
+      "start": 35.383,
+      "end": 39.267,
+      "view": "astra"
+    },
+    {
+      "start": 39.267,
+      "end": 42.7,
+      "view": "host"
+    },
+    {
+      "start": 42.7,
+      "end": 49.167,
+      "view": "shoulder"
+    },
+    {
+      "start": 49.167,
+      "end": 52.217,
+      "view": "astra"
+    },
+    {
+      "start": 52.217,
+      "end": 55.367,
+      "view": "display"
+    }
+  ],
+  "visible_speaking_pct": 70.2
+}

@@ -1,0 +1,8 @@
+[
+  ["gpt", "А что ты готов для этого сделать?", "Warm and sincerely curious, as if offering the first step. Keep it brisk.", 0.30],
+  ["host", "Могу подождать.", "Say it after thinking, quietly proud of this contribution. No spoken additions.", 0.65],
+  ["host", "Я даже форму купил.", "Genuine, a little defensive. Light extra stress on фо́рму, end sheepishly.", 0.38],
+  ["host", "Стоп. Они сейчас придут на карту?", "A half beat after Стоп. Curious, with a bright hopeful lift on ка́рту.", 0.40],
+  ["gpt", "Нет. В следующем месяце их просто не спишут.", "Friendly plain explanation. Small pause after Нет, then an understated, clear не спи́шут.", 0.55],
+  ["host", "А за этот месяц деньги вернут?", "A quiet, fair follow-up question with a little hope. Sound conversational and close. Stress верну́т. Only say the line.", 0.40]
+]
