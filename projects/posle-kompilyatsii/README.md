@@ -6,6 +6,6 @@
 - [Исходники для Flow](library/puppet/flow-start-frames) и [24 задания на анимацию](library/puppet/flow-prompts.txt)
 - [Пилот «Я тебя скачал» — киноверсия](episodes/01-ya-tebya-skachal/reel-01-cinema.mp4) · [Монтажный лист](episodes/01-ya-tebya-skachal/cinema-cut.json) · [Предыдущая версия](episodes/01-ya-tebya-skachal/reel-01-flow.mp4)
 
-- [Выпуск 2 «Тебе ответ или план?»](episodes/02-cold-coffee/reel-02.mp4) · [Диалог](episodes/02-cold-coffee/dialogue.json)
+- [Выпуск 2 «Тебе ответ или план?»](episodes/02-cold-coffee/performance/reel-02-performance.mp4) · [Диалог](episodes/02-cold-coffee/dialogue.json)
 
 Когда появится идея нового выпуска, сначала проверь каталог. Для диалога подготовь реплики Google AI, затем выбери подходящие планы, посади артикуляцию на запись и добавь немые реакции. Предметные действия и перебивки бери из библиотеки. Щелчки монтируй по физическому контакту, а звук из Flow поднимай только там, где он подходит сцене. Перед сдачей проверь речь, швы между планами и читаемость субтитров. Новые партии добавляй по дате, сохраняя исходные идентификаторы в именах.

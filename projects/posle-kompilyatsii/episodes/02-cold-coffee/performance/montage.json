@@ -1,0 +1,108 @@
+{
+  "fps": 24,
+  "frames": 738,
+  "shots": [
+    {
+      "start": 0,
+      "end": 47,
+      "asset": "89e9cd00",
+      "source_in": 0.05
+    },
+    {
+      "start": 47,
+      "end": 94,
+      "asset": "b625bcb9",
+      "source_in": 0.23
+    },
+    {
+      "start": 94,
+      "end": 171,
+      "asset": "wide",
+      "source_in": 0
+    },
+    {
+      "start": 171,
+      "end": 234,
+      "asset": "8882a444",
+      "source_in": 0.1
+    },
+    {
+      "start": 234,
+      "end": 265,
+      "asset": "close",
+      "source_in": 0
+    },
+    {
+      "start": 265,
+      "end": 307,
+      "asset": "381ab328",
+      "source_in": 0.3
+    },
+    {
+      "start": 307,
+      "end": 360,
+      "asset": "a58ab5bb",
+      "source_in": 0.3
+    },
+    {
+      "start": 360,
+      "end": 411,
+      "asset": "wide",
+      "source_in": 0
+    },
+    {
+      "start": 411,
+      "end": 453,
+      "asset": "442f4199",
+      "source_in": 1.33
+    },
+    {
+      "start": 453,
+      "end": 503,
+      "asset": "b912d07e",
+      "source_in": 0.87
+    },
+    {
+      "start": 503,
+      "end": 520,
+      "asset": "close",
+      "source_in": 0
+    },
+    {
+      "start": 520,
+      "end": 590,
+      "asset": "0ae49b8f",
+      "source_in": 0.57
+    },
+    {
+      "start": 590,
+      "end": 629,
+      "asset": "cup",
+      "source_in": 0
+    },
+    {
+      "start": 629,
+      "end": 702,
+      "asset": "close",
+      "source_in": 0
+    },
+    {
+      "start": 702,
+      "end": 738,
+      "asset": "eaa1b65d",
+      "source_in": 1.45
+    }
+  ],
+  "voice_starts": [
+    0,
+    94,
+    171,
+    234,
+    265,
+    360,
+    411,
+    503,
+    567,
+    629
+  ]
+}
