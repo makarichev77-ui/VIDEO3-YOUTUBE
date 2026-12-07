@@ -1,0 +1,248 @@
+[
+  {
+    "id": "83400e60",
+    "source": "Man_typing_with_tiny_character_83400e60_1080p.mp4",
+    "path": "dialogue/typing-to-wide-83400e60.mp4",
+    "sha256": "d6d26b572839de3218e2f9e094571a8f45df0ba835c41c03f3f7b83ccda470d3",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "14.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "14.930000"
+      }
+    ]
+  },
+  {
+    "id": "4324c3a1",
+    "source": "Characters_interacting_at_wooden…_4324c3a1_1080p.mp4",
+    "path": "dialogue/desk-arc-4324c3a1.mp4",
+    "sha256": "728a45b164fc8f355d3369bb24b58ab00bbcc89220910e359cc94dbd92b86afc",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "14.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "14.930000"
+      }
+    ]
+  },
+  {
+    "id": "7e2d3c03",
+    "source": "Man_typing_and_character_gesturing_7e2d3c03_1080p.mp4",
+    "path": "dialogue/ceiling-to-desk-7e2d3c03.mp4",
+    "sha256": "0ff58d946aa5e253aab592558e64d40f89a886f9222c29ba61af6ef94116d9d1",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "14.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "14.930000"
+      }
+    ]
+  },
+  {
+    "id": "f7113c81",
+    "source": "Man_typing_on_laptop_f7113c81_1080p.mp4",
+    "path": "dialogue/overhead-droplets-f7113c81.mp4",
+    "sha256": "b95590b227994c444e115c1129885fa6dbabb5803aac20f2c685251d67b5868a",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "id": "da000886",
+    "source": "Man_typing_on_laptop_da000886_1080p.mp4",
+    "path": "dialogue/overhead-typing-da000886.mp4",
+    "sha256": "634f0502064416971f5d9a07edfe290032ab80a2d3129b3e872f84a40201f3d1",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "id": "57239c14",
+    "source": "Man_hovering_finger_over_keyboard_57239c14_1080p.mp4",
+    "path": "hands/finger-hesitates-57239c14.mp4",
+    "sha256": "eb2666db82ac8abfe658a95f6263941ce5329c5cce908135c83e2ecfb5be4a11",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "id": "e2664f7b",
+    "source": "Mint-green_character_realizes_so…_e2664f7b_1080p.mp4",
+    "path": "astra/realizes-e2664f7b.mp4",
+    "sha256": "0874b44d890d78ddbf86f667f90712113cdf7916b76349d1514b027457d1ec05",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "id": "dbafb68a",
+    "source": "Man_looking_at_laptop_screen_dbafb68a_1080p.mp4",
+    "path": "hands/dark-screen-over-shoulder-dbafb68a.mp4",
+    "sha256": "186548ce605e54054ad3e2e91148390dc4e3d96e1bb4b42b21f4e62bec8b80f9",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "id": "451969e0",
+    "source": "Character_giving_deadpan_look_451969e0_1080p.mp4",
+    "path": "astra/deadpan-451969e0.mp4",
+    "sha256": "8e878645b583d0bf4eb005a35c1e9316cedf74a9970b560614bc368f94522c2e",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "id": "5ef09e44",
+    "source": "Character_listening_and_nodding_5ef09e44_1080p.mp4",
+    "path": "dialogue/over-astra-shoulder-5ef09e44.mp4",
+    "sha256": "dbe47d3250e6ecb0c98c4f0b737494f17c7bd61e9a992bb7cbe4a18501d2e115",
+    "streams": [
+      {
+        "codec_type": "video",
+        "width": 1080,
+        "height": 1920,
+        "avg_frame_rate": "24/1",
+        "duration": "3.916667"
+      },
+      {
+        "codec_type": "audio",
+        "avg_frame_rate": "0/0",
+        "duration": "3.920000"
+      }
+    ]
+  },
+  {
+    "source": "Gemini_Generated_Image_2nefhp2nefhp2nef.jpg",
+    "path": "stills/desk-two-shot.jpg",
+    "sha256": "d95ec40eff930cccdbcfe0eae88d0ccf1bccdbc2820c04d5230f8135e03ebdf5",
+    "size": [
+      1536,
+      2752
+    ]
+  },
+  {
+    "source": "Gemini_Generated_Image_2nefhp2nefhp2nef (1).jpg",
+    "path": "stills/desk-two-shot.jpg",
+    "sha256": "d95ec40eff930cccdbcfe0eae88d0ccf1bccdbc2820c04d5230f8135e03ebdf5",
+    "size": [
+      1536,
+      2752
+    ],
+    "duplicate_of": "stills/desk-two-shot.jpg"
+  },
+  {
+    "source": "Gemini_Generated_Image_tbefwttbefwttbef.jpg",
+    "path": "stills/desk-overhead-reference.jpg",
+    "sha256": "b5e707ec5284a5106afdd511bae8a4e0471296fa4cc9fe5f97006ea724e65bc8",
+    "size": [
+      1536,
+      2752
+    ]
+  },
+  {
+    "source": "Gemini_Generated_Image_255c53255c53255c.jpg",
+    "path": "stills/over-astra-shoulder-reference.jpg",
+    "sha256": "b91472b5a63318ad1803879b3fd7b6cc0eee616ec533cda153620a213fa5dae5",
+    "size": [
+      1536,
+      2752
+    ]
+  },
+  {
+    "source": "Gemini_Generated_Image_255c53255c53255c (1).jpg",
+    "path": "stills/dark-laptop-reference.jpg",
+    "sha256": "81f473fd66e59d61ff2a2eba329de5d1ba1bb66735c1977e48a42f61f85e9671",
+    "size": [
+      1536,
+      2752
+    ]
+  }
+]

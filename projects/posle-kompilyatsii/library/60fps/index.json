@@ -1,0 +1,410 @@
+[
+  {
+    "source": "flow-2026-12-05/astra/astra-bounces-e6a57b92.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-bounces-e6a57b92.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-jumps-off-books-fcb195e6.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-jumps-off-books-fcb195e6.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-lands-near-laptop-795e2c10.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-lands-near-laptop-795e2c10.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-peeks-9c850b0a.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-peeks-9c850b0a.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-sad-3c83781e.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-sad-3c83781e.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-speaks-on-books-b89157b4.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-speaks-on-books-b89157b4.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-thinking-4a5af193.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-thinking-4a5af193.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/astra/astra-waves-babf26c3.mp4",
+    "derived": "60fps/flow-2026-12-05/astra/astra-waves-babf26c3.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/dialogue/host-and-astra-ots-9657f400.mp4",
+    "derived": "60fps/flow-2026-12-05/dialogue/host-and-astra-ots-9657f400.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/hands/hands-typing-3a9e3780.mp4",
+    "derived": "60fps/flow-2026-12-05/hands/hands-typing-3a9e3780.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/hands/lift-coffee-mug-c04383dc.mp4",
+    "derived": "60fps/flow-2026-12-05/hands/lift-coffee-mug-c04383dc.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/hands/mouse-click-df77ee24.mp4",
+    "derived": "60fps/flow-2026-12-05/hands/mouse-click-df77ee24.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/hands/pencil-in-notebook-b625bcb9.mp4",
+    "derived": "60fps/flow-2026-12-05/hands/pencil-in-notebook-b625bcb9.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/hands/single-key-press-a58ab5bb.mp4",
+    "derived": "60fps/flow-2026-12-05/hands/single-key-press-a58ab5bb.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-at-laptop-profile-5265627a.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-at-laptop-profile-5265627a.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-closes-laptop-fa50e133.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-closes-laptop-fa50e133.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-enters-and-sits-be53376d.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-enters-and-sits-be53376d.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-frustrated-151ccccc.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-frustrated-151ccccc.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-listens-d50469a7.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-listens-d50469a7.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-looks-down-66e782ea.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-looks-down-66e782ea.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-realizes-4a47da96.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-realizes-4a47da96.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-sighs-10b2db58.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-sighs-10b2db58.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/host/host-speaks-c0edd31d.mp4",
+    "derived": "60fps/flow-2026-12-05/host/host-speaks-c0edd31d.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/room/desk-light-and-screen-f1dca605.mp4",
+    "derived": "60fps/flow-2026-12-05/room/desk-light-and-screen-f1dca605.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/room/desk-pan-44384500.mp4",
+    "derived": "60fps/flow-2026-12-05/room/desk-pan-44384500.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/room/desk-push-in-8882a444.mp4",
+    "derived": "60fps/flow-2026-12-05/room/desk-push-in-8882a444.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/room/rain-by-window-03d65370.mp4",
+    "derived": "60fps/flow-2026-12-05/room/rain-by-window-03d65370.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/sol/sol-astra-high-five-0f32424c.mp4",
+    "derived": "60fps/flow-2026-12-05/sol/sol-astra-high-five-0f32424c.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/sol/sol-explains-007697b6.mp4",
+    "derived": "60fps/flow-2026-12-05/sol/sol-explains-007697b6.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/sol/sol-leaps-on-books-739ac894.mp4",
+    "derived": "60fps/flow-2026-12-05/sol/sol-leaps-on-books-739ac894.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-05/sol/sol-stands-up-93dd2707.mp4",
+    "derived": "60fps/flow-2026-12-05/sol/sol-stands-up-93dd2707.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/astra/bounces-c345f9cb.mp4",
+    "derived": "60fps/flow-2026-12-06/astra/bounces-c345f9cb.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/astra/falls-asleep-b912d07e.mp4",
+    "derived": "60fps/flow-2026-12-06/astra/falls-asleep-b912d07e.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/astra/on-books-24f3d380.mp4",
+    "derived": "60fps/flow-2026-12-06/astra/on-books-24f3d380.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/astra/waves-b110ebca.mp4",
+    "derived": "60fps/flow-2026-12-06/astra/waves-b110ebca.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/hands/crumples-paper-eaa1b65d.mp4",
+    "derived": "60fps/flow-2026-12-06/hands/crumples-paper-eaa1b65d.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/hands/turns-page-442f4199.mp4",
+    "derived": "60fps/flow-2026-12-06/hands/turns-page-442f4199.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/host/coffee-at-window-0ae49b8f.mp4",
+    "derived": "60fps/flow-2026-12-06/host/coffee-at-window-0ae49b8f.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/host/reads-screen-381ab328.mp4",
+    "derived": "60fps/flow-2026-12-06/host/reads-screen-381ab328.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-06/host/scans-screen-89e9cd00.mp4",
+    "derived": "60fps/flow-2026-12-06/host/scans-screen-89e9cd00.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/astra/deadpan-451969e0.mp4",
+    "derived": "60fps/flow-2026-12-07/astra/deadpan-451969e0.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/astra/realizes-e2664f7b.mp4",
+    "derived": "60fps/flow-2026-12-07/astra/realizes-e2664f7b.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/ceiling-to-desk-7e2d3c03.mp4",
+    "derived": "60fps/flow-2026-12-07/dialogue/ceiling-to-desk-7e2d3c03.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 895,
+    "duration": 14.916666666666666
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/desk-arc-4324c3a1.mp4",
+    "derived": "60fps/flow-2026-12-07/dialogue/desk-arc-4324c3a1.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 895,
+    "duration": 14.916666666666666
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/over-astra-shoulder-5ef09e44.mp4",
+    "derived": "60fps/flow-2026-12-07/dialogue/over-astra-shoulder-5ef09e44.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/overhead-droplets-f7113c81.mp4",
+    "derived": "60fps/flow-2026-12-07/dialogue/overhead-droplets-f7113c81.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/overhead-typing-da000886.mp4",
+    "derived": "60fps/flow-2026-12-07/dialogue/overhead-typing-da000886.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/typing-to-wide-83400e60.mp4",
+    "derived": "60fps/flow-2026-12-07/dialogue/typing-to-wide-83400e60.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 895,
+    "duration": 14.916666666666666
+  },
+  {
+    "source": "flow-2026-12-07/hands/dark-screen-over-shoulder-dbafb68a.mp4",
+    "derived": "60fps/flow-2026-12-07/hands/dark-screen-over-shoulder-dbafb68a.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/hands/finger-hesitates-57239c14.mp4",
+    "derived": "60fps/flow-2026-12-07/hands/finger-hesitates-57239c14.mp4",
+    "speed": 1,
+    "fps": 60,
+    "frames": 235,
+    "duration": 3.9166666666666665
+  },
+  {
+    "source": "flow-2026-12-07/dialogue/over-astra-shoulder-5ef09e44.mp4",
+    "derived": "60fps/slow/over-astra-shoulder-5ef09e44-speed65.mp4",
+    "speed": 0.65,
+    "fps": 60,
+    "frames": 362,
+    "duration": 6.033333333333333
+  }
+]
