@@ -1,0 +1,95 @@
+{
+  "fps": 60,
+  "frames": 1298,
+  "voice_starts": [
+    0,
+    204,
+    447,
+    532,
+    617,
+    846,
+    899,
+    1027
+  ],
+  "limit_frame": 1182,
+  "music_stops": 15.4,
+  "shots": [
+    {
+      "start": 0,
+      "end": 143,
+      "asset": "dbafb68a",
+      "source_in": 0.26,
+      "mode": "first"
+    },
+    {
+      "start": 143,
+      "end": 204,
+      "asset": "89e9cd00",
+      "source_in": 0.09,
+      "mode": ""
+    },
+    {
+      "start": 204,
+      "end": 447,
+      "asset": "5ef09e44",
+      "source_in": 0.54,
+      "mode": "slow"
+    },
+    {
+      "start": 447,
+      "end": 532,
+      "asset": "381ab328",
+      "source_in": 0.29,
+      "mode": ""
+    },
+    {
+      "start": 532,
+      "end": 617,
+      "asset": "d50469a7",
+      "source_in": 0.96,
+      "mode": ""
+    },
+    {
+      "start": 617,
+      "end": 702,
+      "asset": "89e9cd00",
+      "source_in": 1.18,
+      "mode": ""
+    },
+    {
+      "start": 702,
+      "end": 846,
+      "asset": "dbafb68a",
+      "source_in": 0.48,
+      "mode": "third"
+    },
+    {
+      "start": 846,
+      "end": 899,
+      "asset": "451969e0",
+      "source_in": 1.37,
+      "mode": ""
+    },
+    {
+      "start": 899,
+      "end": 1027,
+      "asset": "dbafb68a",
+      "source_in": 1.13,
+      "mode": "ask"
+    },
+    {
+      "start": 1027,
+      "end": 1182,
+      "asset": "b110ebca",
+      "source_in": 0.23,
+      "mode": "fury"
+    },
+    {
+      "start": 1182,
+      "end": 1298,
+      "asset": "dbafb68a",
+      "source_in": 0.52,
+      "mode": "limit"
+    }
+  ]
+}
