@@ -1,0 +1,122 @@
+{
+  "fps": 60,
+  "frames": 1668,
+  "voice_starts": [
+    0,
+    263,
+    319,
+    528,
+    610,
+    850,
+    1062,
+    1250,
+    1437
+  ],
+  "messenger_state_frames": {
+    "incoming": 0,
+    "point": 408,
+    "no-point": 578,
+    "writing": 1100,
+    "ready": 1121,
+    "sent": 1151,
+    "received": 1207
+  },
+  "shots": [
+    {
+      "start": 0,
+      "end": 165,
+      "asset": "dbafb68a",
+      "source_in": 0.35,
+      "view": "display",
+      "file": "60fps/flow-2026-12-07/hands/dark-screen-over-shoulder-dbafb68a.mp4"
+    },
+    {
+      "start": 165,
+      "end": 263,
+      "asset": "89e9cd00",
+      "source_in": 0.18,
+      "view": "back",
+      "file": "60fps/flow-2026-12-06/host/scans-screen-89e9cd00.mp4"
+    },
+    {
+      "start": 263,
+      "end": 319,
+      "asset": "4324c3a1",
+      "source_in": 3.65,
+      "view": "back",
+      "file": "60fps/flow-2026-12-07/dialogue/desk-arc-4324c3a1.mp4"
+    },
+    {
+      "start": 319,
+      "end": 404,
+      "asset": "381ab328",
+      "source_in": 0.26,
+      "view": "back",
+      "file": "60fps/flow-2026-12-06/host/reads-screen-381ab328.mp4"
+    },
+    {
+      "start": 404,
+      "end": 610,
+      "asset": "dbafb68a",
+      "source_in": 0.13,
+      "view": "display",
+      "file": "60fps/flow-2026-12-07/hands/dark-screen-over-shoulder-dbafb68a.mp4"
+    },
+    {
+      "start": 610,
+      "end": 751,
+      "asset": "89e9cd00",
+      "source_in": 1.31,
+      "view": "back",
+      "file": "60fps/flow-2026-12-06/host/scans-screen-89e9cd00.mp4"
+    },
+    {
+      "start": 751,
+      "end": 850,
+      "asset": "451969e0",
+      "source_in": 0.76,
+      "view": "offscreen",
+      "file": "60fps/flow-2026-12-07/astra/deadpan-451969e0.mp4"
+    },
+    {
+      "start": 850,
+      "end": 1062,
+      "asset": "5ef09e44",
+      "source_in": 0.46,
+      "view": "back-slow",
+      "file": "60fps/slow/over-astra-shoulder-5ef09e44-speed65.mp4"
+    },
+    {
+      "start": 1062,
+      "end": 1255,
+      "asset": "dbafb68a",
+      "source_in": 0.36,
+      "view": "display",
+      "file": "60fps/flow-2026-12-07/hands/dark-screen-over-shoulder-dbafb68a.mp4"
+    },
+    {
+      "start": 1255,
+      "end": 1437,
+      "asset": "381ab328",
+      "source_in": 0.8,
+      "view": "back",
+      "file": "60fps/flow-2026-12-06/host/reads-screen-381ab328.mp4"
+    },
+    {
+      "start": 1437,
+      "end": 1612,
+      "asset": "d50469a7",
+      "source_in": 0.18,
+      "view": "offscreen",
+      "file": "60fps/flow-2026-12-05/host/host-listens-d50469a7.mp4"
+    },
+    {
+      "start": 1612,
+      "end": 1668,
+      "asset": "451969e0",
+      "source_in": 2.35,
+      "view": "offscreen",
+      "file": "60fps/flow-2026-12-07/astra/deadpan-451969e0.mp4"
+    }
+  ]
+}
