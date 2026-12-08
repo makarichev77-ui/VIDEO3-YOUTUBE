@@ -1,0 +1,162 @@
+[
+  {
+    "frames": [
+      0,
+      207
+    ],
+    "source": "desk-arc-4324c3a1.mp4",
+    "source_in": 4.87,
+    "moving_library": true,
+    "treatment": "as shot"
+  },
+  {
+    "frames": [
+      207,
+      310
+    ],
+    "source": "astra-speaks-on-books-b89157b4.mp4",
+    "source_in": 0.12,
+    "moving_library": true,
+    "treatment": "astra"
+  },
+  {
+    "frames": [
+      310,
+      455
+    ],
+    "source": "host-speaks-c0edd31d.mp4",
+    "source_in": 0.92,
+    "moving_library": true,
+    "treatment": "host"
+  },
+  {
+    "frames": [
+      455,
+      597
+    ],
+    "source": "reel-06-money-cinema.mp4",
+    "source_in": 7.583333333333333,
+    "moving_library": false,
+    "treatment": "as shot"
+  },
+  {
+    "frames": [
+      597,
+      790
+    ],
+    "source": "astra-speaks-on-books-b89157b4.mp4",
+    "source_in": 0.35,
+    "moving_library": true,
+    "treatment": "astra"
+  },
+  {
+    "frames": [
+      790,
+      910
+    ],
+    "source": "host-speaks-c0edd31d.mp4",
+    "source_in": 1.14,
+    "moving_library": true,
+    "treatment": "host"
+  },
+  {
+    "frames": [
+      910,
+      1092
+    ],
+    "source": "dark-screen-over-shoulder-dbafb68a.mp4",
+    "source_in": 0.2,
+    "moving_library": true,
+    "treatment": "screen"
+  },
+  {
+    "frames": [
+      1092,
+      1292
+    ],
+    "source": "reel-06-money-cinema.mp4",
+    "source_in": 18.2,
+    "moving_library": false,
+    "treatment": "as shot"
+  },
+  {
+    "frames": [
+      1292,
+      1438
+    ],
+    "source": "dark-screen-over-shoulder-dbafb68a.mp4",
+    "source_in": 0.72,
+    "moving_library": true,
+    "treatment": "screen"
+  },
+  {
+    "frames": [
+      1438,
+      1621
+    ],
+    "source": "scans-screen-89e9cd00.mp4",
+    "source_in": 0.32,
+    "moving_library": true,
+    "treatment": "as shot"
+  },
+  {
+    "frames": [
+      1621,
+      2085
+    ],
+    "source": "reel-06-money-cinema.mp4",
+    "source_in": 27.016666666666666,
+    "moving_library": false,
+    "treatment": "as shot"
+  },
+  {
+    "frames": [
+      2085,
+      2200
+    ],
+    "source": "host-speaks-c0edd31d.mp4",
+    "source_in": 1.1,
+    "moving_library": true,
+    "treatment": "host"
+  },
+  {
+    "frames": [
+      2200,
+      2419
+    ],
+    "source": "over-astra-shoulder-5ef09e44-speed65.mp4",
+    "source_in": 0.06,
+    "moving_library": true,
+    "treatment": "reverse"
+  },
+  {
+    "frames": [
+      2419,
+      2573
+    ],
+    "source": "desk-arc-4324c3a1.mp4",
+    "source_in": 7.0,
+    "moving_library": true,
+    "treatment": "as shot"
+  },
+  {
+    "frames": [
+      2573,
+      2798
+    ],
+    "source": "astra-speaks-on-books-b89157b4.mp4",
+    "source_in": 0.11,
+    "moving_library": true,
+    "treatment": "astra"
+  },
+  {
+    "frames": [
+      2798,
+      2905
+    ],
+    "source": "host-sighs-10b2db58.mp4",
+    "source_in": 0.2,
+    "moving_library": true,
+    "treatment": "as shot"
+  }
+]
