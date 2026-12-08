@@ -1,6 +1,7 @@
 """Cut the two extended audio masters with the project's moving 60 fps library."""
 from bisect import bisect_right
 from functools import lru_cache
+from fractions import Fraction
 import argparse
 import json
 from pathlib import Path
@@ -10,23 +11,22 @@ import subprocess as sp
 import tempfile
 
 import director_cut as dc
-from flow_actor import FlowActor
 
-# Record frame-accurate edit points, source in-points and any on-camera painting.
+# Record frame-accurate edit points, source in-points and the action covered by each shot.
 WEB = [
-    (0,"host",.86), (2.85,"83400e60",.12), (8.367,"chair",.11),
-    (11.98,"4324c3a1",5.04), (15.98,"master",0), (18.967,"astra",.17),
-    (22.267,"master",0), (25.867,"4324c3a1",9.27), (30.517,"master",0),
-    (35.383,"astra",.012), (39.267,"381ab328",.10), (42.7,"reverse",.15),
-    (46.617,"host",.95), (49.167,"astra",.58), (52.217,"master",0)]
+    (0,"host",.22), (2.85,"83400e60",.12), (8.367,"chair",.11),
+    (11.98,"4324c3a1",5.04), (15.98,"host",.44), (18.967,"astra",.17),
+    (22.267,"4a47da96",.08), (25.867,"4324c3a1",9.27), (30.517,"master",0),
+    (35.383,"astra",.012), (39.267,"381ab328",.10), (42.7,"reverse",0),
+    (46.617,"host",.54), (49.167,"astra",.58), (52.217,"master",0)]
 GYM = [
     (0,"4324c3a1",4.87), (3.45,"astra",.12), (5.167,"host",.92),
-    (7.583,"master",0), (9.95,"astra",.35), (13.167,"host",1.14),
-    (15.167,"screen",.20), (18.2,"master",0), (21.533,"screen",.72),
-    (23.967,"89e9cd00",.32), (27.017,"master",0), (34.75,"host",1.1),
+    (7.583,"master",0), (9.95,"astra",.35), (13.167,"host",1.84),
+    (15.167,"screen",.20), (18.2,"host",.29), (21.533,"screen",.72),
+    (23.967,"89e9cd00",.32), (27.017,"master",0), (34.75,"host",.77),
     (36.667,"reverse",.06), (40.317,"4324c3a1",7.0), (42.883,"astra",.11),
     (46.63,"10b2db58",.20)]
-# The old money edit briefly switches to a portrait at 34.75.
+# At 34.75 the baked screen shot ends. The close-up starts from its native take.
 IDS = {"chair":"44384500","screen":"dbafb68a","host":"c0edd31d","astra":"b89157b4",
        "reverse":"5ef09e44"}
 
@@ -60,10 +60,10 @@ def inspect(file):
 
 def render(config, plan):
     root=dc.HERE/config["folder"]
-    outdir=root/"flow-cut"
+    outdir=root/"native-cut"
     outdir.mkdir(exist_ok=True)
     master=root/"director"/("reel-"+root.name+"-cinema.mp4")
-    out=outdir/("reel-"+root.name+"-flow.mp4")
+    out=outdir/("reel-"+root.name+"-native.mp4")
     clip,source=dc.assets(dc.OLD5["default_library"]())
     takes=dc.prepare(config)
     cues=[0]
@@ -76,7 +76,7 @@ def render(config, plan):
     def screen(state):
         return dc.make_projection(dc.web_screen(config,state,chair),"display")
     chair_chat={state:dc.web_screen(config,state,chair) for state in ("brief","price")} if config is dc.WEBSITE else {}
-    actors={role:FlowActor(role,lambda t, role=role: source(IDS[role],t)) for role in ("host","astra")}
+    originals=dc.OLD5["default_library"]()
     cards=[]
     for take in takes:
         pieces=dc.phrases(take.words)
@@ -103,26 +103,27 @@ def render(config, plan):
                 end=round(plan[i+1][0]*60) if i+1<len(plan) else cues[-1]
                 name=IDS.get(kind,kind)
                 if kind=="master":
+                    for shot in meta["shots"]:
+                        if start < round(shot["end"]*60) and end > round(shot["start"]*60):
+                            if shot["view"] not in {"display","overhead","gym"}:
+                                raise ValueError(f"Portrait in baked footage: {shot}")
                     filename=master
                     ss=start/60
-                elif kind=="reverse":
-                    filename=next(dc.OLD5["default_library"]().rglob("*5ef09e44-speed65.mp4"))
-                else:
+                elif kind in ("chair","screen"):
                     filename=clip(name)
+                else:
+                    filename,=originals.glob(f"flow-*/**/*{name}*.mp4")
                 fmt=inspect(filename)
-                assert fmt["r_frame_rate"]=="60/1" and round(ss*60)+end-start<=int(fmt["nb_frames"]),(kind,ss,end-start,fmt)
+                seconds=int(fmt["nb_frames"])/Fraction(fmt["r_frame_rate"])
+                assert ss+(end-start)/60<=float(seconds)+.001,(filename,ss,end-start)
                 report.append({"frames":[start,end],"source":filename.name,"source_in":ss,"moving_library":kind!="master",
                     "treatment":kind if kind in IDS else "as shot"})
-                for k,frame in enumerate(dc.OLD5["decode"](filename,ss,end-start,False)):
+                for k,frame in enumerate(dc.OLD5["decode"](filename,ss,end-start,fmt["r_frame_rate"]!="60/1")):
                     f=start+k
                     j=bisect_right(cues,f)-1
                     local=f-cues[j]
                     if kind!="master":
-                        if kind in actors:
-                            role="gpt" if kind=="astra" else "host"
-                            pose=takes[j].shapes[local] if takes[j].role==role else (0,0,0)
-                            actors[kind].apply(frame,pose)
-                        elif kind=="screen":
+                        if kind=="screen":
                             state=next(s for t,s in reversed(events) if t<=f)
                             layer=screen(state)
                             frame.paste(layer,(0,0),layer)

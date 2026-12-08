@@ -1,0 +1,110 @@
+[
+  {
+    "start": 0,
+    "end": 207,
+    "clip": "desk-arc-4324c3a1.mp4",
+    "frames": 207,
+    "mean_luma_error": 2.449,
+    "largest_frame_mean": 2.692,
+    "max_local_error": 3.49
+  },
+  {
+    "start": 207,
+    "end": 310,
+    "clip": "astra-speaks-on-books-b89157b4.mp4",
+    "frames": 103,
+    "mean_luma_error": 1.724,
+    "largest_frame_mean": 1.879,
+    "max_local_error": 3.39
+  },
+  {
+    "start": 310,
+    "end": 455,
+    "clip": "host-speaks-c0edd31d.mp4",
+    "frames": 145,
+    "mean_luma_error": 2.046,
+    "largest_frame_mean": 2.228,
+    "max_local_error": 3.38
+  },
+  {
+    "start": 597,
+    "end": 790,
+    "clip": "astra-speaks-on-books-b89157b4.mp4",
+    "frames": 193,
+    "mean_luma_error": 1.701,
+    "largest_frame_mean": 1.884,
+    "max_local_error": 3.42
+  },
+  {
+    "start": 790,
+    "end": 910,
+    "clip": "host-speaks-c0edd31d.mp4",
+    "frames": 120,
+    "mean_luma_error": 2.008,
+    "largest_frame_mean": 2.226,
+    "max_local_error": 3.4
+  },
+  {
+    "start": 1092,
+    "end": 1292,
+    "clip": "host-speaks-c0edd31d.mp4",
+    "frames": 200,
+    "mean_luma_error": 2.047,
+    "largest_frame_mean": 2.296,
+    "max_local_error": 3.37
+  },
+  {
+    "start": 1438,
+    "end": 1621,
+    "clip": "scans-screen-89e9cd00.mp4",
+    "frames": 183,
+    "mean_luma_error": 2.336,
+    "largest_frame_mean": 2.558,
+    "max_local_error": 3.12
+  },
+  {
+    "start": 2085,
+    "end": 2200,
+    "clip": "host-speaks-c0edd31d.mp4",
+    "frames": 115,
+    "mean_luma_error": 2.047,
+    "largest_frame_mean": 2.22,
+    "max_local_error": 3.35
+  },
+  {
+    "start": 2200,
+    "end": 2419,
+    "clip": "over-astra-shoulder-5ef09e44.mp4",
+    "frames": 219,
+    "mean_luma_error": 2.542,
+    "largest_frame_mean": 2.71,
+    "max_local_error": 3.84
+  },
+  {
+    "start": 2419,
+    "end": 2573,
+    "clip": "desk-arc-4324c3a1.mp4",
+    "frames": 154,
+    "mean_luma_error": 2.477,
+    "largest_frame_mean": 2.723,
+    "max_local_error": 4.53
+  },
+  {
+    "start": 2573,
+    "end": 2798,
+    "clip": "astra-speaks-on-books-b89157b4.mp4",
+    "frames": 225,
+    "mean_luma_error": 1.69,
+    "largest_frame_mean": 1.897,
+    "max_local_error": 3.41
+  },
+  {
+    "start": 2798,
+    "end": 2905,
+    "clip": "host-sighs-10b2db58.mp4",
+    "frames": 107,
+    "mean_luma_error": 2.0,
+    "largest_frame_mean": 2.279,
+    "max_local_error": 3.13
+  }
+]
